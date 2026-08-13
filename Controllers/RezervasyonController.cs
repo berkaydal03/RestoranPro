@@ -128,6 +128,11 @@ namespace RestoranAPI.Controllers
             return Ok(rez);
         }
 
+
+
+
+        //ddeneme
+
         [HttpPut("{rezNo}/durum")]
         public IActionResult DurumGuncelle(string rezNo, DurumGuncelleIstek istek)
         {
