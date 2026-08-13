@@ -21,13 +21,19 @@ namespace RestoranAPI.Controllers
 
         [HttpGet]
         [HttpGet]
-        public IActionResult TumRezervasyonlar(DateTime? tarih, Durum? durum)
+        [HttpGet]
+        public IActionResult TumRezervasyonlar(DateTime? baslangic, DateTime? bitis, Durum? durum)
         {
             var liste = rezervasyonDeposu.TumunuGetir().AsEnumerable();
 
-            if (tarih.HasValue)
+            if (baslangic.HasValue)
             {
-                liste = liste.Where(r => r.RezZaman.Date == tarih.Value.Date);
+                liste = liste.Where(r => r.RezZaman.Date >= baslangic.Value.Date);
+            }
+
+            if (bitis.HasValue)
+            {
+                liste = liste.Where(r => r.RezZaman.Date <= bitis.Value.Date);
             }
 
             if (durum.HasValue)
@@ -35,7 +41,7 @@ namespace RestoranAPI.Controllers
                 liste = liste.Where(r => r.RezDurum == durum.Value);
             }
 
-            return Ok(liste.ToList());
+            return Ok(liste.OrderBy(r => r.RezZaman).ToList());
         }
 
         [HttpGet("{rezNo}")]

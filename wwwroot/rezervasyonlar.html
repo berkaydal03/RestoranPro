@@ -16,8 +16,11 @@
     </div>
     <h1>Rezervasyon Listesi</h1>
     <div>
-        <label>Tarih:</label>
-        <input type="date" id="filtreTarih" />
+        <label>Başlangıç:</label>
+        <input type="date" id="filtreBaslangic" />
+
+        <label>Bitiş:</label>
+        <input type="date" id="filtreBitis" />
 
         <label>Durum:</label>
         <select id="filtreDurum">
@@ -52,7 +55,7 @@
         <tbody id="rezTablosu">
         </tbody>
     </table>
-
+    <script src="toast.js"></script>
     <script>
         function durumRozeti(durum) {
             const siniflar = {
@@ -74,14 +77,18 @@
             return '<span class="rozet ' + siniflar[durum] + '">' + yazilar[durum] + '</span>';
         }
         async function rezervasyonlariGetir() {
-            const tarih = document.getElementById('filtreTarih').value;
+            const baslangic = document.getElementById('filtreBaslangic').value;
+            const bitis = document.getElementById('filtreBitis').value;
             const durum = document.getElementById('filtreDurum').value;
 
             let adres = '/api/rezervasyonlar';
             const parametreler = [];
 
-            if (tarih !== '') {
-                parametreler.push('tarih=' + tarih);
+            if (baslangic !== '') {
+                parametreler.push('baslangic=' + baslangic);
+            }
+            if (bitis !== '') {
+                parametreler.push('bitis=' + bitis);
             }
             if (durum !== '') {
                 parametreler.push('durum=' + durum);
@@ -89,6 +96,7 @@
             if (parametreler.length > 0) {
                 adres = adres + '?' + parametreler.join('&');
             }
+
 
             const cevap = await fetch(adres);
             const rezervasyonlar = await cevap.json();
@@ -113,14 +121,15 @@
                     '<td>' + tarihMetni + '</td>' +
                     '<td>' + saatMetni + '</td>' +
                     '<td>' + (rez.atananMasaNo || '-') + '</td>' +
-                '<td>' + durumRozeti(rez.rezDurum) + '</td>' +           
+                    '<td>' + durumRozeti(rez.rezDurum) + '</td>' +
                     '<td><a href="detay.html?rezNo=' + rez.rezNo + '">Detay</a></td>';
                 tablo.appendChild(satir);
             }
         }
 
         function filtreTemizle() {
-            document.getElementById('filtreTarih').value = '';
+            document.getElementById('filtreBaslangic').value = '';
+            document.getElementById('filtreBitis').value = '';
             document.getElementById('filtreDurum').value = '';
             rezervasyonlariGetir();
         }

@@ -367,3 +367,118 @@ ul {
     font-size: 15px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
+#toastAlani {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    padding: 14px 20px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    min-width: 260px;
+    max-width: 380px;
+    animation: toastGir 0.25s ease-out;
+}
+
+.toast-basarili {
+    background: #27ae60;
+}
+
+.toast-hata {
+    background: #c0392b;
+}
+
+.toast-kayboluyor {
+    animation: toastCik 0.3s ease-in forwards;
+}
+
+@keyframes toastGir {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastCik {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+}
+.popupArka {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.popupKutu {
+    background: #fff;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+}
+
+.popupBaslik {
+    font-size: 20px;
+    font-weight: 600;
+    color: #27ae60;
+    margin-bottom: 16px;
+}
+
+.popupIcerik {
+    text-align: left;
+    margin-bottom: 24px;
+}
+
+    .popupIcerik p {
+        padding: 8px 0;
+        border-bottom: 1px solid #ecf0f1;
+        font-size: 14px;
+    }
+
+        .popupIcerik p:last-child {
+            border-bottom: none;
+        }
+
+.popupKapat {
+    padding: 10px 28px;
+    background: #2980b9;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+    .popupKapat:hover {
+        background: #21618c;
+    }v

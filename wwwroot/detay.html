@@ -34,7 +34,7 @@
     <h3>İptal</h3>
     <button onclick="rezervasyonIptal()">Rezervasyonu İptal Et</button>
     <p id="sonuc"></p>
-
+    <script src="toast.js"></script>
     <script>
         const parametreler = new URLSearchParams(window.location.search);
         const rezNo = parametreler.get('rezNo');
@@ -65,7 +65,7 @@
             const yeniZaman = document.getElementById('yeniZaman').value;
 
             if (yeniZaman === '') {
-                document.getElementById('sonuc').textContent = 'Lütfen tarih ve saat seçin.';
+                toastGoster('Lütfen tarih ve saat seçin.', false);
                 return;
             }
 
@@ -82,7 +82,7 @@
             const yeniKisiSayisi = parseInt(document.getElementById('yeniKisiSayisi').value);
 
             if (isNaN(yeniKisiSayisi) || yeniKisiSayisi <= 0) {
-                document.getElementById('sonuc').textContent = 'Lütfen geçerli bir kişi sayısı girin.';
+                toastGoster('Lütfen geçerli bir kişi sayısı girin.', false);
                 return;
             }
 
@@ -116,10 +116,8 @@
         }
 
         async function sonucGoster(cevap, basariliMesaj) {
-            const sonucAlani = document.getElementById('sonuc');
-
             if (cevap.ok) {
-                sonucAlani.textContent = basariliMesaj;
+                toastGoster(basariliMesaj, true);
                 detayGetir();
                 return;
             }
@@ -127,12 +125,12 @@
             const hata = await cevap.text();
 
             if (hata.startsWith('{')) {
-                sonucAlani.textContent = 'Gönderilen bilgiler geçersiz. Lütfen alanları kontrol edin.';
+                toastGoster('Gönderilen bilgiler geçersiz.', false);
             } else {
-                sonucAlani.textContent = hata;
+                toastGoster(hata, false);
             }
         }
-        
+
         detayGetir();
     </script>
 </body>

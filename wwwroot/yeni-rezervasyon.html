@@ -40,7 +40,7 @@
     <div id="uygunMasalar">Tarih, saat ve kişi sayısı girin.</div>
 
     <p id="sonuc"></p>
-
+    <script src="toast.js"></script>
     <script>
         async function uygunMasalariGetir() {
             const kisiSayisi = document.getElementById('kisiSayisi').value;
@@ -92,11 +92,23 @@
 
             if (cevap.ok) {
                 const rez = await cevap.json();
-                sonucAlani.textContent = 'Rezervasyon oluşturuldu. No: ' + rez.rezNo + ' - Masa: ' + rez.atananMasaNo;
+                const zaman = new Date(rez.rezZaman);
+
+                popupGoster('Rezervasyon Oluşturuldu', [
+                    { etiket: 'Rezervasyon No', deger: rez.rezNo },
+                    { etiket: 'Ad Soyad', deger: rez.adSoyad },
+                    { etiket: 'Telefon', deger: rez.telNo },
+                    { etiket: 'Kişi Sayısı', deger: rez.kisiSayisi },
+                    { etiket: 'Tarih', deger: zaman.toLocaleDateString('tr-TR') },
+                    { etiket: 'Saat', deger: zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) },
+                    { etiket: 'Masa', deger: rez.atananMasaNo },
+                    { etiket: 'Süre', deger: rez.rezSure }
+                ]);
+
                 uygunMasalariGetir();
             } else {
                 const hata = await cevap.text();
-                sonucAlani.textContent = hata;
+                toastGoster(hata, false);
             }
         }
     </script>

@@ -47,39 +47,45 @@ namespace RestoranAPI.Servisler
 
         public bool ZamanGuncelle(Rezervasyon rez, DateTime yeniZaman)
         {
-            rezervasyonDeposu.Sil(rez);
+            var digerRezervasyonlar = rezervasyonDeposu.TumunuGetir()
+                .Where(r => r.RezNo != rez.RezNo)
+                .ToList();
 
-            List<Masa> uygunMasalar = masaAtama.UygunOlanMasalariGetir(masaDeposu.TumunuGetir(), rezervasyonDeposu.TumunuGetir(), rez.KisiSayisi, yeniZaman);
+            List<Masa> uygunMasalar = masaAtama.UygunOlanMasalariGetir(
+                masaDeposu.TumunuGetir(), digerRezervasyonlar, rez.KisiSayisi, yeniZaman);
 
             if (uygunMasalar.Count == 0)
             {
-                rezervasyonDeposu.Ekle(rez);
                 return false;
             }
 
             Masa secilenMasa = uygunMasalar.OrderBy(m => m.Kapasite).First();
             rez.RezZaman = yeniZaman;
             rez.AtananMasaNo = secilenMasa.MasaNo;
-            rezervasyonDeposu.Ekle(rez);
+
+            rezervasyonDeposu.RezervasyonGuncelle(rez);
             return true;
         }
 
         public bool KisiSayisiGuncelle(Rezervasyon rez, int yeniKisiSayisi)
         {
-            rezervasyonDeposu.Sil(rez);
+            var digerRezervasyonlar = rezervasyonDeposu.TumunuGetir()
+                .Where(r => r.RezNo != rez.RezNo)
+                .ToList();
 
-            List<Masa> uygunMasalar = masaAtama.UygunOlanMasalariGetir(masaDeposu.TumunuGetir(), rezervasyonDeposu.TumunuGetir(), yeniKisiSayisi, rez.RezZaman);
+            List<Masa> uygunMasalar = masaAtama.UygunOlanMasalariGetir(
+                masaDeposu.TumunuGetir(), digerRezervasyonlar, yeniKisiSayisi, rez.RezZaman);
 
             if (uygunMasalar.Count == 0)
             {
-                rezervasyonDeposu.Ekle(rez);
                 return false;
             }
 
             Masa secilenMasa = uygunMasalar.OrderBy(m => m.Kapasite).First();
             rez.KisiSayisi = yeniKisiSayisi;
             rez.AtananMasaNo = secilenMasa.MasaNo;
-            rezervasyonDeposu.Ekle(rez);
+
+            rezervasyonDeposu.RezervasyonGuncelle(rez);
             return true;
         }
     }

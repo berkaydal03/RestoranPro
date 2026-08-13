@@ -72,7 +72,7 @@
     <button onclick="masaGuncelle()">Güncelle</button>
 
     <p id="sonuc"></p>
-
+    <script src="toast.js"></script>
     <script>
         async function masalariGetir() {
             const cevap = await fetch('/api/masalar');
@@ -87,9 +87,9 @@
                     '<td>' + masa.masaNo + '</td>' +
                     '<td>' + masa.kapasite + '</td>' +
                     '<td>' + masa.mekan + '</td>' +
-                '<td>' + (masa.aktiflik
-                    ? '<span class="rozet rozet-aktif">Aktif</span>'
-                    : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
+                    '<td>' + (masa.aktiflik
+                        ? '<span class="rozet rozet-aktif">Aktif</span>'
+                        : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
                     '<td><button onclick="formaDoldur(\'' + masa.masaNo + '\')">Düzenle</button></td>';
                 tablo.appendChild(satir);
             }
@@ -142,10 +142,8 @@
         }
 
         async function sonucGoster(cevap, basariliMesaj) {
-            const sonucAlani = document.getElementById('sonuc');
-
             if (cevap.ok) {
-                sonucAlani.textContent = basariliMesaj;
+                toastGoster(basariliMesaj, true);
                 masalariGetir();
                 return;
             }
@@ -153,9 +151,9 @@
             const hata = await cevap.text();
 
             if (hata.startsWith('{')) {
-                sonucAlani.textContent = 'Gönderilen bilgiler geçersiz.';
+                toastGoster('Gönderilen bilgiler geçersiz.', false);
             } else {
-                sonucAlani.textContent = hata;
+                toastGoster(hata, false);
             }
         }
 
