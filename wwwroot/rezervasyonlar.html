@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Rezervasyonlar</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html" class="aktif">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+    <h1>Rezervasyon Listesi</h1>
+    <div>
+        <label>Tarih:</label>
+        <input type="date" id="filtreTarih" />
+
+        <label>Durum:</label>
+        <select id="filtreDurum">
+            <option value="">Hepsi</option>
+            <option value="Beklemede">Beklemede</option>
+            <option value="Onaylandi">Onaylandı</option>
+            <option value="MusteriGeldi">Müşteri Geldi</option>
+            <option value="Tamamlandi">Tamamlandı</option>
+            <option value="IptalEdildi">İptal Edildi</option>
+            <option value="MusteriGelmedi">Müşteri Gelmedi</option>
+        </select>
+
+        <button onclick="rezervasyonlariGetir()">Filtrele</button>
+        <button onclick="filtreTemizle()">Temizle</button>
+    </div>
+    <br />
+    <table border="1">
+        <thead>
+            <tr>
+
+                <th>Rez No</th>
+                <th>Ad Soyad</th>
+                <th>Telefon</th>
+                <th>Kişi</th>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Masa</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="rezTablosu">
+        </tbody>
+    </table>
+
+    <script>
+        function durumRozeti(durum) {
+            const siniflar = {
+                'Beklemede': 'rozet-bekleyen',
+                'Onaylandi': 'rozet-onayli',
+                'MusteriGeldi': 'rozet-geldi',
+                'Tamamlandi': 'rozet-tamam',
+                'IptalEdildi': 'rozet-iptal',
+                'MusteriGelmedi': 'rozet-gelmedi'
+            };
+            const yazilar = {
+                'Beklemede': 'Beklemede',
+                'Onaylandi': 'Onaylandı',
+                'MusteriGeldi': 'Müşteri Geldi',
+                'Tamamlandi': 'Tamamlandı',
+                'IptalEdildi': 'İptal Edildi',
+                'MusteriGelmedi': 'Müşteri Gelmedi'
+            };
+            return '<span class="rozet ' + siniflar[durum] + '">' + yazilar[durum] + '</span>';
+        }
+        async function rezervasyonlariGetir() {
+            const tarih = document.getElementById('filtreTarih').value;
+            const durum = document.getElementById('filtreDurum').value;
+
+            let adres = '/api/rezervasyonlar';
+            const parametreler = [];
+
+            if (tarih !== '') {
+                parametreler.push('tarih=' + tarih);
+            }
+            if (durum !== '') {
+                parametreler.push('durum=' + durum);
+            }
+            if (parametreler.length > 0) {
+                adres = adres + '?' + parametreler.join('&');
+            }
+
+            const cevap = await fetch(adres);
+            const rezervasyonlar = await cevap.json();
+
+            const tablo = document.getElementById('rezTablosu');
+            tablo.innerHTML = '';
+            if (rezervasyonlar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#95a5a6; padding:30px;">Kayıt bulunamadı.</td></tr>';
+                return;
+            }
+            for (const rez of rezervasyonlar) {
+                const zaman = new Date(rez.rezZaman);
+                const tarihMetni = zaman.toLocaleDateString('tr-TR');
+                const saatMetni = zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + rez.rezNo + '</td>' +
+                    '<td>' + rez.adSoyad + '</td>' +
+                    '<td>' + rez.telNo + '</td>' +
+                    '<td>' + rez.kisiSayisi + '</td>' +
+                    '<td>' + tarihMetni + '</td>' +
+                    '<td>' + saatMetni + '</td>' +
+                    '<td>' + (rez.atananMasaNo || '-') + '</td>' +
+                '<td>' + durumRozeti(rez.rezDurum) + '</td>' +           
+                    '<td><a href="detay.html?rezNo=' + rez.rezNo + '">Detay</a></td>';
+                tablo.appendChild(satir);
+            }
+        }
+
+        function filtreTemizle() {
+            document.getElementById('filtreTarih').value = '';
+            document.getElementById('filtreDurum').value = '';
+            rezervasyonlariGetir();
+        }
+
+        rezervasyonlariGetir();
+    </script>
+</body>
+</html>

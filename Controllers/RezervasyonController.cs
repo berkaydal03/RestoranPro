@@ -1,0 +1,169 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RestoranAPI.Models;
+using RestoranAPI.Depolar;
+using RestoranAPI.Servisler;
+using System.Linq;
+
+namespace RestoranAPI.Controllers
+{
+    [ApiController]
+    [Route("api/rezervasyonlar")]
+    public class RezervasyonController : ControllerBase
+    {
+        private RezervasyonDeposu rezervasyonDeposu;
+        private RezervasyonServisi rezServisi;
+
+        public RezervasyonController(RezervasyonDeposu gelenDepo, RezervasyonServisi gelenServis)
+        {
+            rezervasyonDeposu = gelenDepo;
+            rezServisi = gelenServis;
+        }
+
+        [HttpGet]
+        [HttpGet]
+        public IActionResult TumRezervasyonlar(DateTime? tarih, Durum? durum)
+        {
+            var liste = rezervasyonDeposu.TumunuGetir().AsEnumerable();
+
+            if (tarih.HasValue)
+            {
+                liste = liste.Where(r => r.RezZaman.Date == tarih.Value.Date);
+            }
+
+            if (durum.HasValue)
+            {
+                liste = liste.Where(r => r.RezDurum == durum.Value);
+            }
+
+            return Ok(liste.ToList());
+        }
+
+        [HttpGet("{rezNo}")]
+        public IActionResult RezervasyonDetay(string rezNo)
+        {
+            Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
+
+            if (rez == null)
+            {
+                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+            }
+
+            return Ok(rez);
+        }
+        [HttpPost]
+        public IActionResult RezervasyonOlustur(RezervasyonIstek istek)
+        {
+            if (istek.KisiSayisi <= 0)
+            {
+                return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
+            }
+
+            if (istek.RezZaman < DateTime.Now)
+            {
+                return BadRequest("Geçmiş bir tarihe rezervasyon oluşturulamaz.");
+            }
+
+            Rezervasyon yeniRez = rezServisi.RezervasyonOlustur(istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot);
+
+            if (yeniRez == null)
+            {
+                return Conflict("Bu saat için uygun masa bulunmamaktadır.");
+            }
+
+            return Ok(yeniRez);
+        }
+        [HttpPut("{rezNo}/zaman")]
+        public IActionResult ZamanGuncelle(string rezNo, ZamanGuncelleIstek istek)
+        {
+            Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
+
+            if (rez == null)
+            {
+                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+            }
+
+            if (rez.RezDurum == Durum.IptalEdildi || rez.RezDurum == Durum.Tamamlandi)
+            {
+                return BadRequest("Tamamlanmış veya iptal edilmiş rezervasyonlar güncellenemez.");
+            }
+
+            if (istek.YeniZaman < DateTime.Now)
+            {
+                return BadRequest("Geçmiş bir tarihe güncelleme yapılamaz.");
+            }
+
+            if (!rezServisi.ZamanGuncelle(rez, istek.YeniZaman))
+            {
+                return Conflict("Bu saat için uygun masa bulunmamaktadır.");
+            }
+
+            return Ok(rez);
+        }
+
+        [HttpPut("{rezNo}/kisi-sayisi")]
+        public IActionResult KisiSayisiGuncelle(string rezNo, KisiSayisiGuncelleIstek istek)
+        {
+            Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
+
+            if (rez == null)
+            {
+                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+            }
+
+            if (rez.RezDurum == Durum.IptalEdildi || rez.RezDurum == Durum.Tamamlandi)
+            {
+                return BadRequest("Tamamlanmış veya iptal edilmiş rezervasyonlar güncellenemez.");
+            }
+
+            if (istek.YeniKisiSayisi <= 0)
+            {
+                return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
+            }
+
+            if (!rezServisi.KisiSayisiGuncelle(rez, istek.YeniKisiSayisi))
+            {
+                return Conflict("Bu kişi sayısı için uygun masa bulunmamaktadır.");
+            }
+
+            return Ok(rez);
+        }
+
+        [HttpPut("{rezNo}/durum")]
+        public IActionResult DurumGuncelle(string rezNo, DurumGuncelleIstek istek)
+        {
+            Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
+
+            if (rez == null)
+            {
+                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+            }
+
+            rez.RezDurum = istek.YeniDurum;
+            rezervasyonDeposu.RezervasyonGuncelle(rez);
+
+            return Ok(rez);
+        }
+
+        [HttpDelete("{rezNo}")]
+        public IActionResult RezervasyonIptal(string rezNo)
+        {
+            Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
+
+            if (rez == null)
+            {
+                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+            }
+
+            if (rez.RezDurum == Durum.IptalEdildi)
+            {
+                return BadRequest("Bu rezervasyon zaten iptal edilmiş.");
+            }
+
+            rez.RezDurum = Durum.IptalEdildi;
+            rez.AtananMasaNo = null;
+            rezervasyonDeposu.RezervasyonGuncelle(rez);
+
+            return Ok("Rezervasyon iptal edilmiştir.");
+        }
+    }
+}

@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Yeni Rezervasyon</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html" class="aktif">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+
+    <h1>Yeni Rezervasyon Oluştur</h1>
+
+    <div>
+        <label>Ad Soyad:</label><br />
+        <input type="text" id="adSoyad" /><br /><br />
+
+        <label>Telefon:</label><br />
+        <input type="text" id="telNo" /><br /><br />
+
+        <label>Kişi Sayısı:</label><br />
+        <input type="number" id="kisiSayisi" onchange="uygunMasalariGetir()" /><br /><br />
+
+        <label>Tarih ve Saat:</label><br />
+        <input type="datetime-local" id="rezZaman" onchange="uygunMasalariGetir()" /><br /><br />
+
+        <label>Özel Not:</label><br />
+        <input type="text" id="ozelNot" /><br /><br />
+
+        <button onclick="rezervasyonOlustur()">Rezervasyon Oluştur</button>
+    </div>
+
+    <h3>Uygun Masalar</h3>
+    <div id="uygunMasalar">Tarih, saat ve kişi sayısı girin.</div>
+
+    <p id="sonuc"></p>
+
+    <script>
+        async function uygunMasalariGetir() {
+            const kisiSayisi = document.getElementById('kisiSayisi').value;
+            const zaman = document.getElementById('rezZaman').value;
+            const alan = document.getElementById('uygunMasalar');
+
+            if (kisiSayisi === '' || zaman === '') {
+                alan.textContent = 'Tarih, saat ve kişi sayısı girin.';
+                return;
+            }
+
+            const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi);
+
+            if (!cevap.ok) {
+                alan.textContent = 'Uygun masalar getirilemedi.';
+                return;
+            }
+
+            const masalar = await cevap.json();
+
+            if (masalar.length === 0) {
+                alan.textContent = 'Bu saat için uygun masa bulunmamaktadır.';
+                return;
+            }
+
+            let metin = '';
+            for (const masa of masalar) {
+                metin = metin + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')<br />';
+            }
+            alan.innerHTML = metin;
+        }
+
+        async function rezervasyonOlustur() {
+            const istek = {
+                adSoyad: document.getElementById('adSoyad').value,
+                telNo: document.getElementById('telNo').value,
+                kisiSayisi: parseInt(document.getElementById('kisiSayisi').value),
+                rezZaman: document.getElementById('rezZaman').value,
+                ozelNot: document.getElementById('ozelNot').value
+            };
+
+            const cevap = await fetch('/api/rezervasyonlar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            const sonucAlani = document.getElementById('sonuc');
+
+            if (cevap.ok) {
+                const rez = await cevap.json();
+                sonucAlani.textContent = 'Rezervasyon oluşturuldu. No: ' + rez.rezNo + ' - Masa: ' + rez.atananMasaNo;
+                uygunMasalariGetir();
+            } else {
+                const hata = await cevap.text();
+                sonucAlani.textContent = hata;
+            }
+        }
+    </script>
+</body>
+</html>

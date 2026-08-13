@@ -1,0 +1,6 @@
+@RestoranAPI_HostAddress = http://localhost:5265
+
+GET {{RestoranAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

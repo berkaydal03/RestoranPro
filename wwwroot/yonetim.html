@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Yönetim Ekranı</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="yonetim.html" class="aktif">Yönetim</a>
+    </div>
+
+    <h1>Yönetim Ekranı</h1>
+
+    <label>Tarih:</label>
+    <input type="date" id="tarih" />
+    <button onclick="ozetGetir()">Göster</button>
+
+    <div id="ozet"></div>
+
+    <h3>Saatlere Göre Dağılım</h3>
+    <div id="grafik"></div>
+
+    <script>
+        async function ozetGetir() {
+            const tarih = document.getElementById('tarih').value;
+            const ozetAlani = document.getElementById('ozet');
+            const grafikAlani = document.getElementById('grafik');
+
+            if (tarih === '') {
+                ozetAlani.textContent = 'Lütfen bir tarih seçin.';
+                grafikAlani.innerHTML = '';
+                return;
+            }
+
+            const cevap = await fetch('/api/raporlar/gunluk-ozet?tarih=' + tarih);
+
+            if (!cevap.ok) {
+                ozetAlani.textContent = 'Veriler getirilemedi.';
+                return;
+            }
+
+            const ozet = await cevap.json();
+
+            ozetAlani.innerHTML =
+                '<div class="kartlar">' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.toplamRezervasyon + '</span><span class="etiket">Toplam Rezervasyon</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.toplamMusteri + '</span><span class="etiket">Toplam Müşteri</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.iptalEdilen + '</span><span class="etiket">İptal Edilen</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.aktifMasa + '</span><span class="etiket">Aktif Masa</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.gerekliGarson + '</span><span class="etiket">Gerekli Garson</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.gerekliKomi + '</span><span class="etiket">Gerekli Komi</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.gerekliKarsilama + '</span><span class="etiket">Karşılama Personeli</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + ozet.gerekliKasa + '</span><span class="etiket">Kasa Personeli</span></div>' +
+                '</div>';
+
+            if (ozet.saatlikDagilim.length === 0) {
+                grafikAlani.textContent = 'Bu tarihte rezervasyon bulunmamaktadır.';
+                return;
+            }
+
+            let enBuyuk = 0;
+            for (const satir of ozet.saatlikDagilim) {
+                if (satir.sayi > enBuyuk) {
+                    enBuyuk = satir.sayi;
+                }
+            }
+
+            let grafikMetni = '';
+            for (const satir of ozet.saatlikDagilim) {
+                const saatMetni = String(satir.saat).padStart(2, '0');
+                const yuzde = (satir.sayi / enBuyuk) * 100;
+
+                grafikMetni = grafikMetni +
+                    '<div class="barSatir">' +
+                    '<span class="barSaat">' + saatMetni + ':00</span>' +
+                    '<div class="barDis"><div class="barIc" style="width:' + yuzde + '%"></div></div>' +
+                    '<span class="barSayi">' + satir.sayi + '</span>' +
+                    '</div>';
+            }
+            grafikAlani.innerHTML = grafikMetni;
+        }
+    </script>
+</body>
+</html>

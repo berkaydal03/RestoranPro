@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Masalar</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html" class="aktif">Masalar</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+
+    <h1>Masa Listesi</h1>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Masa No</th>
+                <th>Kapasite</th>
+                <th>Bölüm</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="masaTablosu">
+        </tbody>
+    </table>
+
+    <hr />
+
+    <h3>Yeni Masa Ekle</h3>
+    <label>Masa No:</label>
+    <input type="text" id="yeniMasaNo" />
+    <label>Kapasite:</label>
+    <input type="number" id="yeniKapasite" />
+    <label>Bölüm:</label>
+    <select id="yeniMekan">
+        <option value="Salon">Salon</option>
+        <option value="Teras">Teras</option>
+        <option value="OzelAlan">Özel Alan</option>
+    </select>
+    <label>Durum:</label>
+    <select id="yeniAktiflik">
+        <option value="true">Aktif</option>
+        <option value="false">Pasif</option>
+    </select>
+    <button onclick="masaEkle()">Ekle</button>
+
+    <hr />
+
+    <h3>Masa Güncelle</h3>
+    <label>Masa No:</label>
+    <input type="text" id="guncelMasaNo" />
+    <label>Kapasite:</label>
+    <input type="number" id="guncelKapasite" />
+    <label>Bölüm:</label>
+    <select id="guncelMekan">
+        <option value="Salon">Salon</option>
+        <option value="Teras">Teras</option>
+        <option value="OzelAlan">Özel Alan</option>
+    </select>
+    <label>Durum:</label>
+    <select id="guncelAktiflik">
+        <option value="true">Aktif</option>
+        <option value="false">Pasif</option>
+    </select>
+    <button onclick="masaGuncelle()">Güncelle</button>
+
+    <p id="sonuc"></p>
+
+    <script>
+        async function masalariGetir() {
+            const cevap = await fetch('/api/masalar');
+            const masalar = await cevap.json();
+
+            const tablo = document.getElementById('masaTablosu');
+            tablo.innerHTML = '';
+
+            for (const masa of masalar) {
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + masa.masaNo + '</td>' +
+                    '<td>' + masa.kapasite + '</td>' +
+                    '<td>' + masa.mekan + '</td>' +
+                '<td>' + (masa.aktiflik
+                    ? '<span class="rozet rozet-aktif">Aktif</span>'
+                    : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
+                    '<td><button onclick="formaDoldur(\'' + masa.masaNo + '\')">Düzenle</button></td>';
+                tablo.appendChild(satir);
+            }
+        }
+
+        async function formaDoldur(masaNo) {
+            const cevap = await fetch('/api/masalar');
+            const masalar = await cevap.json();
+            const masa = masalar.find(m => m.masaNo === masaNo);
+
+            document.getElementById('guncelMasaNo').value = masa.masaNo;
+            document.getElementById('guncelKapasite').value = masa.kapasite;
+            document.getElementById('guncelMekan').value = masa.mekan;
+            document.getElementById('guncelAktiflik').value = masa.aktiflik ? 'true' : 'false';
+        }
+
+        async function masaEkle() {
+            const istek = {
+                masaNo: document.getElementById('yeniMasaNo').value,
+                kapasite: parseInt(document.getElementById('yeniKapasite').value),
+                mekan: document.getElementById('yeniMekan').value,
+                aktiflik: document.getElementById('yeniAktiflik').value === 'true'
+            };
+
+            const cevap = await fetch('/api/masalar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            await sonucGoster(cevap, 'Masa eklendi.');
+        }
+
+        async function masaGuncelle() {
+            const masaNo = document.getElementById('guncelMasaNo').value;
+
+            const istek = {
+                kapasite: parseInt(document.getElementById('guncelKapasite').value),
+                mekan: document.getElementById('guncelMekan').value,
+                aktiflik: document.getElementById('guncelAktiflik').value === 'true'
+            };
+
+            const cevap = await fetch('/api/masalar/' + masaNo, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            await sonucGoster(cevap, 'Masa güncellendi.');
+        }
+
+        async function sonucGoster(cevap, basariliMesaj) {
+            const sonucAlani = document.getElementById('sonuc');
+
+            if (cevap.ok) {
+                sonucAlani.textContent = basariliMesaj;
+                masalariGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+
+            if (hata.startsWith('{')) {
+                sonucAlani.textContent = 'Gönderilen bilgiler geçersiz.';
+            } else {
+                sonucAlani.textContent = hata;
+            }
+        }
+
+        masalariGetir();
+    </script>
+</body>
+</html>

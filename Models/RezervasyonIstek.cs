@@ -1,0 +1,13 @@
+﻿using System;
+
+namespace RestoranAPI.Models
+{
+    public class RezervasyonIstek
+    {
+        public string AdSoyad { get; set; }
+        public string TelNo { get; set; }
+        public int KisiSayisi { get; set; }
+        public DateTime RezZaman { get; set; }
+        public string OzelNot { get; set; }
+    }
+}

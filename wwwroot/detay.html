@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Rezervasyon Detayı</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <a href="rezervasyonlar.html">← Listeye Dön</a>
+
+    <h1>Rezervasyon Detayı</h1>
+
+    <div id="bilgiler"></div>
+    <hr />
+
+    <h3>Tarih ve Saat Güncelle</h3>
+    <input type="datetime-local" id="yeniZaman" />
+    <button onclick="zamanGuncelle()">Güncelle</button>
+
+    <h3>Kişi Sayısı Güncelle</h3>
+    <input type="number" id="yeniKisiSayisi" />
+    <button onclick="kisiSayisiGuncelle()">Güncelle</button>
+
+    <h3>Durum Değiştir</h3>
+    <select id="yeniDurum">
+        <option value="Beklemede">Beklemede</option>
+        <option value="Onaylandi">Onaylandı</option>
+        <option value="MusteriGeldi">Müşteri Geldi</option>
+        <option value="Tamamlandi">Tamamlandı</option>
+        <option value="MusteriGelmedi">Müşteri Gelmedi</option>
+    </select>
+    <button onclick="durumGuncelle()">Değiştir</button>
+
+    <h3>İptal</h3>
+    <button onclick="rezervasyonIptal()">Rezervasyonu İptal Et</button>
+    <p id="sonuc"></p>
+
+    <script>
+        const parametreler = new URLSearchParams(window.location.search);
+        const rezNo = parametreler.get('rezNo');
+
+        async function detayGetir() {
+            const cevap = await fetch('/api/rezervasyonlar/' + rezNo);
+
+            if (!cevap.ok) {
+                document.getElementById('bilgiler').textContent = 'Rezervasyon bulunamadı.';
+                return;
+            }
+
+            const rez = await cevap.json();
+            const zaman = new Date(rez.rezZaman);
+
+            document.getElementById('bilgiler').innerHTML =
+                '<p><b>Rezervasyon No:</b> ' + rez.rezNo + '</p>' +
+                '<p><b>Ad Soyad:</b> ' + rez.adSoyad + '</p>' +
+                '<p><b>Telefon:</b> ' + rez.telNo + '</p>' +
+                '<p><b>Kişi Sayısı:</b> ' + rez.kisiSayisi + '</p>' +
+                '<p><b>Tarih:</b> ' + zaman.toLocaleDateString('tr-TR') + '</p>' +
+                '<p><b>Saat:</b> ' + zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+                '<p><b>Masa:</b> ' + (rez.atananMasaNo || '-') + '</p>' +
+                '<p><b>Durum:</b> ' + rez.rezDurum + '</p>' +
+                '<p><b>Özel Not:</b> ' + (rez.ozelNot || '-') + '</p>';
+        }
+        async function zamanGuncelle() {
+            const yeniZaman = document.getElementById('yeniZaman').value;
+
+            if (yeniZaman === '') {
+                document.getElementById('sonuc').textContent = 'Lütfen tarih ve saat seçin.';
+                return;
+            }
+
+            const cevap = await fetch('/api/rezervasyonlar/' + rezNo + '/zaman', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ yeniZaman: yeniZaman })
+            });
+
+            await sonucGoster(cevap, 'Tarih ve saat güncellendi.');
+        }
+
+        async function kisiSayisiGuncelle() {
+            const yeniKisiSayisi = parseInt(document.getElementById('yeniKisiSayisi').value);
+
+            if (isNaN(yeniKisiSayisi) || yeniKisiSayisi <= 0) {
+                document.getElementById('sonuc').textContent = 'Lütfen geçerli bir kişi sayısı girin.';
+                return;
+            }
+
+            const cevap = await fetch('/api/rezervasyonlar/' + rezNo + '/kisi-sayisi', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ yeniKisiSayisi: yeniKisiSayisi })
+            });
+
+            await sonucGoster(cevap, 'Kişi sayısı güncellendi.');
+        }
+
+        async function durumGuncelle() {
+            const yeniDurum = document.getElementById('yeniDurum').value;
+
+            const cevap = await fetch('/api/rezervasyonlar/' + rezNo + '/durum', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ yeniDurum: yeniDurum })
+            });
+
+            await sonucGoster(cevap, 'Durum güncellendi.');
+        }
+
+        async function rezervasyonIptal() {
+            const cevap = await fetch('/api/rezervasyonlar/' + rezNo, {
+                method: 'DELETE'
+            });
+
+            await sonucGoster(cevap, 'Rezervasyon iptal edildi.');
+        }
+
+        async function sonucGoster(cevap, basariliMesaj) {
+            const sonucAlani = document.getElementById('sonuc');
+
+            if (cevap.ok) {
+                sonucAlani.textContent = basariliMesaj;
+                detayGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+
+            if (hata.startsWith('{')) {
+                sonucAlani.textContent = 'Gönderilen bilgiler geçersiz. Lütfen alanları kontrol edin.';
+            } else {
+                sonucAlani.textContent = hata;
+            }
+        }
+        
+        detayGetir();
+    </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Personeller</title>
+    <link rel="stylesheet" href="stil.css" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="personeller.html" class="aktif">Personeller</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+
+    <h1>Personel Listesi</h1>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Personel No</th>
+                <th>Ad Soyad</th>
+                <th>Görev</th>
+                <th>Çalışma Durumu</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="personelTablosu">
+        </tbody>
+    </table>
+
+    <hr />
+
+    <h3>Yeni Personel Ekle</h3>
+    <label>Personel No:</label>
+    <input type="text" id="yeniPersonelNo" />
+    <label>Ad Soyad:</label>
+    <input type="text" id="yeniAdSoyad" />
+    <label>Görev:</label>
+    <select id="yeniGorev">
+        <option value="Garson">Garson</option>
+        <option value="Komi">Komi</option>
+        <option value="KarsilamaPersoneli">Karşılama Personeli</option>
+        <option value="MutfakPersoneli">Mutfak Personeli</option>
+        <option value="KasaPersoneli">Kasa Personeli</option>
+    </select>
+    <label>Durum:</label>
+    <select id="yeniCalismaDurumu">
+        <option value="true">Aktif</option>
+        <option value="false">Pasif</option>
+    </select>
+    <button onclick="personelEkle()">Ekle</button>
+
+    <hr />
+
+    <h3>Personel Güncelle</h3>
+    <label>Personel No:</label>
+    <input type="text" id="guncelPersonelNo" />
+    <label>Ad Soyad:</label>
+    <input type="text" id="guncelAdSoyad" />
+    <label>Görev:</label>
+    <select id="guncelGorev">
+        <option value="Garson">Garson</option>
+        <option value="Komi">Komi</option>
+        <option value="KarsilamaPersoneli">Karşılama Personeli</option>
+        <option value="MutfakPersoneli">Mutfak Personeli</option>
+        <option value="KasaPersoneli">Kasa Personeli</option>
+    </select>
+    <label>Durum:</label>
+    <select id="guncelCalismaDurumu">
+        <option value="true">Aktif</option>
+        <option value="false">Pasif</option>
+    </select>
+    <button onclick="personelGuncelle()">Güncelle</button>
+
+    <p id="sonuc"></p>
+
+    <script>
+        async function personelleriGetir() {
+            const cevap = await fetch('/api/personeller');
+            const personeller = await cevap.json();
+
+            const tablo = document.getElementById('personelTablosu');
+            tablo.innerHTML = '';
+
+            for (const personel of personeller) {
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + personel.personelNo + '</td>' +
+                    '<td>' + personel.adSoyad + '</td>' +
+                    '<td>' + personel.gorev + '</td>' +
+                '<td>' + (personel.calismaDurumu ? '<span class="rozet rozet-aktif">Aktif</span>'
+                    : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
+                    '<td><button onclick="formaDoldur(\'' + personel.personelNo + '\')">Düzenle</button></td>';
+                tablo.appendChild(satir);
+            }
+        }
+
+        async function formaDoldur(personelNo) {
+            const cevap = await fetch('/api/personeller');
+            const personeller = await cevap.json();
+            const personel = personeller.find(p => p.personelNo === personelNo);
+
+            document.getElementById('guncelPersonelNo').value = personel.personelNo;
+            document.getElementById('guncelAdSoyad').value = personel.adSoyad;
+            document.getElementById('guncelGorev').value = personel.gorev;
+            document.getElementById('guncelCalismaDurumu').value = personel.calismaDurumu ? 'true' : 'false';
+        }
+
+        async function personelEkle() {
+            const istek = {
+                personelNo: document.getElementById('yeniPersonelNo').value,
+                adSoyad: document.getElementById('yeniAdSoyad').value,
+                gorev: document.getElementById('yeniGorev').value,
+                calismaDurumu: document.getElementById('yeniCalismaDurumu').value === 'true'
+            };
+
+            const cevap = await fetch('/api/personeller', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            await sonucGoster(cevap, 'Personel eklendi.');
+        }
+
+        async function personelGuncelle() {
+            const personelNo = document.getElementById('guncelPersonelNo').value;
+
+            const istek = {
+                adSoyad: document.getElementById('guncelAdSoyad').value,
+                gorev: document.getElementById('guncelGorev').value,
+                calismaDurumu: document.getElementById('guncelCalismaDurumu').value === 'true'
+            };
+
+            const cevap = await fetch('/api/personeller/' + personelNo, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            await sonucGoster(cevap, 'Personel güncellendi.');
+        }
+
+        async function sonucGoster(cevap, basariliMesaj) {
+            const sonucAlani = document.getElementById('sonuc');
+
+            if (cevap.ok) {
+                sonucAlani.textContent = basariliMesaj;
+                personelleriGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+
+            if (hata.startsWith('{')) {
+                sonucAlani.textContent = 'Gönderilen bilgiler geçersiz.';
+            } else {
+                sonucAlani.textContent = hata;
+            }
+        }
+
+        personelleriGetir();
+    </script>
+</body>
+</html>
