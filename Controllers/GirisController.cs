@@ -1,0 +1,176 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using RestoranAPI.Altyapi;
+using RestoranAPI.Depolar;
+using RestoranAPI.Models;
+using RestoranAPI.Servisler;
+
+namespace RestoranAPI.Controllers
+{
+    [ApiController]
+    [Route("api/giris")]
+    public class GirisController : ControllerBase
+    {
+
+        private KullaniciDeposu kullaniciDeposu;
+        private AuditServisi audit;
+
+        public GirisController(KullaniciDeposu gelenDepo, AuditServisi gelenAudit)
+        {
+            kullaniciDeposu = gelenDepo;
+            audit = gelenAudit;
+        }
+
+        [HttpPost]
+        public IActionResult GirisYap(GirisIstek istek)
+        {
+            if (string.IsNullOrWhiteSpace(istek.KullaniciAdi) || string.IsNullOrWhiteSpace(istek.Sifre))
+            {
+                return BadRequest("Kullanıcı adı ve şifre boş olamaz.");
+            }
+
+            Kullanici kullanici = kullaniciDeposu.AdlaBul(istek.KullaniciAdi);
+
+            if (kullanici == null || !SifreAraci.Dogrula(istek.Sifre, kullanici.SifreHash))
+            {
+                return Unauthorized("Kullanıcı adı veya şifre hatalı.");
+            }
+
+            if (!kullanici.Aktiflik)
+            {
+                return Unauthorized("Bu kullanıcı hesabı pasif durumdadır.");
+            }
+
+            HttpContext.Session.SetInt32("KullaniciId", kullanici.KullaniciId);
+            HttpContext.Session.SetString("KullaniciAdi", kullanici.KullaniciAdi);
+            HttpContext.Session.SetString("AdSoyad", kullanici.AdSoyad);
+            HttpContext.Session.SetString("Rol", kullanici.Rol.ToString());
+            audit.Yaz("Giris", "Kullanici", kullanici.KullaniciAdi, kullanici.Rol + " rolüyle giriş yapıldı.");
+            return Ok(new
+            {
+                kullaniciAdi = kullanici.KullaniciAdi,
+                adSoyad = kullanici.AdSoyad,
+                rol = kullanici.Rol.ToString()
+            });
+        }
+
+        [HttpGet("oturum")]
+        public IActionResult OturumBilgisi()
+        {
+            string rol = HttpContext.Session.GetString("Rol");
+
+            if (rol == null)
+            {
+                return Unauthorized("Oturum bulunamadı.");
+            }
+
+            return Ok(new
+            {
+                kullaniciAdi = HttpContext.Session.GetString("KullaniciAdi"),
+                adSoyad = HttpContext.Session.GetString("AdSoyad"),
+                rol = rol
+            });
+        }
+
+        [HttpPost("cikis")]
+        public IActionResult CikisYap()
+        {
+            audit.Yaz("Cikis", "Kullanici", HttpContext.Session.GetString("KullaniciAdi"), "Oturum kapatıldı.");
+            HttpContext.Session.Clear();
+            return Ok("Çıkış yapıldı.");
+        }
+        [HttpPost("kurulum")]
+        public IActionResult BaslangicKullanicilari()
+        {
+            if (kullaniciDeposu.AdlaBul("admin") != null)
+            {
+                return BadRequest("Kullanıcılar zaten oluşturulmuş.");
+            }
+
+            var liste = new List<Kullanici>
+    {
+        new Kullanici { KullaniciAdi = "admin",    SifreHash = SifreAraci.Hashle("admin123"),    AdSoyad = "İşletme Sahibi", Rol = Rol.Admin,    Aktiflik = true },
+        new Kullanici { KullaniciAdi = "kasiyer",  SifreHash = SifreAraci.Hashle("kasiyer123"),  AdSoyad = "Kasiyer",        Rol = Rol.Kasiyer,  Aktiflik = true },
+        new Kullanici { KullaniciAdi = "muhasebe", SifreHash = SifreAraci.Hashle("muhasebe123"), AdSoyad = "Muhasebe",       Rol = Rol.Muhasebe, Aktiflik = true },
+        new Kullanici { KullaniciAdi = "ik",       SifreHash = SifreAraci.Hashle("ik123"),       AdSoyad = "İnsan Kaynakları", Rol = Rol.IK,     Aktiflik = true }
+    };
+
+            foreach (var kullanici in liste)
+            {
+                kullaniciDeposu.Ekle(kullanici);
+            }
+
+            return Ok("4 kullanıcı oluşturuldu.");
+        }
+
+        [HttpPost("kullanici-ekle")]
+        [YetkiKontrol("Admin")]
+        public IActionResult KullaniciEkle(KullaniciEkleIstek istek)
+        {
+            if (string.IsNullOrWhiteSpace(istek.KullaniciAdi) || string.IsNullOrWhiteSpace(istek.Sifre))
+            {
+                return BadRequest("Kullanıcı adı ve şifre boş olamaz.");
+            }
+
+            if (istek.Sifre.Length < 6)
+            {
+                return BadRequest("Şifre en az 6 karakter olmalıdır.");
+            }
+
+            if (kullaniciDeposu.AdlaBul(istek.KullaniciAdi) != null)
+            {
+                return BadRequest("Bu kullanıcı adı zaten mevcut.");
+            }
+
+            var kullanici = new Kullanici
+            {
+                KullaniciAdi = istek.KullaniciAdi,
+                SifreHash = SifreAraci.Hashle(istek.Sifre),
+                AdSoyad = istek.AdSoyad,
+                Rol = istek.Rol,
+                Aktiflik = true
+            };
+
+            kullaniciDeposu.Ekle(kullanici);
+            audit.Yaz("Ekleme", "Kullanici", istek.KullaniciAdi, istek.Rol + " rolüyle kullanıcı oluşturuldu.");
+
+            return Ok("Kullanıcı oluşturuldu.");
+        }
+        [HttpGet("kullanicilar")]
+        [YetkiKontrol("Admin")]
+        public IActionResult Kullanicilar()
+        {
+            var liste = kullaniciDeposu.TumunuGetir().Select(k => new
+            {
+                kullaniciAdi = k.KullaniciAdi,
+                adSoyad = k.AdSoyad,
+                rol = k.Rol.ToString(),
+                aktiflik = k.Aktiflik
+            }).ToList();
+
+            return Ok(liste);
+        }
+
+        [HttpPut("kullanici-durum/{kullaniciAdi}")]
+        [YetkiKontrol("Admin")]
+        public IActionResult KullaniciDurumDegistir(string kullaniciAdi, DurumIstek istek)
+        {
+            var kullanici = kullaniciDeposu.AdlaBul(kullaniciAdi);
+
+            if (kullanici == null)
+            {
+                return NotFound("Kullanıcı bulunamadı.");
+            }
+
+            if (kullaniciAdi == HttpContext.Session.GetString("KullaniciAdi"))
+            {
+                return BadRequest("Kendi hesabınızı pasife alamazsınız.");
+            }
+
+            kullaniciDeposu.DurumDegistir(kullaniciAdi, istek.Aktiflik);
+            audit.Yaz("Guncelleme", "Kullanici", kullaniciAdi,
+                "Durum: " + (kullanici.Aktiflik ? "Aktif" : "Pasif") + " → " + (istek.Aktiflik ? "Aktif" : "Pasif"));
+
+            return Ok("Kullanıcı durumu güncellendi.");
+        }
+    }
+}

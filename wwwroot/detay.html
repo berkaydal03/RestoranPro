@@ -36,6 +36,7 @@
     <button id="iptalButonu" onclick="rezervasyonIptal()">Rezervasyonu İptal Et</button>
     <p id="sonuc"></p>
     <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         const parametreler = new URLSearchParams(window.location.search);
         const rezNo = parametreler.get('rezNo');
@@ -51,7 +52,7 @@
             const rez = await cevap.json();
             const zaman = new Date(rez.rezZaman);
 
-            // Mevcut verileri ekrana basma kısmı
+
             document.getElementById('bilgiler').innerHTML =
                 '<p><b>Rezervasyon No:</b> ' + rez.rezNo + '</p>' +
                 '<p><b>Ad Soyad:</b> ' + rez.adSoyad + '</p>' +
@@ -63,28 +64,30 @@
                 '<p><b>Durum:</b> ' + rez.rezDurum + '</p>' +
                 '<p><b>Özel Not:</b> ' + (rez.ozelNot || '-') + '</p>';
 
-            // YENİ REVİZYON: Onaylandıktan veya iptal edildikten sonra iptal butonunu kilitle
+            
             const iptalBtn = document.getElementById('iptalButonu');
 
-            if (iptalBtn) { // Butonun sayfada olduğundan emin olalım
+            if (iptalBtn) {
                 if (rez.rezDurum === 'Onaylandi' || rez.rezDurum === 'MusteriGeldi' || rez.rezDurum === 'Tamamlandi' || rez.rezDurum === 'IptalEdildi') {
-                    iptalBtn.disabled = true; // Butonu tıklanamaz yap
-                    iptalBtn.style.backgroundColor = '#95a5a6'; // Gri renk ver
-                    iptalBtn.style.cursor = 'not-allowed'; // Üstüne gelince yasak işareti çıksın
+                    iptalBtn.disabled = true;
+                    iptalBtn.style.backgroundColor = '#95a5a6';
+                    iptalBtn.style.cursor = 'not-allowed';
                     iptalBtn.textContent = 'İptal İşlemi Kapalı';
                 } else {
                     iptalBtn.disabled = false;
-                    iptalBtn.style.backgroundColor = '#2980b9'; // Orijinal mavi renk
+                    iptalBtn.style.backgroundColor = '#2980b9';
                     iptalBtn.style.cursor = 'pointer';
                     iptalBtn.textContent = 'Rezervasyonu İptal Et';
                 }
             }
         }
+
         async function zamanGuncelle() {
             const yeniZaman = document.getElementById('yeniZaman').value;
 
             if (yeniZaman === '') {
                 toastGoster('Lütfen tarih ve saat seçin.', false);
+                alanHatali('yeniZaman');
                 return;
             }
 
@@ -102,6 +105,7 @@
 
             if (isNaN(yeniKisiSayisi) || yeniKisiSayisi <= 0) {
                 toastGoster('Lütfen geçerli bir kişi sayısı girin.', false);
+                alanHatali('yeniKisiSayisi');
                 return;
             }
 
@@ -126,7 +130,11 @@
             await sonucGoster(cevap, 'Durum güncellendi.');
         }
 
-        async function rezervasyonIptal() {
+        function rezervasyonIptal() {
+            onayIste('Bu rezervasyonu iptal etmek istediğinize emin misiniz? Bu işlem geri alınamaz.', iptaliUygula);
+        }
+
+        async function iptaliUygula() {
             const cevap = await fetch('/api/rezervasyonlar/' + rezNo, {
                 method: 'DELETE'
             });

@@ -1,23 +1,27 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RestoranAPI.Models;
+using RestoranAPI.Altyapi;
 using RestoranAPI.Depolar;
+using RestoranAPI.Models;
 using RestoranAPI.Servisler;
 using System.Linq;
 namespace RestoranAPI.Controllers
 {
     [ApiController]
     [Route("api/raporlar")]
+    [YetkiKontrol("Admin", "Muhasebe")]
     public class RaporController : ControllerBase
     {
         private RezervasyonDeposu rezervasyonDeposu;
         private PersonelHesaplamaBotu personelHesapla;
         private MasaDeposu masaDeposu;
+        private AuditServisi audit;
 
-        public RaporController(RezervasyonDeposu gelenDepo, PersonelHesaplamaBotu gelenHesapla, MasaDeposu gelenMasaDepo)
+        public RaporController(RezervasyonDeposu gelenDepo, PersonelHesaplamaBotu gelenHesapla, MasaDeposu gelenMasaDepo, AuditServisi gelenAudit)
         {
             rezervasyonDeposu = gelenDepo;
             personelHesapla = gelenHesapla;
             masaDeposu = gelenMasaDepo;
+            audit = gelenAudit;
         }
 
         [HttpGet("personel-ihtiyaci")]
@@ -95,6 +99,22 @@ namespace RestoranAPI.Controllers
                 SaatlikDagilim = saatlikDagilim,
                 SaatlikIptaller = saatlikIptaller 
             });
+        }
+        [HttpPost("arsivle")]
+        [YetkiKontrol("Admin")]
+        public IActionResult Arsivle(int gunSayisi = 365)
+        {
+            if (gunSayisi < 30)
+            {
+                return BadRequest("Arşivleme sınırı en az 30 gün olmalıdır.");
+            }
+
+            int adet = rezervasyonDeposu.Arsivle(gunSayisi);
+
+            audit.Yaz("Arsivleme", "Rezervasyon", "Toplu İşlem",
+                gunSayisi + " günden eski " + adet + " kayıt arşive taşındı.");
+
+            return Ok(new { arsivlenen = adet });
         }
     }
 }

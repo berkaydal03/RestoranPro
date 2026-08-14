@@ -21,6 +21,10 @@
         <h1>Masa Listesi</h1>
         <button class="btnYesil" onclick="masaEklemeGit()">+ Yeni Masa Ekle</button>
     </div>
+    <div class="aramaKutusu">
+        <input type="text" id="arama" placeholder="Masa numarası ile ara..." oninput="masalariFiltrele()" />
+    </div>
+
 
     <table>
         <thead>
@@ -62,7 +66,7 @@
                     <option value="false">Pasif</option>
                 </select>
             </div>
-            <button onclick="masaEkle()">Ekle</button>
+            <button onclick="masaEkle(this)">Ekle</button>
         </div>
     </div>
 
@@ -97,16 +101,28 @@
     </div>
 
     <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
+        let tumMasalar = [];
+
         async function masalariGetir() {
             const cevap = await fetch('/api/masalar');
-            const masalar = await cevap.json();
+            tumMasalar = await cevap.json();
+            masalariFiltrele();
+        }
 
+        function masalariFiltrele() {
+            const arananMetin = document.getElementById('arama').value.toLowerCase();
+            const filtrelenmis = tumMasalar.filter(m => m.masaNo.toLowerCase().includes(arananMetin));
+            masalariCiz(filtrelenmis);
+        }
+
+        function masalariCiz(masalar) {
             const tablo = document.getElementById('masaTablosu');
             tablo.innerHTML = '';
 
             if (masalar.length === 0) {
-                tablo.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#95a5a6; padding:30px;">Kayıtlı masa bulunamadı.</td></tr>';
+                tablo.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#95a5a6; padding:30px;">Masa bulunamadı.</td></tr>';
                 return;
             }
 
@@ -160,19 +176,23 @@
             kutuyaKaydir('ekleAlanKutusu', 'yeniMasaNo');
         }
 
-        async function masaEkle() {
+        async function masaEkle(buton) {
             const masaNo = document.getElementById('yeniMasaNo').value;
             const kapasite = parseInt(document.getElementById('yeniKapasite').value);
 
             if (masaNo === '') {
                 toastGoster('Masa numarası boş olamaz.', false);
+                alanHatali('yeniMasaNo');
                 return;
             }
 
             if (isNaN(kapasite) || kapasite <= 0) {
                 toastGoster('Kapasite 0\'dan büyük bir tam sayı olmalıdır.', false);
+                alanHatali('yeniKapasite');
                 return;
             }
+
+            butonuKilitle(buton, 'Ekleniyor...');
 
             const istek = {
                 masaNo: masaNo,
@@ -187,6 +207,7 @@
                 body: JSON.stringify(istek)
             });
 
+            butonuAc(buton);
             await sonucGoster(cevap, 'Masa eklendi.');
         }
 
@@ -196,11 +217,13 @@
 
             if (masaNo === '') {
                 toastGoster('Masa numarası boş olamaz.', false);
+                alanHatali('yeniMasaNo');
                 return;
             }
 
             if (isNaN(kapasite) || kapasite <= 0) {
                 toastGoster('Kapasite 0\'dan büyük bir tam sayı olmalıdır.', false);
+                alanHatali('yeniKapasite');
                 return;
             }
 

@@ -1,0 +1,74 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Giriş - Restoran Sistemi</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+</head>
+<body class="girisSayfasi">
+
+    <div class="girisKutusu">
+        <div class="girisLogo">🍽️</div>
+        <h2>Restoran Sistemi</h2>
+        <p class="girisAltYazi">Devam etmek için giriş yapın</p>
+
+        <div class="formAlan">
+            <label>Kullanıcı Adı</label>
+            <input type="text" id="kullaniciAdi" onkeydown="enterKontrol(event)" />
+        </div>
+
+        <div class="formAlan">
+            <label>Şifre</label>
+            <input type="password" id="sifre" onkeydown="enterKontrol(event)" />
+        </div>
+
+        <button class="girisButon" onclick="girisYap(this)">Giriş Yap</button>
+    </div>
+
+    <script src="toast.js"></script>
+    <script>
+        function enterKontrol(olay) {
+            if (olay.key === 'Enter') {
+                girisYap(document.querySelector('.girisButon'));
+            }
+        }
+
+        async function girisYap(buton) {
+            const kullaniciAdi = document.getElementById('kullaniciAdi').value;
+            const sifre = document.getElementById('sifre').value;
+
+            if (kullaniciAdi.trim() === '') {
+                toastGoster('Kullanıcı adı boş olamaz.', false);
+                alanHatali('kullaniciAdi');
+                return;
+            }
+
+            if (sifre === '') {
+                toastGoster('Şifre boş olamaz.', false);
+                alanHatali('sifre');
+                return;
+            }
+
+            butonuKilitle(buton, 'Giriş yapılıyor...');
+
+            const cevap = await fetch('/api/giris', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ kullaniciAdi: kullaniciAdi, sifre: sifre })
+            });
+
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata, false);
+            alanHatali('sifre');
+        }
+    </script>
+</body>
+</html>

@@ -19,7 +19,19 @@ builder.Services.AddSingleton<PersonelDeposu>();
 builder.Services.AddSingleton<MasaAtamaBotu>();
 builder.Services.AddSingleton<PersonelHesaplamaBotu>();
 builder.Services.AddSingleton<RezervasyonServisi>();
+builder.Services.AddSingleton<KullaniciDeposu>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<AuditDeposu>();
+builder.Services.AddSingleton<AuditServisi>();
+builder.Services.AddSingleton<ProgramDeposu>();
 builder.Services.AddSwaggerGen();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(ayarlar =>
+{
+    ayarlar.IdleTimeout = TimeSpan.FromHours(8);
+    ayarlar.Cookie.HttpOnly = true;
+    ayarlar.Cookie.IsEssential = true;
+});
 var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -29,6 +41,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+app.UseMiddleware<RestoranAPI.Altyapi.HataYakalayici>();
+app.UseSession();
 app.UseHttpsRedirection();
 app.UseDefaultFiles();
 app.UseStaticFiles();

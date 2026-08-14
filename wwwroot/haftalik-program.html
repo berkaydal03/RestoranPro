@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Haftalık Program</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <style>
+        .program-tablo {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+            .program-tablo th, .program-tablo td {
+                padding: 10px;
+                border: 1px solid #ecf0f1;
+                text-align: center;
+            }
+
+            .program-tablo th {
+                background-color: #2c3e50;
+                color: white;
+                font-weight: bold;
+            }
+
+        select.vardiya-secici {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            select.vardiya-secici:disabled {
+                opacity: 0.75;
+                cursor: not-allowed;
+            }
+
+        .renk-izinli {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .renk-sabah {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border-color: #7dd3fc;
+        }
+
+        .renk-aksam {
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            border-color: #d8b4fe;
+        }
+
+        .renk-seciniz {
+            background-color: #f8fafc;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+
+        #gecmisUyari {
+            display: none;
+            background: #fef5e7;
+            color: #b9770e;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        select.vardiya-secici.kilitli {
+            background-color: #e5e7eb !important;
+            color: #9ca3af !important;
+            border-color: #d1d5db !important;
+            cursor: not-allowed;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="masa-haritasi.html">Masa Haritası</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="haftalik-program.html" class="aktif">📅 Haftalık Program</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+
+    <div style="padding: 20px; max-width: 1200px; margin: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 style="color: #2c3e50; margin: 0;">📅 Haftalık Çalışma Programı</h1>
+            <div>
+                <input type="date" id="haftaSecici" onchange="haftaDegisti()" />
+                <button onclick="otomatikDoldur()" class="btn-rastgele">🎲 Rastgele Doldur</button>
+                <button onclick="programiKaydet()" class="btn-kaydet">💾 Programı Kaydet</button>
+            </div>
+        </div>
+
+        <div id="gecmisUyari">
+            ⚠️ Geçmiş haftaların programı yalnızca görüntülenebilir, düzenlenemez.
+        </div>
+
+        <table class="program-tablo">
+            <thead>
+                <tr>
+                    <th>Personel</th>
+                    <th>Pazartesi</th>
+                    <th>Salı</th>
+                    <th>Çarşamba</th>
+                    <th>Perşembe</th>
+                    <th>Cuma</th>
+                    <th>Cumartesi</th>
+                    <th>Pazar</th>
+                </tr>
+            </thead>
+            <tbody id="programGövdesi">
+                <tr><td colspan="8">Yükleniyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        const gunler = ['Pazartesi', 'Sali', 'Carsamba', 'Persembe', 'Cuma', 'Cumartesi', 'Pazar'];
+        const vardiyaSecenekleri = ["Seçiniz", "08:00 - 16:00", "16:00 - 00:00", "İzinli"];
+
+        function pazartesiyeCevir(tarihMetni) {
+            const tarih = new Date(tarihMetni);
+            let gun = tarih.getDay();
+            if (gun === 0) {
+                gun = 7;
+            }
+            tarih.setDate(tarih.getDate() - (gun - 1));
+            return tarih.toISOString().split('T')[0];
+        }
+
+        function secilenHafta() {
+            const secici = document.getElementById('haftaSecici');
+            if (secici.value === '') {
+                const bugun = new Date().toISOString().split('T')[0];
+                secici.value = pazartesiyeCevir(bugun);
+            }
+            return secici.value;
+        }
+
+        function haftaDegisti() {
+            const secici = document.getElementById('haftaSecici');
+            secici.value = pazartesiyeCevir(secici.value);
+            programiYukle();
+        }
+
+        function selectOlustur(gun, seciliDeger) {
+            const seceneklerHtml = vardiyaSecenekleri.map(v =>
+                `<option value="${v}" ${v === seciliDeger ? 'selected' : ''}>${v}</option>`
+            ).join('');
+
+            return `<select class="vardiya-secici" data-gun="${gun}" onchange="renkGuncelle(this)">${seceneklerHtml}</select>`;
+        }
+
+        function renkGuncelle(selectElement) {
+            if (selectElement.disabled) {
+                return;
+            }
+            selectElement.classList.remove('renk-izinli', 'renk-sabah', 'renk-aksam', 'renk-seciniz');
+            const deger = selectElement.value;
+
+            if (deger === 'İzinli') {
+                selectElement.classList.add('renk-izinli');
+            } else if (deger === '08:00 - 16:00') {
+                selectElement.classList.add('renk-sabah');
+            } else if (deger === '16:00 - 00:00') {
+                selectElement.classList.add('renk-aksam');
+            } else {
+                selectElement.classList.add('renk-seciniz');
+            }
+        }
+
+        function renkleriGuncelle() {
+            document.querySelectorAll('.vardiya-secici').forEach(select => renkGuncelle(select));
+        }
+
+        function gecmisHaftaKontrol(hafta) {
+            const bugunMetni = new Date().toISOString().split('T')[0];
+            const buHafta = pazartesiyeCevir(bugunMetni);
+
+            const gecmisHafta = hafta < buHafta;
+            const gelecekHafta = hafta > buHafta;
+
+            document.querySelectorAll('#programGövdesi tr').forEach(satir => {
+                satir.querySelectorAll('select').forEach((select, index) => {
+                    let kilitli = false;
+
+                    if (gecmisHafta) {
+                        kilitli = true;
+                    } else if (!gelecekHafta) {
+                        const gunTarihi = new Date(hafta);
+                        gunTarihi.setDate(gunTarihi.getDate() + index);
+                        const gunMetni = gunTarihi.toISOString().split('T')[0];
+                        kilitli = gunMetni < bugunMetni;
+                    }
+
+                    select.disabled = kilitli;
+
+                    if (kilitli) {
+                        select.classList.add('kilitli');
+                    } else {
+                        select.classList.remove('kilitli');
+                    }
+                });
+            });
+
+            document.querySelector('.btn-rastgele').disabled = gecmisHafta;
+            document.querySelector('.btn-kaydet').disabled = gecmisHafta;
+            document.getElementById('gecmisUyari').style.display = gecmisHafta ? 'block' : 'none';
+        }
+
+        async function programiYukle() {
+            const hafta = secilenHafta();
+            const cevap = await fetch('/api/personeller/program?hafta=' + hafta);
+
+            if (!cevap.ok) {
+                toastGoster('Program yüklenemedi.', false);
+                return;
+            }
+
+            const veri = await cevap.json();
+            const govde = document.getElementById('programGövdesi');
+            let html = '';
+
+            veri.forEach(satir => {
+                html += `<tr data-personel="${satir.personel}" data-personel-no="${satir.personelNo}">
+                                <td style="font-weight: bold; color: #2c3e50;">${satir.personel}</td>`;
+
+                gunler.forEach(gun => {
+                    const kucukGun = gun.charAt(0).toLowerCase() + gun.slice(1);
+                    html += `<td>${selectOlustur(gun, satir[kucukGun])}</td>`;
+                });
+
+                html += `</tr>`;
+            });
+
+            govde.innerHTML = html;
+            renkleriGuncelle();
+            gecmisHaftaKontrol(hafta);
+        }
+
+        function otomatikDoldur() {
+            const satirlar = document.querySelectorAll('#programGövdesi tr');
+
+            satirlar.forEach(satir => {
+                const selectler = satir.querySelectorAll('select');
+                const izinGunleri = [];
+
+                while (izinGunleri.length < 2) {
+                    const rastgeleGun = Math.floor(Math.random() * 7);
+                    if (!izinGunleri.includes(rastgeleGun)) {
+                        izinGunleri.push(rastgeleGun);
+                    }
+                }
+
+                selectler.forEach((select, index) => {
+                    if (select.disabled) {
+                        return;
+                    }
+                    if (izinGunleri.includes(index)) {
+                        select.value = "İzinli";
+                    } else {
+                        select.value = Math.random() > 0.5 ? "08:00 - 16:00" : "16:00 - 00:00";
+                    }
+                    renkGuncelle(select);
+                });
+            });
+
+            toastGoster('Personellere 2\'şer gün izin olacak şekilde rastgele dolduruldu.', true);
+        }
+
+        async function programiKaydet() {
+            const hafta = secilenHafta();
+            const satirlar = document.querySelectorAll('#programGövdesi tr');
+            const yeniProgram = [];
+
+            satirlar.forEach(satir => {
+                const personelVeri = {
+                    Personel: satir.getAttribute('data-personel'),
+                    PersonelNo: satir.getAttribute('data-personel-no')
+                };
+
+                satir.querySelectorAll('select').forEach(select => {
+                    personelVeri[select.getAttribute('data-gun')] = select.value;
+                });
+
+                yeniProgram.push(personelVeri);
+            });
+
+            const cevap = await fetch('/api/personeller/program-kaydet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ HaftaBaslangic: hafta, Satirlar: yeniProgram })
+            });
+
+            if (cevap.ok) {
+                toastGoster('Program başarıyla kaydedildi.', true);
+                return;
+            }
+
+            const hata = await cevap.text();
+            if (hata.startsWith('{')) {
+                toastGoster('Gönderilen bilgiler geçersiz.', false);
+            } else {
+                toastGoster(hata, false);
+            }
+        }
+
+        programiYukle();
+    </script>
+</body>
+</html>

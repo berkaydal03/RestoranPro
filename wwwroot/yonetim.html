@@ -31,23 +31,24 @@
 
     <div id="ozet"></div>
 
-    
+
     <h2 style="margin-top: 30px; margin-bottom: 16px; font-size: 22px;">Saatlere Göre Dağılım</h2>
 
-    
+
     <div class="kart">
         <h3 style="margin-top: 0; color: #2980b9;">Saatlere Göre Aktif Rezervasyonlar</h3>
         <hr />
         <div id="grafikAktif" style="color: #95a5a6; font-style: italic;">Henüz veri görüntülenmiyor. Lütfen tarih aralığı seçip "Göster" butonuna tıklayın.</div>
     </div>
 
-   
+
     <div class="kart">
         <h3 style="margin-top: 0; color: #c0392b;">Saatlere Göre İptal Edilen Rezervasyonlar</h3>
         <hr />
         <div id="grafikIptal" style="color: #95a5a6; font-style: italic;">Henüz veri görüntülenmiyor. Lütfen tarih aralığı seçip "Göster" butonuna tıklayın.</div>
     </div>
-
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         async function ozetGetir() {
             const baslangic = document.getElementById('tarihBaslangic').value;
@@ -74,7 +75,7 @@
 
             const ozet = await cevap.json();
 
-          
+
             ozetAlani.innerHTML =
                 '<div class="kartlar">' +
                 '<div class="sayiKarti"><span class="sayi">' + ozet.toplamRezervasyon + '</span><span class="etiket">Toplam Rezervasyon</span></div>' +

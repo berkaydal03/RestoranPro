@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Kullanıcılar</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="masa-haritasi.html">Masa Haritası</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="haftalik-program.html">Haftalık Program</a>
+        <a href="yonetim.html">Yönetim</a>
+        <a href="kullanicilar.html" class="aktif">Kullanıcılar</a>
+    </div>
+
+    <div class="sayfaBasligi">
+        <h1>Kullanıcı Yönetimi</h1>
+        <button class="btnYesil" onclick="kayitFormunaGit()">+ Yeni Kullanıcı</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Kullanıcı Adı</th>
+                <th>Ad Soyad</th>
+                <th>Rol</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="kullaniciTablosu"></tbody>
+    </table>
+
+    <div class="form" id="kayitKutusu">
+        <h3>Yeni Kullanıcı Oluştur</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="yeniKullaniciAdi" />
+            </div>
+            <div class="formAlan">
+                <label>Ad Soyad</label>
+                <input type="text" id="yeniAdSoyad" />
+            </div>
+            <div class="formAlan">
+                <label>Rol</label>
+                <select id="yeniRol">
+                    <option value="Admin">Admin</option>
+                    <option value="Kasiyer">Kasiyer</option>
+                    <option value="Muhasebe">Muhasebe</option>
+                    <option value="IK">İnsan Kaynakları</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Şifre</label>
+                <input type="password" id="yeniSifre" />
+            </div>
+            <div class="formAlan">
+                <label>Şifre (Tekrar)</label>
+                <input type="password" id="yeniSifreTekrar" />
+            </div>
+            <button onclick="kullaniciOlustur(this)">Oluştur</button>
+        </div>
+        <p style="font-size:13px; color:#95a5a6; margin-top:12px;">
+            Kullanıcı adı en az 3 karakter, yalnızca harf ve rakam içermelidir. Şifre en az 6 karakter olmalıdır.
+        </p>
+    </div>
+
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        async function kullanicilariGetir() {
+            const cevap = await fetch('/api/giris/kullanicilar');
+
+            if (!cevap.ok) {
+                toastGoster('Kullanıcılar yüklenemedi.', false);
+                return;
+            }
+
+            const kullanicilar = await cevap.json();
+            const tablo = document.getElementById('kullaniciTablosu');
+            tablo.innerHTML = '';
+
+            for (const k of kullanicilar) {
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + k.kullaniciAdi + '</td>' +
+                    '<td>' + k.adSoyad + '</td>' +
+                    '<td><span class="rozet rozet-geldi">' + k.rol + '</span></td>' +
+                    '<td>' + (k.aktiflik
+                        ? '<span class="rozet rozet-aktif">Aktif</span>'
+                        : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
+                    '<td><button onclick="durumDegistir(\'' + k.kullaniciAdi + '\', ' + !k.aktiflik + ')">' +
+                        (k.aktiflik ? 'Pasife Al' : 'Aktife Al') + '</button></td>';
+                tablo.appendChild(satir);
+            }
+        }
+
+        function kayitFormunaGit() {
+            const alan = document.getElementById('yeniKullaniciAdi');
+            const yukseklik = alan.getBoundingClientRect().top + window.scrollY - 150;
+            window.scrollTo({ top: yukseklik, behavior: 'smooth' });
+            alan.focus();
+        }
+
+        async function kullaniciOlustur(buton) {
+            const kullaniciAdi = document.getElementById('yeniKullaniciAdi').value.trim();
+            const adSoyad = document.getElementById('yeniAdSoyad').value.trim();
+            const sifre = document.getElementById('yeniSifre').value;
+            const sifreTekrar = document.getElementById('yeniSifreTekrar').value;
+            const rol = document.getElementById('yeniRol').value;
+
+            if (kullaniciAdi.length < 3) {
+                toastGoster('Kullanıcı adı en az 3 karakter olmalıdır.', false);
+                alanHatali('yeniKullaniciAdi');
+                return;
+            }
+
+            if (!/^[a-zA-Z0-9]+$/.test(kullaniciAdi)) {
+                toastGoster('Kullanıcı adı yalnızca harf ve rakam içerebilir.', false);
+                alanHatali('yeniKullaniciAdi');
+                return;
+            }
+
+            if (adSoyad === '') {
+                toastGoster('Ad soyad boş olamaz.', false);
+                alanHatali('yeniAdSoyad');
+                return;
+            }
+
+            if (sifre.length < 6) {
+                toastGoster('Şifre en az 6 karakter olmalıdır.', false);
+                alanHatali('yeniSifre');
+                return;
+            }
+
+            if (sifre !== sifreTekrar) {
+                toastGoster('Şifreler eşleşmiyor.', false);
+                alanHatali('yeniSifreTekrar');
+                return;
+            }
+
+            butonuKilitle(buton, 'Oluşturuluyor...');
+
+            const cevap = await fetch('/api/giris/kullanici-ekle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    kullaniciAdi: kullaniciAdi,
+                    sifre: sifre,
+                    adSoyad: adSoyad,
+                    rol: rol
+                })
+            });
+
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                toastGoster('Kullanıcı oluşturuldu.', true);
+                formuTemizle();
+                kullanicilariGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+            if (hata.startsWith('{')) {
+                toastGoster('Gönderilen bilgiler geçersiz.', false);
+            } else {
+                toastGoster(hata, false);
+                alanHatali('yeniKullaniciAdi');
+            }
+        }
+
+        function formuTemizle() {
+            document.getElementById('yeniKullaniciAdi').value = '';
+            document.getElementById('yeniAdSoyad').value = '';
+            document.getElementById('yeniSifre').value = '';
+            document.getElementById('yeniSifreTekrar').value = '';
+            document.getElementById('yeniRol').value = 'Admin';
+        }
+
+        function durumDegistir(kullaniciAdi, yeniDurum) {
+            const mesaj = yeniDurum
+                ? kullaniciAdi + ' hesabını aktife almak istediğinize emin misiniz?'
+                : kullaniciAdi + ' hesabını pasife almak istediğinize emin misiniz? Bu kullanıcı giriş yapamayacak.';
+
+            onayIste(mesaj, async function () {
+                const cevap = await fetch('/api/giris/kullanici-durum/' + kullaniciAdi, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ aktiflik: yeniDurum })
+                });
+
+                if (cevap.ok) {
+                    toastGoster('Kullanıcı durumu güncellendi.', true);
+                    kullanicilariGetir();
+                    return;
+                }
+
+                const hata = await cevap.text();
+                toastGoster(hata.startsWith('{') ? 'İşlem başarısız.' : hata, false);
+            });
+        }
+
+        kullanicilariGetir();
+    </script>
+</body>
+</html>

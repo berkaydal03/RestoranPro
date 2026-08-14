@@ -100,6 +100,85 @@ namespace RestoranAPI.Depolar
                 komut.ExecuteNonQuery();
             }
         }
+        public List<Masa> UygunMasalariGetir(int kisiSayisi, DateTime rezZamani, string haricRezNo)
+        {
+            var masalar = new List<Masa>();
+
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand(@"
+            SELECT m.MasaNo, m.Kapasite, m.Bolum, m.Aktiflik
+            FROM Masalar m
+            WHERE m.Aktiflik = 1
+              AND m.Kapasite >= @kisiSayisi
+              AND NOT EXISTS (
+                    SELECT 1
+                    FROM Rezervasyonlar r
+                    WHERE r.MasaId = m.MasaId
+                      AND r.RezDurum NOT IN (4, 5)
+                      AND (@haricRezNo IS NULL OR r.RezNo <> @haricRezNo)
+                      AND @rezZamani < DATEADD(HOUR, 2, r.RezZaman)
+                      AND r.RezZaman < DATEADD(HOUR, 2, @rezZamani)
+              )
+            ORDER BY m.Kapasite", baglanti);
+
+                komut.Parameters.AddWithValue("@kisiSayisi", kisiSayisi);
+                komut.Parameters.AddWithValue("@rezZamani", rezZamani);
+                komut.Parameters.AddWithValue("@haricRezNo", (object)haricRezNo ?? DBNull.Value);
+
+                var okuyucu = komut.ExecuteReader();
+
+                while (okuyucu.Read())
+                {
+                    var masa = new Masa();
+                    masa.MasaNo = okuyucu.GetString(0);
+                    masa.Kapasite = okuyucu.GetInt32(1);
+                    masa.Mekan = (Bolum)okuyucu.GetInt32(2);
+                    masa.Aktiflik = okuyucu.GetBoolean(3);
+                    masalar.Add(masa);
+                }
+            }
+
+            return masalar;
+        }
+        public List<DateTime> AlternatifSaatBul(int kisiSayisi, DateTime istenenZaman, int oneriAdedi)
+        {
+            var alternatifler = new List<DateTime>();
+
+            DateTime gunBasi = istenenZaman.Date.AddHours(11);
+            DateTime gunSonu = istenenZaman.Date.AddHours(23);
+
+            var adaylar = new List<DateTime>();
+            DateTime imlec = gunBasi;
+
+            while (imlec <= gunSonu)
+            {
+                if (imlec != istenenZaman && imlec > DateTime.Now)
+                {
+                    adaylar.Add(imlec);
+                }
+                imlec = imlec.AddMinutes(30);
+            }
+
+            adaylar = adaylar.OrderBy(a => Math.Abs((a - istenenZaman).TotalMinutes)).ToList();
+
+            foreach (var aday in adaylar)
+            {
+                if (alternatifler.Count >= oneriAdedi)
+                {
+                    break;
+                }
+
+                if (UygunMasalariGetir(kisiSayisi, aday, null).Count > 0)
+                {
+                    alternatifler.Add(aday);
+                }
+            }
+
+            return alternatifler;
+        }
 
         public void Guncelle()
         {

@@ -1,23 +1,27 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using RestoranAPI.Models;
+using RestoranAPI.Altyapi;
 using RestoranAPI.Depolar;
+using RestoranAPI.Models;
 using RestoranAPI.Servisler;
 
 namespace RestoranAPI.Controllers
 {
     [ApiController]
     [Route("api/masalar")]
+    [YetkiKontrol("Admin", "Kasiyer", "Muhasebe")]
     public class MasaController : ControllerBase
     {
+        private AuditServisi audit;
         private MasaDeposu masaDeposu;
         private RezervasyonDeposu rezervasyonDeposu;
         private MasaAtamaBotu masaAtama;
 
-        public MasaController(MasaDeposu gelenDepo, RezervasyonDeposu gelenRezDepo, MasaAtamaBotu gelenAtama)
+        public MasaController(MasaDeposu gelenDepo, RezervasyonDeposu gelenRezDepo, MasaAtamaBotu gelenAtama, AuditServisi gelenAudit)
         {
             masaDeposu = gelenDepo;
             rezervasyonDeposu = gelenRezDepo;
             masaAtama = gelenAtama;
+            audit = gelenAudit;
         }
 
         [HttpGet]
@@ -26,7 +30,7 @@ namespace RestoranAPI.Controllers
             return Ok(masaDeposu.TumunuGetir());
         }
 
-        [HttpGet("uygun")]
+        [HttpGet("uygun")]      
         public IActionResult UygunMasalar(DateTime zaman, int kisiSayisi)
         {
             if (kisiSayisi <= 0)
@@ -34,13 +38,24 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
             }
 
-            var uygunlar = masaAtama.UygunOlanMasalariGetir(
-                masaDeposu.TumunuGetir(),
-                rezervasyonDeposu.TumunuGetir(),
-                kisiSayisi,
-                zaman);
-
+            var uygunlar = masaDeposu.UygunMasalariGetir(kisiSayisi, zaman, null);
             return Ok(uygunlar);
+        }
+        [HttpGet("alternatif-saatler")]
+        public IActionResult AlternatifSaatler(DateTime zaman, int kisiSayisi, int adet = 4)
+        {
+            if (kisiSayisi <= 0)
+            {
+                return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
+            }
+
+            var saatler = masaDeposu.AlternatifSaatBul(kisiSayisi, zaman, adet);
+
+            return Ok(saatler.Select(s => new
+            {
+                zaman = s,
+                gosterim = s.ToString("HH:mm")
+            }));
         }
 
         [HttpPost]
@@ -57,6 +72,8 @@ namespace RestoranAPI.Controllers
             }
 
             masaDeposu.Ekle(yeniMasa);
+            audit.Yaz("Ekleme", "Masa", yeniMasa.MasaNo,
+    yeniMasa.Kapasite + " kişilik, " + yeniMasa.Mekan + " bölümünde masa eklendi.");
             return Ok(yeniMasa);
         }
 
@@ -80,11 +97,24 @@ namespace RestoranAPI.Controllers
                 return Conflict("Bu masanın gelecek tarihli rezervasyonları var, pasife alınamaz.");
             }
 
+          
+            int eskiKapasite = masa.Kapasite;
+            var eskiMekan = masa.Mekan;
+            bool eskiAktiflik = masa.Aktiflik;
+
+     
             masa.Kapasite = istek.Kapasite;
             masa.Mekan = istek.Mekan;
             masa.Aktiflik = istek.Aktiflik;
 
+          
             masaDeposu.MasaGuncelle(masa);
+
+          
+            audit.Yaz("Guncelleme", "Masa", masaNo,
+                "Kapasite: " + eskiKapasite + " → " + masa.Kapasite +
+                ", Bölüm: " + eskiMekan + " → " + masa.Mekan +
+                ", Durum: " + (eskiAktiflik ? "Aktif" : "Pasif") + " → " + (masa.Aktiflik ? "Aktif" : "Pasif"));
 
             return Ok(masa);
         }

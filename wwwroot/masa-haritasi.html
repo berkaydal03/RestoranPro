@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="stil.css" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
     <style>
-        /* Harita görünümü için özel kart stilleri */
+       
         .mekan-bolumu {
             background: white;
             padding: 20px;
@@ -69,9 +69,10 @@
     <h1>Restoran Masa Yerleşim Planı</h1>
     <p style="color: #7f8c8d; margin-bottom: 25px;">Salon ve Teras bölümlerindeki masaların anlık durumlarını ve kapasitelerini buradan görsel olarak takip edebilirsiniz.</p>
 
-    <!-- Haritanın dinamik olarak yükleneceği alan -->
-    <div id="haritaAlani">Yükleniyor...</div>
 
+    <div id="haritaAlani">Yükleniyor...</div>
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         async function haritayiGetir() {
             const cevap = await fetch('/api/masalar');
@@ -88,7 +89,7 @@
                 return;
             }
 
-            // Masaları mekanlarına (Salon, Teras vb.) göre grupluyoruz
+
             const mekanlar = {};
             for (const masa of masalar) {
                 const mekanAdi = masa.mekan || 'Diğer';
@@ -98,7 +99,7 @@
                 mekanlar[mekanAdi].push(masa);
             }
 
-            // Her mekan için ayrı bir kutu ve grid oluşturuyoruz
+
             let htmlKodu = '';
             for (const mekanAdi in mekanlar) {
                 htmlKodu += '<div class="mekan-bolumu">';

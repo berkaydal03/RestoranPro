@@ -41,56 +41,135 @@
         <select id="masaSecimListesi" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 20px;">
             <option value="">Lütfen önce kişi sayısı ve tarih seçin</option>
         </select><br />
+        <h3>Uygun Masalar</h3>
+        <div id="uygunMasalar">Tarih, saat ve kişi sayısı girin.</div>
 
+        <div id="alternatifKutu" style="display:none;">
+            <h3>Alternatif Saatler</h3>
+            <p style="font-size:14px; color:#5d6d7e; margin-bottom:12px;">
+                Seçtiğiniz saatte yer bulunmuyor. Aşağıdaki saatlerde masa müsait:
+            </p>
+            <div id="alternatifListe"></div>
+        </div>
         <button onclick="rezervasyonOlustur()" style="width: 100%; padding: 12px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">Rezervasyon Oluştur</button>
     </div>
 
     <p id="sonuc" style="text-align: center;"></p>
     <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         async function uygunMasalariGetir() {
-            const kisiSayisiInput = document.getElementById('kisiSayisi').value;
+            const kisiSayisi = document.getElementById('kisiSayisi').value;
             const zaman = document.getElementById('rezZaman').value;
-            const liste = document.getElementById('masaSecimListesi');
+            const alan = document.getElementById('uygunMasalar');
+            const altKutu = document.getElementById('alternatifKutu');
 
-            if (kisiSayisiInput === '' || zaman === '') {
-                liste.innerHTML = '<option value="">Tarih, saat ve kişi sayısı girin.</option>';
+            altKutu.style.display = 'none';
+
+            if (kisiSayisi === '' || zaman === '') {
+                alan.textContent = 'Tarih, saat ve kişi sayısı girin.';
                 return;
             }
 
-
-            if (parseInt(kisiSayisiInput) > 4) {
-                toastGoster('Kişi sayısı maksimum 4 olabilir!', false);
-                liste.innerHTML = '<option value="">Kişi sayısı çok fazla.</option>';
-                return;
-            }
-
-            const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisiInput);
+            const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi);
 
             if (!cevap.ok) {
-                liste.innerHTML = '<option value="">Uygun masalar getirilemedi.</option>';
+                alan.textContent = 'Uygun masalar getirilemedi.';
                 return;
             }
 
             const masalar = await cevap.json();
 
-            const kisiSayisi = parseInt(kisiSayisiInput);
-            const filtrelenmisMasalar = masalar.filter(masa => masa.kapasite >= kisiSayisi && masa.kapasite <= kisiSayisi + 1);
-
-            if (filtrelenmisMasalar.length === 0) {
-                liste.innerHTML = '<option value="">Kişi sayınıza uygun kapasitede boş masa bulunmamaktadır.</option>';
+            if (masalar.length === 0) {
+                alan.textContent = 'Bu saat için uygun masa bulunmamaktadır.';
+                alternatifleriGetir(kisiSayisi, zaman);
                 return;
             }
 
-
-            let secenekler = '';
-            for (const masa of filtrelenmisMasalar) {
-                secenekler = secenekler + '<option value="' + masa.masaNo + '">' + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')</option>';
+            let metin = '';
+            for (const masa of masalar) {
+                metin = metin + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')<br />';
             }
-            liste.innerHTML = secenekler;
+            alan.innerHTML = metin;
+        }
+
+        async function alternatifleriGetir(kisiSayisi, zaman) {
+            const cevap = await fetch('/api/masalar/alternatif-saatler?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi + '&adet=4');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const saatler = await cevap.json();
+
+            if (saatler.length === 0) {
+                return;
+            }
+
+            const liste = document.getElementById('alternatifListe');
+            let html = '';
+
+            for (const s of saatler) {
+                html += '<button class="altSaatBtn" onclick="saatSec(\'' + s.zaman + '\')">' + s.gosterim + '</button>';
+            }
+
+            liste.innerHTML = html;
+            document.getElementById('alternatifKutu').style.display = 'block';
+        }
+
+        function saatSec(zaman) {
+            document.getElementById('rezZaman').value = zaman.substring(0, 16);
+            uygunMasalariGetir();
+            toastGoster('Saat güncellendi.', true);
         }
 
         async function rezervasyonOlustur() {
+            const adSoyad = document.getElementById('adSoyad').value;
+            const telNo = document.getElementById('telNo').value;
+            const kisiSayisi = parseInt(document.getElementById('kisiSayisi').value);
+            const rezZaman = document.getElementById('rezZaman').value;
+
+            if (adSoyad.trim() === '') {
+                toastGoster('Ad soyad boş olamaz.', false);
+                alanHatali('adSoyad');
+                return;
+            }
+
+            if (telNo.trim() === '') {
+                toastGoster('Telefon numarası boş olamaz.', false);
+                alanHatali('telNo');
+                return;
+            }
+
+            if (!/^[0-9]{10,11}$/.test(telNo)) {
+                toastGoster('Telefon numarası 10-11 haneli ve sadece rakamlardan oluşmalıdır.', false);
+                alanHatali('telNo');
+                return;
+            }
+
+            if (isNaN(kisiSayisi) || kisiSayisi <= 0) {
+                toastGoster('Kişi sayısı 0\'dan büyük olmalıdır.', false);
+                alanHatali('kisiSayisi');
+                return;
+            }
+
+            if (kisiSayisi > 4) {
+                toastGoster('Tek rezervasyonda en fazla 4 kişi seçilebilir.', false);
+                alanHatali('kisiSayisi');
+                return;
+            }
+
+            if (rezZaman === '') {
+                toastGoster('Tarih ve saat seçilmelidir.', false);
+                alanHatali('rezZaman');
+                return;
+            }
+
+            if (new Date(rezZaman) < new Date()) {
+                toastGoster('Geçmiş bir tarihe rezervasyon oluşturulamaz.', false);
+                alanHatali('rezZaman');
+                return;
+            }
             const secilenMasa = document.getElementById('masaSecimListesi').value;
 
 

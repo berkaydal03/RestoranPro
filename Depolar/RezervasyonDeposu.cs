@@ -45,7 +45,7 @@ namespace RestoranAPI.Depolar
             using (var baglanti = new SqlConnection(baglantiMetni))
             {
                 baglanti.Open();
-                var komut = new SqlCommand(SorguMetni(), baglanti);
+                var komut = new SqlCommand(SorguMetni() + " ORDER BY r.RezervasyonId", baglanti);
                 var okuyucu = komut.ExecuteReader();
 
                 while (okuyucu.Read())
@@ -55,6 +55,72 @@ namespace RestoranAPI.Depolar
             }
 
             return liste;
+        }
+        public (List<Rezervasyon> Kayitlar, int ToplamAdet) SayfaliGetir(DateTime? baslangic, DateTime? bitis, Durum? durum, int sayfa, int sayfaBoyutu)
+        {
+            var liste = new List<Rezervasyon>();
+            int toplam = 0;
+
+            var sartlar = new List<string>();
+
+            if (baslangic.HasValue)
+            {
+                sartlar.Add("CAST(r.RezZaman AS DATE) >= @baslangic");
+            }
+            if (bitis.HasValue)
+            {
+                sartlar.Add("CAST(r.RezZaman AS DATE) <= @bitis");
+            }
+            if (durum.HasValue)
+            {
+                sartlar.Add("r.RezDurum = @durum");
+            }
+
+            string nerede = sartlar.Count > 0 ? " WHERE " + string.Join(" AND ", sartlar) : "";
+
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var sayimKomut = new SqlCommand("SELECT COUNT(*) FROM Rezervasyonlar r" + nerede, baglanti);
+                ParametreEkle(sayimKomut, baslangic, bitis, durum);
+                toplam = (int)sayimKomut.ExecuteScalar();
+
+                string sorgu = SorguMetni() + nerede + @"
+            ORDER BY r.RezervasyonId
+            OFFSET @atlanacak ROWS
+            FETCH NEXT @boyut ROWS ONLY";
+
+                var komut = new SqlCommand(sorgu, baglanti);
+                ParametreEkle(komut, baslangic, bitis, durum);
+                komut.Parameters.AddWithValue("@atlanacak", (sayfa - 1) * sayfaBoyutu);
+                komut.Parameters.AddWithValue("@boyut", sayfaBoyutu);
+
+                var okuyucu = komut.ExecuteReader();
+
+                while (okuyucu.Read())
+                {
+                    liste.Add(SatirdanOku(okuyucu));
+                }
+            }
+
+            return (liste, toplam);
+        }
+
+        private void ParametreEkle(SqlCommand komut, DateTime? baslangic, DateTime? bitis, Durum? durum)
+        {
+            if (baslangic.HasValue)
+            {
+                komut.Parameters.AddWithValue("@baslangic", baslangic.Value.Date);
+            }
+            if (bitis.HasValue)
+            {
+                komut.Parameters.AddWithValue("@bitis", bitis.Value.Date);
+            }
+            if (durum.HasValue)
+            {
+                komut.Parameters.AddWithValue("@durum", (int)durum.Value);
+            }
         }
 
         public Rezervasyon NumaraylaBul(string rezNo)
@@ -106,9 +172,9 @@ namespace RestoranAPI.Depolar
 
                         var komut = new SqlCommand(@"INSERT INTO Rezervasyonlar
                     (RezNo, MusteriId, MasaId, RezZaman, KisiSayisi, RezSure, RezDurum, OzelNot)
-                    VALUES (@rezNo, @musteriId, @masaId, @rezZaman, @kisiSayisi, @rezSure, @rezDurum, @ozelNot)", baglanti, islem);
+                    VALUES ('GECICI', @musteriId, @masaId, @rezZaman, @kisiSayisi, @rezSure, @rezDurum, @ozelNot);
+                    SELECT SCOPE_IDENTITY();", baglanti, islem);
 
-                        komut.Parameters.AddWithValue("@rezNo", rez.RezNo);
                         komut.Parameters.AddWithValue("@musteriId", musteriId);
                         komut.Parameters.AddWithValue("@masaId", masaId);
                         komut.Parameters.AddWithValue("@rezZaman", rez.RezZaman);
@@ -117,9 +183,20 @@ namespace RestoranAPI.Depolar
                         komut.Parameters.AddWithValue("@rezDurum", (int)rez.RezDurum);
                         komut.Parameters.AddWithValue("@ozelNot", (object)rez.OzelNot ?? DBNull.Value);
 
-                        komut.ExecuteNonQuery();
+                        int yeniId = Convert.ToInt32(komut.ExecuteScalar());
+                        rez.RezNo = "R-" + yeniId;
+
+                        var guncelleKomut = new SqlCommand("UPDATE Rezervasyonlar SET RezNo = @rezNo WHERE RezervasyonId = @id", baglanti, islem);
+                        guncelleKomut.Parameters.AddWithValue("@rezNo", rez.RezNo);
+                        guncelleKomut.Parameters.AddWithValue("@id", yeniId);
+                        guncelleKomut.ExecuteNonQuery();
 
                         islem.Commit();
+                    }
+                    catch (SqlException hata) when (hata.Message.Contains("zaten rezerve"))
+                    {
+                        islem.Rollback();
+                        throw new InvalidOperationException("Bu masa seçilen saat aralığında başka bir müşteriye ayrılmış. Lütfen tekrar deneyin.");
                     }
                     catch
                     {
@@ -147,21 +224,39 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                object masaId = MasaIdBul(baglanti, null, rez.AtananMasaNo);
+                using (var islem = baglanti.BeginTransaction())
+                {
+                    try
+                    {
+                        object masaId = MasaIdBul(baglanti, islem, rez.AtananMasaNo);
 
-                var komut = new SqlCommand(@"UPDATE Rezervasyonlar SET
+                        var komut = new SqlCommand(@"UPDATE Rezervasyonlar SET
                     MasaId = @masaId, RezZaman = @rezZaman, KisiSayisi = @kisiSayisi,
                     RezDurum = @rezDurum, OzelNot = @ozelNot
-                    WHERE RezNo = @rezNo", baglanti);
+                    WHERE RezNo = @rezNo", baglanti, islem);
 
-                komut.Parameters.AddWithValue("@rezNo", rez.RezNo);
-                komut.Parameters.AddWithValue("@masaId", masaId);
-                komut.Parameters.AddWithValue("@rezZaman", rez.RezZaman);
-                komut.Parameters.AddWithValue("@kisiSayisi", rez.KisiSayisi);
-                komut.Parameters.AddWithValue("@rezDurum", (int)rez.RezDurum);
-                komut.Parameters.AddWithValue("@ozelNot", (object)rez.OzelNot ?? DBNull.Value);
+                        komut.Parameters.AddWithValue("@rezNo", rez.RezNo);
+                        komut.Parameters.AddWithValue("@masaId", masaId);
+                        komut.Parameters.AddWithValue("@rezZaman", rez.RezZaman);
+                        komut.Parameters.AddWithValue("@kisiSayisi", rez.KisiSayisi);
+                        komut.Parameters.AddWithValue("@rezDurum", (int)rez.RezDurum);
+                        komut.Parameters.AddWithValue("@ozelNot", (object)rez.OzelNot ?? DBNull.Value);
 
-                komut.ExecuteNonQuery();
+                        komut.ExecuteNonQuery();
+
+                        islem.Commit();
+                    }
+                    catch (SqlException hata) when (hata.Message.Contains("zaten rezerve"))
+                    {
+                        islem.Rollback();
+                        throw new InvalidOperationException("Bu masa seçilen saat aralığında başka bir müşteriye ayrılmış. Lütfen tekrar deneyin.");
+                    }
+                    catch
+                    {
+                        islem.Rollback();
+                        throw;
+                    }
+                }
             }
         }
 
@@ -187,7 +282,21 @@ namespace RestoranAPI.Depolar
 
             return Convert.ToInt32(ekleKomut.ExecuteScalar());
         }
+        public int Arsivle(int gunSayisi)
+        {
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
 
+                var komut = new SqlCommand("sp_RezervasyonArsivle", baglanti);
+                komut.CommandType = System.Data.CommandType.StoredProcedure;
+                komut.Parameters.AddWithValue("@GunSayisi", gunSayisi);
+                komut.CommandTimeout = 300;
+
+                object sonuc = komut.ExecuteScalar();
+                return sonuc == null ? 0 : Convert.ToInt32(sonuc);
+            }
+        }
         private object MasaIdBul(SqlConnection baglanti, SqlTransaction islem, string masaNo)
         {
             if (string.IsNullOrEmpty(masaNo))

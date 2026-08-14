@@ -35,7 +35,7 @@
             <option value="MusteriGelmedi">Müşteri Gelmedi</option>
         </select>
 
-        <button onclick="rezervasyonlariGetir()">Filtrele</button>
+        <button onclick="filtrele()">Filtrele</button>
         <button onclick="filtreTemizle()">Temizle</button>
     </div>
     <br />
@@ -57,7 +57,9 @@
         <tbody id="rezTablosu">
         </tbody>
     </table>
+    <div class="sayfalama" id="sayfalama"></div>
     <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         function durumRozeti(durum) {
             const siniflar = {
@@ -78,13 +80,14 @@
             };
             return '<span class="rozet ' + siniflar[durum] + '">' + yazilar[durum] + '</span>';
         }
+        let aktifSayfa = 1;
+
         async function rezervasyonlariGetir() {
             const baslangic = document.getElementById('filtreBaslangic').value;
             const bitis = document.getElementById('filtreBitis').value;
             const durum = document.getElementById('filtreDurum').value;
 
-            let adres = '/api/rezervasyonlar';
-            const parametreler = [];
+            const parametreler = ['sayfa=' + aktifSayfa, 'sayfaBoyutu=50'];
 
             if (baslangic !== '') {
                 parametreler.push('baslangic=' + baslangic);
@@ -95,21 +98,25 @@
             if (durum !== '') {
                 parametreler.push('durum=' + durum);
             }
-            if (parametreler.length > 0) {
-                adres = adres + '?' + parametreler.join('&');
-            }
 
+            const cevap = await fetch('/api/rezervasyonlar?' + parametreler.join('&'));
 
-            const cevap = await fetch(adres);
-            const rezervasyonlar = await cevap.json();
-
-            const tablo = document.getElementById('rezTablosu');
-            tablo.innerHTML = '';
-            if (rezervasyonlar.length === 0) {
-                tablo.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#95a5a6; padding:30px;">Kayıt bulunamadı.</td></tr>';
+            if (!cevap.ok) {
+                toastGoster('Rezervasyonlar yüklenemedi.', false);
                 return;
             }
-            for (const rez of rezervasyonlar) {
+
+            const sonuc = await cevap.json();
+            const tablo = document.getElementById('rezTablosu');
+            tablo.innerHTML = '';
+
+            if (sonuc.kayitlar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#95a5a6; padding:30px;">Kayıt bulunamadı.</td></tr>';
+                document.getElementById('sayfalama').innerHTML = '';
+                return;
+            }
+
+            for (const rez of sonuc.kayitlar) {
                 const zaman = new Date(rez.rezZaman);
                 const tarihMetni = zaman.toLocaleDateString('tr-TR');
                 const saatMetni = zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -127,15 +134,48 @@
                     '<td><a href="detay.html?rezNo=' + rez.rezNo + '">Detay</a></td>';
                 tablo.appendChild(satir);
             }
+
+            sayfalamaCiz(sonuc);
+        }
+
+        function sayfalamaCiz(sonuc) {
+            const alan = document.getElementById('sayfalama');
+
+            if (sonuc.toplamSayfa <= 1) {
+                alan.innerHTML = '<span class="sayfaBilgi">Toplam ' + sonuc.toplamAdet + ' kayıt</span>';
+                return;
+            }
+
+            let html = '<button onclick="sayfaGit(' + (sonuc.sayfa - 1) + ')"' +
+                (sonuc.sayfa === 1 ? ' disabled' : '') + '>← Önceki</button>';
+
+            html += '<span class="sayfaBilgi">Sayfa ' + sonuc.sayfa + ' / ' + sonuc.toplamSayfa +
+                ' &nbsp;·&nbsp; Toplam ' + sonuc.toplamAdet + ' kayıt</span>';
+
+            html += '<button onclick="sayfaGit(' + (sonuc.sayfa + 1) + ')"' +
+                (sonuc.sayfa === sonuc.toplamSayfa ? ' disabled' : '') + '>Sonraki →</button>';
+
+            alan.innerHTML = html;
+        }
+
+        function sayfaGit(sayfa) {
+            aktifSayfa = sayfa;
+            rezervasyonlariGetir();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filtrele() {
+            aktifSayfa = 1;
+            rezervasyonlariGetir();
         }
 
         function filtreTemizle() {
             document.getElementById('filtreBaslangic').value = '';
             document.getElementById('filtreBitis').value = '';
             document.getElementById('filtreDurum').value = '';
+            aktifSayfa = 1;
             rezervasyonlariGetir();
         }
-
         rezervasyonlariGetir();
     </script>
 </body>

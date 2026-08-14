@@ -17,9 +17,17 @@
         <a href="yonetim.html">Yönetim</a>
     </div>
 
-    <div class="sayfaBasligi">
-        <h1>Personel Listesi</h1>
-        <button class="btnYesil" onclick="personelEklemeGit()">+ Yeni Personel Ekle</button>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="margin: 0;">Personel Listesi</h1>
+
+        <div>
+
+            <button id="btnProgramOlustur" onclick="window.location.href='haftalik-program.html'" style="display: none; padding: 10px 18px; background: #8e44ad; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; margin-right: 10px;">📅 Haftalık Program</button>
+
+
+            <button onclick="personelEklemeGit()" style="padding: 10px 18px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold;">+ Yeni Personel Ekle</button>
+        </div>
     </div>
 
     <table>
@@ -99,8 +107,22 @@
             <button onclick="personelGuncelle()">Güncelle</button>
         </div>
     </div>
-
+   
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     <script src="toast.js"></script>
+    <script src="oturum.js"></script>
     <script>
         async function personelleriGetir() {
             const cevap = await fetch('/api/personeller');
@@ -170,11 +192,13 @@
 
             if (personelNo === '') {
                 toastGoster('Personel numarası boş olamaz.', false);
+                alanHatali('yeniPersonelNo');
                 return;
             }
 
             if (adSoyad === '') {
                 toastGoster('Ad soyad boş olamaz.', false);
+                alanHatali('yeniAdSoyad');
                 return;
             }
 
@@ -200,11 +224,13 @@
 
             if (personelNo === '') {
                 toastGoster('Personel numarası boş olamaz.', false);
+                alanHatali('yeniPersonelNo');
                 return;
             }
 
             if (adSoyad === '') {
                 toastGoster('Ad soyad boş olamaz.', false);
+                alanHatali('yeniAdSoyad');
                 return;
             }
 
@@ -238,7 +264,14 @@
                 toastGoster(hata, false);
             }
         }
-
+       
+        setTimeout(() => {
+            if (typeof aktifKullanici !== 'undefined' && aktifKullanici !== null) {
+                if (aktifKullanici.rol === 'Admin' || aktifKullanici.rol === 'IK') {
+                    document.getElementById('btnProgramOlustur').style.display = 'inline-block';
+                }
+            }
+        }, 600); 
         personelleriGetir();
     </script>
 </body>
