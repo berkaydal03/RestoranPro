@@ -1,4 +1,7 @@
-﻿* {
+﻿html {
+    scroll-behavior: smooth;
+}
+* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -128,6 +131,7 @@ hr {
     #sonuc:empty {
         display: none;
     }
+
 #grafik, #bilgiler {
     background: #fff;
     padding: 20px;
@@ -181,6 +185,7 @@ ul {
             font-size: 15px;
             font-weight: 500;
         }
+
 .kutular {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -208,16 +213,12 @@ ul {
         text-decoration: none;
     }
 
-.emoji {
-    font-size: 48px;
-    line-height: 1;
-}
-
 .kutuBaslik {
     font-size: 15px;
     font-weight: 600;
     color: #2c3e50;
 }
+
 .ustMenu {
     background: #fff;
     padding: 14px 24px;
@@ -358,6 +359,7 @@ ul {
     font-weight: 600;
     color: #2c3e50;
 }
+
 .bosDurum {
     background: #fff;
     padding: 40px 20px;
@@ -367,6 +369,7 @@ ul {
     font-size: 15px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
+
 #toastAlani {
     position: fixed;
     top: 20px;
@@ -481,4 +484,108 @@ ul {
 
     .popupKapat:hover {
         background: #21618c;
-    }v
+    }
+
+.vurgula {
+    background-color: #fff9c4 !important; 
+    transition: background-color 0.8s ease;
+    border: 1px solid #f1c40f !important;
+}
+
+.guncelleme-kutusu {
+    padding: 15px;
+    border-radius: 6px;
+    transition: background-color 0.8s ease, box-shadow 0.8s ease;
+}
+
+.kutu-vurgula {
+    background-color: #fff9c4 !important; 
+    box-shadow: 0 0 15px rgba(241, 196, 15, 0.4); 
+}
+
+.kutu::before {
+    font-size: 48px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.kutu-yeni::before {
+    content: "📝";
+}
+
+.kutu-liste::before {
+    content: "📋";
+}
+
+.kutu-masa::before {
+    content: "🪑";
+}
+
+.kutu-harita::before {
+    content: "🗺️";
+}
+
+.kutu-personel::before {
+    content: "👥";
+}
+
+.kutu-yonetim::before {
+    content: "📊";
+}
+
+.form {
+    background: #fff;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+    .form h3 {
+        margin: 0 0 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+.formSatir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+}
+
+.formAlan {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+    .formAlan label {
+        margin: 0;
+        font-weight: 500;
+    }
+
+    .formAlan input, .formAlan select {
+        margin: 0;
+    }
+.sayfaBasligi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+    .sayfaBasligi h1 {
+        margin: 0;
+        text-align: left;
+    }
+
+.btnYesil {
+    background: #27ae60;
+    font-weight: 600;
+}
+
+    .btnYesil:hover {
+        background: #1e8449;
+    }

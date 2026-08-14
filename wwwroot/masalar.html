@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>Masalar</title>
     <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
 </head>
 <body>
     <div class="ustMenu">
@@ -11,13 +12,17 @@
         <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
         <a href="rezervasyonlar.html">Rezervasyonlar</a>
         <a href="masalar.html" class="aktif">Masalar</a>
+        <a href="masa-haritasi.html">Masa Haritası</a>
         <a href="personeller.html">Personeller</a>
         <a href="yonetim.html">Yönetim</a>
     </div>
 
-    <h1>Masa Listesi</h1>
+    <div class="sayfaBasligi">
+        <h1>Masa Listesi</h1>
+        <button class="btnYesil" onclick="masaEklemeGit()">+ Yeni Masa Ekle</button>
+    </div>
 
-    <table border="1">
+    <table>
         <thead>
             <tr>
                 <th>Masa No</th>
@@ -31,47 +36,66 @@
         </tbody>
     </table>
 
-    <hr />
+    <div class="form" id="ekleAlanKutusu">
+        <h3>Yeni Masa Ekle</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Masa No</label>
+                <input type="text" id="yeniMasaNo" />
+            </div>
+            <div class="formAlan">
+                <label>Kapasite</label>
+                <input type="number" id="yeniKapasite" min="1" />
+            </div>
+            <div class="formAlan">
+                <label>Bölüm</label>
+                <select id="yeniMekan">
+                    <option value="Salon">Salon</option>
+                    <option value="Teras">Teras</option>
+                    <option value="OzelAlan">Özel Alan</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Durum</label>
+                <select id="yeniAktiflik">
+                    <option value="true">Aktif</option>
+                    <option value="false">Pasif</option>
+                </select>
+            </div>
+            <button onclick="masaEkle()">Ekle</button>
+        </div>
+    </div>
 
-    <h3>Yeni Masa Ekle</h3>
-    <label>Masa No:</label>
-    <input type="text" id="yeniMasaNo" />
-    <label>Kapasite:</label>
-    <input type="number" id="yeniKapasite" />
-    <label>Bölüm:</label>
-    <select id="yeniMekan">
-        <option value="Salon">Salon</option>
-        <option value="Teras">Teras</option>
-        <option value="OzelAlan">Özel Alan</option>
-    </select>
-    <label>Durum:</label>
-    <select id="yeniAktiflik">
-        <option value="true">Aktif</option>
-        <option value="false">Pasif</option>
-    </select>
-    <button onclick="masaEkle()">Ekle</button>
+    <div class="form" id="guncelAlanKutusu">
+        <h3>Masa Güncelle</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Masa No</label>
+                <input type="text" id="guncelMasaNo" />
+            </div>
+            <div class="formAlan">
+                <label>Kapasite</label>
+                <input type="number" id="guncelKapasite" min="1" />
+            </div>
+            <div class="formAlan">
+                <label>Bölüm</label>
+                <select id="guncelMekan">
+                    <option value="Salon">Salon</option>
+                    <option value="Teras">Teras</option>
+                    <option value="OzelAlan">Özel Alan</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Durum</label>
+                <select id="guncelAktiflik">
+                    <option value="true">Aktif</option>
+                    <option value="false">Pasif</option>
+                </select>
+            </div>
+            <button onclick="masaGuncelle()">Güncelle</button>
+        </div>
+    </div>
 
-    <hr />
-
-    <h3>Masa Güncelle</h3>
-    <label>Masa No:</label>
-    <input type="text" id="guncelMasaNo" />
-    <label>Kapasite:</label>
-    <input type="number" id="guncelKapasite" />
-    <label>Bölüm:</label>
-    <select id="guncelMekan">
-        <option value="Salon">Salon</option>
-        <option value="Teras">Teras</option>
-        <option value="OzelAlan">Özel Alan</option>
-    </select>
-    <label>Durum:</label>
-    <select id="guncelAktiflik">
-        <option value="true">Aktif</option>
-        <option value="false">Pasif</option>
-    </select>
-    <button onclick="masaGuncelle()">Güncelle</button>
-
-    <p id="sonuc"></p>
     <script src="toast.js"></script>
     <script>
         async function masalariGetir() {
@@ -80,6 +104,11 @@
 
             const tablo = document.getElementById('masaTablosu');
             tablo.innerHTML = '';
+
+            if (masalar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#95a5a6; padding:30px;">Kayıtlı masa bulunamadı.</td></tr>';
+                return;
+            }
 
             for (const masa of masalar) {
                 const satir = document.createElement('tr');
@@ -95,6 +124,25 @@
             }
         }
 
+        function kutuyaKaydir(kutuId, ilkAlanId) {
+            const kutu = document.getElementById(kutuId);
+            const ilkAlan = document.getElementById(ilkAlanId);
+
+            if (ilkAlan === null) {
+                return;
+            }
+
+            const yukseklik = ilkAlan.getBoundingClientRect().top + window.scrollY - 150;
+            window.scrollTo({ top: yukseklik, behavior: 'smooth' });
+
+            if (kutu !== null) {
+                kutu.classList.add('kutu-vurgula');
+                setTimeout(function () {
+                    kutu.classList.remove('kutu-vurgula');
+                }, 2000);
+            }
+        }
+
         async function formaDoldur(masaNo) {
             const cevap = await fetch('/api/masalar');
             const masalar = await cevap.json();
@@ -104,12 +152,31 @@
             document.getElementById('guncelKapasite').value = masa.kapasite;
             document.getElementById('guncelMekan').value = masa.mekan;
             document.getElementById('guncelAktiflik').value = masa.aktiflik ? 'true' : 'false';
+
+            kutuyaKaydir('guncelAlanKutusu', 'guncelMasaNo');
+        }
+
+        function masaEklemeGit() {
+            kutuyaKaydir('ekleAlanKutusu', 'yeniMasaNo');
         }
 
         async function masaEkle() {
+            const masaNo = document.getElementById('yeniMasaNo').value;
+            const kapasite = parseInt(document.getElementById('yeniKapasite').value);
+
+            if (masaNo === '') {
+                toastGoster('Masa numarası boş olamaz.', false);
+                return;
+            }
+
+            if (isNaN(kapasite) || kapasite <= 0) {
+                toastGoster('Kapasite 0\'dan büyük bir tam sayı olmalıdır.', false);
+                return;
+            }
+
             const istek = {
-                masaNo: document.getElementById('yeniMasaNo').value,
-                kapasite: parseInt(document.getElementById('yeniKapasite').value),
+                masaNo: masaNo,
+                kapasite: kapasite,
                 mekan: document.getElementById('yeniMekan').value,
                 aktiflik: document.getElementById('yeniAktiflik').value === 'true'
             };
@@ -125,9 +192,20 @@
 
         async function masaGuncelle() {
             const masaNo = document.getElementById('guncelMasaNo').value;
+            const kapasite = parseInt(document.getElementById('guncelKapasite').value);
+
+            if (masaNo === '') {
+                toastGoster('Masa numarası boş olamaz.', false);
+                return;
+            }
+
+            if (isNaN(kapasite) || kapasite <= 0) {
+                toastGoster('Kapasite 0\'dan büyük bir tam sayı olmalıdır.', false);
+                return;
+            }
 
             const istek = {
-                kapasite: parseInt(document.getElementById('guncelKapasite').value),
+                kapasite: kapasite,
                 mekan: document.getElementById('guncelMekan').value,
                 aktiflik: document.getElementById('guncelAktiflik').value === 'true'
             };

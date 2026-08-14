@@ -3,6 +3,7 @@ using RestoranAPI.Models;
 using RestoranAPI.Depolar;
 using RestoranAPI.Servisler;
 using System.Linq;
+using System;
 
 namespace RestoranAPI.Controllers
 {
@@ -19,11 +20,23 @@ namespace RestoranAPI.Controllers
             rezServisi = gelenServis;
         }
 
-        [HttpGet]
-        [HttpGet]
+   
+        [HttpGet("uygun-masalar")]
+        public IActionResult UygunMasalar(int kisiSayisi, DateTime tarih)
+        {
+            if (kisiSayisi <= 0 || kisiSayisi > 4)
+            {
+                return BadRequest("Kişi sayısı maksimum 4 kişi olarak belirtilebilir.");
+            }
+
+            var masalar = rezServisi.UygunMasalariGetir(kisiSayisi, tarih);
+            return Ok(masalar);
+        }
+
         [HttpGet]
         public IActionResult TumRezervasyonlar(DateTime? baslangic, DateTime? bitis, Durum? durum)
         {
+       
             var liste = rezervasyonDeposu.TumunuGetir().AsEnumerable();
 
             if (baslangic.HasValue)
@@ -56,12 +69,20 @@ namespace RestoranAPI.Controllers
 
             return Ok(rez);
         }
+
         [HttpPost]
         public IActionResult RezervasyonOlustur(RezervasyonIstek istek)
         {
-            if (istek.KisiSayisi <= 0)
+       
+            if (istek.KisiSayisi <= 0 || istek.KisiSayisi > 4)
             {
-                return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
+                return BadRequest("Kişi sayısı maksimum 4 kişi olarak belirtilebilir.");
+            }
+
+          
+            if (!istek.TelNo.All(char.IsDigit))
+            {
+                return BadRequest("Telefon numarası sadece rakamlardan oluşmalıdır.");
             }
 
             if (istek.RezZaman < DateTime.Now)
@@ -69,23 +90,28 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Geçmiş bir tarihe rezervasyon oluşturulamaz.");
             }
 
-            Rezervasyon yeniRez = rezServisi.RezervasyonOlustur(istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot);
+     
+            Rezervasyon yeniRez = rezServisi.RezervasyonOlustur(istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot, istek.SecilenMasaNo);
 
             if (yeniRez == null)
             {
-                return Conflict("Bu saat için uygun masa bulunmamaktadır.");
+                return Conflict("Kayıt oluşturulamadı.");
             }
 
             return Ok(yeniRez);
         }
+
         [HttpPut("{rezNo}/zaman")]
         public IActionResult ZamanGuncelle(string rezNo, ZamanGuncelleIstek istek)
         {
             Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
 
-            if (rez == null)
+            if (rez == null) return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+
+          
+            if (rez.RezZaman < DateTime.Now)
             {
-                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+                return BadRequest("Geçmiş tarihteki rezervasyonlar güncellenemez, sadece görüntülenebilir.");
             }
 
             if (rez.RezDurum == Durum.IptalEdildi || rez.RezDurum == Durum.Tamamlandi)
@@ -111,9 +137,12 @@ namespace RestoranAPI.Controllers
         {
             Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
 
-            if (rez == null)
+            if (rez == null) return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+
+            
+            if (rez.RezZaman < DateTime.Now)
             {
-                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+                return BadRequest("Geçmiş tarihteki rezervasyonlar güncellenemez, sadece görüntülenebilir.");
             }
 
             if (rez.RezDurum == Durum.IptalEdildi || rez.RezDurum == Durum.Tamamlandi)
@@ -121,9 +150,10 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Tamamlanmış veya iptal edilmiş rezervasyonlar güncellenemez.");
             }
 
-            if (istek.YeniKisiSayisi <= 0)
+   
+            if (istek.YeniKisiSayisi <= 0 || istek.YeniKisiSayisi > 4)
             {
-                return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
+                return BadRequest("Kişi sayısı maksimum 4 kişi olarak belirtilebilir.");
             }
 
             if (!rezServisi.KisiSayisiGuncelle(rez, istek.YeniKisiSayisi))
@@ -134,20 +164,12 @@ namespace RestoranAPI.Controllers
             return Ok(rez);
         }
 
-
-
-
-        //ddeneme
-
         [HttpPut("{rezNo}/durum")]
         public IActionResult DurumGuncelle(string rezNo, DurumGuncelleIstek istek)
         {
             Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
 
-            if (rez == null)
-            {
-                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
-            }
+            if (rez == null) return NotFound("Bu numarada bir rezervasyon bulunamadı.");
 
             rez.RezDurum = istek.YeniDurum;
             rezervasyonDeposu.RezervasyonGuncelle(rez);
@@ -160,14 +182,17 @@ namespace RestoranAPI.Controllers
         {
             Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
 
-            if (rez == null)
-            {
-                return NotFound("Bu numarada bir rezervasyon bulunamadı.");
-            }
+            if (rez == null) return NotFound("Bu numarada bir rezervasyon bulunamadı.");
 
             if (rez.RezDurum == Durum.IptalEdildi)
             {
                 return BadRequest("Bu rezervasyon zaten iptal edilmiş.");
+            }
+
+         
+            if (rez.RezDurum == Durum.Onaylandi || rez.RezDurum == Durum.MusteriGeldi || rez.RezDurum == Durum.Tamamlandi)
+            {
+                return BadRequest("Onaylanmış veya işlemi başlamış rezervasyonlar iptal edilemez.");
             }
 
             rez.RezDurum = Durum.IptalEdildi;

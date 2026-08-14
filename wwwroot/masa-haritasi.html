@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Masa Yerleşim Haritası</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <style>
+        /* Harita görünümü için özel kart stilleri */
+        .mekan-bolumu {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .masa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .masa-karti {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+            .masa-karti.aktif {
+                border-color: #27ae60;
+                background: #e8f8f5;
+            }
+
+            .masa-karti.pasif {
+                border-color: #c0392b;
+                background: #f8d7da;
+                opacity: 0.7;
+            }
+
+        .masa-no {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .masa-detay {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="ustMenu">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
+        <a href="rezervasyonlar.html">Rezervasyonlar</a>
+        <a href="masalar.html">Masalar</a>
+        <a href="masa-haritasi.html" class="aktif">Masa Haritası</a>
+        <a href="personeller.html">Personeller</a>
+        <a href="yonetim.html">Yönetim</a>
+    </div>
+
+    <h1>Restoran Masa Yerleşim Planı</h1>
+    <p style="color: #7f8c8d; margin-bottom: 25px;">Salon ve Teras bölümlerindeki masaların anlık durumlarını ve kapasitelerini buradan görsel olarak takip edebilirsiniz.</p>
+
+    <!-- Haritanın dinamik olarak yükleneceği alan -->
+    <div id="haritaAlani">Yükleniyor...</div>
+
+    <script>
+        async function haritayiGetir() {
+            const cevap = await fetch('/api/masalar');
+            if (!cevap.ok) {
+                document.getElementById('haritaAlani').textContent = 'Masalar yüklenemedi.';
+                return;
+            }
+            const masalar = await cevap.json();
+            const alan = document.getElementById('haritaAlani');
+            alan.innerHTML = '';
+
+            if (masalar.length === 0) {
+                alan.textContent = 'Kayıtlı masa bulunmamaktadır.';
+                return;
+            }
+
+            // Masaları mekanlarına (Salon, Teras vb.) göre grupluyoruz
+            const mekanlar = {};
+            for (const masa of masalar) {
+                const mekanAdi = masa.mekan || 'Diğer';
+                if (!mekanlar[mekanAdi]) {
+                    mekanlar[mekanAdi] = [];
+                }
+                mekanlar[mekanAdi].push(masa);
+            }
+
+            // Her mekan için ayrı bir kutu ve grid oluşturuyoruz
+            let htmlKodu = '';
+            for (const mekanAdi in mekanlar) {
+                htmlKodu += '<div class="mekan-bolumu">';
+                htmlKodu += '<h2 style="margin-top:0; color: #2980b9; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px;">' + mekanAdi + ' Bölümü</h2>';
+                htmlKodu += '<div class="masa-grid">';
+
+                for (const masa of mekanlar[mekanAdi]) {
+                    const durumSinifi = masa.aktiflik ? 'aktif' : 'pasif';
+                    const durumMetin = masa.aktiflik ? 'Aktif' : 'Pasif';
+
+                    htmlKodu +=
+                        '<div class="masa-karti ' + durumSinifi + '">' +
+                        '<div class="masa-no">' + masa.masaNo + '</div>' +
+                        '<div class="masa-detay">Kapasite: ' + masa.kapasite + ' Kişilik</div>' +
+                        '<div style="margin-top: 8px;"><span class="rozet ' + (masa.aktiflik ? 'rozet-aktif' : 'rozet-pasif') + '">' + durumMetin + '</span></div>' +
+                        '</div>';
+                }
+
+                htmlKodu += '</div></div>';
+            }
+
+            alan.innerHTML = htmlKodu;
+        }
+
+        haritayiGetir();
+    </script>
+</body>
+</html>

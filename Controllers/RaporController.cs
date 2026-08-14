@@ -45,21 +45,38 @@ namespace RestoranAPI.Controllers
         }
 
         [HttpGet("gunluk-ozet")]
-        public IActionResult GunlukOzet(DateTime tarih)
+        public IActionResult GunlukOzet(DateTime baslangic, DateTime bitis)
         {
-            var tumRezervasyonlar = rezervasyonDeposu.TumunuGetir();
-            var gunlukler = tumRezervasyonlar.Where(r => r.RezZaman.Date == tarih.Date).ToList();
+            if (bitis < baslangic)
+            {
+                return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+            }
 
-            int toplamRez = gunlukler.Count(r => r.RezDurum != Durum.IptalEdildi);
-            int toplamMusteri = gunlukler.Where(r => r.RezDurum != Durum.IptalEdildi).Sum(r => r.KisiSayisi);
-            int iptalSayisi = gunlukler.Count(r => r.RezDurum == Durum.IptalEdildi);
+            var tumRezervasyonlar = rezervasyonDeposu.TumunuGetir();
+
+            var filtrelenenRezervasyonlar = tumRezervasyonlar
+                .Where(r => r.RezZaman.Date >= baslangic.Date && r.RezZaman.Date <= bitis.Date)
+                .ToList();
+
+            int toplamRez = filtrelenenRezervasyonlar.Count(r => r.RezDurum != Durum.IptalEdildi);
+            int toplamMusteri = filtrelenenRezervasyonlar.Where(r => r.RezDurum != Durum.IptalEdildi).Sum(r => r.KisiSayisi);
+            int iptalSayisi = filtrelenenRezervasyonlar.Count(r => r.RezDurum == Durum.IptalEdildi);
             int aktifMasa = masaDeposu.TumunuGetir().Count(m => m.Aktiflik);
 
             int garson = personelHesapla.GarsonSayisiHesapla(toplamMusteri);
             int komi = personelHesapla.KomiSayisiHesapla(garson);
 
-            var saatlikDagilim = gunlukler
+          
+            var saatlikDagilim = filtrelenenRezervasyonlar
                 .Where(r => r.RezDurum != Durum.IptalEdildi)
+                .GroupBy(r => r.RezZaman.Hour)
+                .Select(g => new { Saat = g.Key, Sayi = g.Count() })
+                .OrderBy(x => x.Saat)
+                .ToList();
+
+           
+            var saatlikIptaller = filtrelenenRezervasyonlar
+                .Where(r => r.RezDurum == Durum.IptalEdildi)
                 .GroupBy(r => r.RezZaman.Hour)
                 .Select(g => new { Saat = g.Key, Sayi = g.Count() })
                 .OrderBy(x => x.Saat)
@@ -75,7 +92,8 @@ namespace RestoranAPI.Controllers
                 GerekliKomi = komi,
                 GerekliKarsilama = personelHesapla.MinimumKarsilamaPersoneli,
                 GerekliKasa = personelHesapla.MinimumKasaPersoneli,
-                SaatlikDagilim = saatlikDagilim
+                SaatlikDagilim = saatlikDagilim,
+                SaatlikIptaller = saatlikIptaller 
             });
         }
     }

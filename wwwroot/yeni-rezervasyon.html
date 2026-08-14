@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <title>Yeni Rezervasyon</title>
     <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
 </head>
 <body>
     <div class="ustMenu">
@@ -11,75 +12,100 @@
         <a href="yeni-rezervasyon.html" class="aktif">Yeni Rezervasyon</a>
         <a href="rezervasyonlar.html">Rezervasyonlar</a>
         <a href="masalar.html">Masalar</a>
+        <a href="masa-haritasi.html">Masa Haritası</a>
+        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
         <a href="personeller.html">Personeller</a>
         <a href="yonetim.html">Yönetim</a>
     </div>
 
-    <h1>Yeni Rezervasyon Oluştur</h1>
+    <h1 style="text-align: center; margin-top: 20px;">Yeni Rezervasyon Oluştur</h1>
 
-    <div>
+    <div class="kart" style="max-width: 600px; margin: 30px auto; padding: 30px;">
         <label>Ad Soyad:</label><br />
-        <input type="text" id="adSoyad" /><br /><br />
+        <input type="text" id="adSoyad" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
 
-        <label>Telefon:</label><br />
-        <input type="text" id="telNo" /><br /><br />
+        <label>Telefon (Sadece Rakam):</label><br />
+        <input type="text" id="telNo" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
 
         <label>Kişi Sayısı:</label><br />
-        <input type="number" id="kisiSayisi" onchange="uygunMasalariGetir()" /><br /><br />
+        <input type="number" id="kisiSayisi" min="1" max="4" onchange="uygunMasalariGetir()" style="width: 100%; padding: 8px; margin-top: 5px;" /><br />
+        <i style="font-size: 13px; color: #c0392b;">*Kişi sayısı maksimum 4 kişi olarak belirtilebilir.</i><br /><br />
 
         <label>Tarih ve Saat:</label><br />
-        <input type="datetime-local" id="rezZaman" onchange="uygunMasalariGetir()" /><br /><br />
+        <input type="datetime-local" id="rezZaman" onchange="uygunMasalariGetir()" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
 
         <label>Özel Not:</label><br />
-        <input type="text" id="ozelNot" /><br /><br />
+        <input type="text" id="ozelNot" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
 
-        <button onclick="rezervasyonOlustur()">Rezervasyon Oluştur</button>
+        <label>Uygun Masalar:</label><br />
+        <select id="masaSecimListesi" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 20px;">
+            <option value="">Lütfen önce kişi sayısı ve tarih seçin</option>
+        </select><br />
+
+        <button onclick="rezervasyonOlustur()" style="width: 100%; padding: 12px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">Rezervasyon Oluştur</button>
     </div>
 
-    <h3>Uygun Masalar</h3>
-    <div id="uygunMasalar">Tarih, saat ve kişi sayısı girin.</div>
-
-    <p id="sonuc"></p>
+    <p id="sonuc" style="text-align: center;"></p>
     <script src="toast.js"></script>
     <script>
         async function uygunMasalariGetir() {
-            const kisiSayisi = document.getElementById('kisiSayisi').value;
+            const kisiSayisiInput = document.getElementById('kisiSayisi').value;
             const zaman = document.getElementById('rezZaman').value;
-            const alan = document.getElementById('uygunMasalar');
+            const liste = document.getElementById('masaSecimListesi');
 
-            if (kisiSayisi === '' || zaman === '') {
-                alan.textContent = 'Tarih, saat ve kişi sayısı girin.';
+            if (kisiSayisiInput === '' || zaman === '') {
+                liste.innerHTML = '<option value="">Tarih, saat ve kişi sayısı girin.</option>';
                 return;
             }
 
-            const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi);
+
+            if (parseInt(kisiSayisiInput) > 4) {
+                toastGoster('Kişi sayısı maksimum 4 olabilir!', false);
+                liste.innerHTML = '<option value="">Kişi sayısı çok fazla.</option>';
+                return;
+            }
+
+            const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisiInput);
 
             if (!cevap.ok) {
-                alan.textContent = 'Uygun masalar getirilemedi.';
+                liste.innerHTML = '<option value="">Uygun masalar getirilemedi.</option>';
                 return;
             }
 
             const masalar = await cevap.json();
 
-            if (masalar.length === 0) {
-                alan.textContent = 'Bu saat için uygun masa bulunmamaktadır.';
+            const kisiSayisi = parseInt(kisiSayisiInput);
+            const filtrelenmisMasalar = masalar.filter(masa => masa.kapasite >= kisiSayisi && masa.kapasite <= kisiSayisi + 1);
+
+            if (filtrelenmisMasalar.length === 0) {
+                liste.innerHTML = '<option value="">Kişi sayınıza uygun kapasitede boş masa bulunmamaktadır.</option>';
                 return;
             }
 
-            let metin = '';
-            for (const masa of masalar) {
-                metin = metin + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')<br />';
+
+            let secenekler = '';
+            for (const masa of filtrelenmisMasalar) {
+                secenekler = secenekler + '<option value="' + masa.masaNo + '">' + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')</option>';
             }
-            alan.innerHTML = metin;
+            liste.innerHTML = secenekler;
         }
 
         async function rezervasyonOlustur() {
+            const secilenMasa = document.getElementById('masaSecimListesi').value;
+
+
+            if (secilenMasa === '') {
+                toastGoster('Lütfen listeden uygun bir masa seçin!', false);
+                return;
+            }
+
             const istek = {
                 adSoyad: document.getElementById('adSoyad').value,
                 telNo: document.getElementById('telNo').value,
                 kisiSayisi: parseInt(document.getElementById('kisiSayisi').value),
                 rezZaman: document.getElementById('rezZaman').value,
-                ozelNot: document.getElementById('ozelNot').value
+                ozelNot: document.getElementById('ozelNot').value,
+                secilenMasaNo: secilenMasa
             };
 
             const cevap = await fetch('/api/rezervasyonlar', {
@@ -87,8 +113,6 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(istek)
             });
-
-            const sonucAlani = document.getElementById('sonuc');
 
             if (cevap.ok) {
                 const rez = await cevap.json();
@@ -105,6 +129,10 @@
                     { etiket: 'Süre', deger: rez.rezSure }
                 ]);
 
+
+                document.getElementById('adSoyad').value = '';
+                document.getElementById('telNo').value = '';
+                document.getElementById('ozelNot').value = '';
                 uygunMasalariGetir();
             } else {
                 const hata = await cevap.text();

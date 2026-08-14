@@ -9,5 +9,6 @@ namespace RestoranAPI.Models
         public int KisiSayisi { get; set; }
         public DateTime RezZaman { get; set; }
         public string OzelNot { get; set; }
+        public string SecilenMasaNo { get; set; }
     }
 }

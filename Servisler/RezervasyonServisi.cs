@@ -19,17 +19,15 @@ namespace RestoranAPI.Servisler
             masaAtama = gelenMasaAtama;
         }
 
-        public Rezervasyon RezervasyonOlustur(string adSoyad, string telNo, int kisiSayisi, DateTime rezZaman, string ozelNot)
+        
+        public List<Masa> UygunMasalariGetir(int kisiSayisi, DateTime rezZaman)
         {
-            List<Masa> uygunMasalar = masaAtama.UygunOlanMasalariGetir(masaDeposu.TumunuGetir(), rezervasyonDeposu.TumunuGetir(), kisiSayisi, rezZaman);
+            return masaAtama.UygunOlanMasalariGetir(masaDeposu.TumunuGetir(), rezervasyonDeposu.TumunuGetir(), kisiSayisi, rezZaman);
+        }
 
-            if (uygunMasalar.Count == 0)
-            {
-                return null;
-            }
-
-            Masa secilenMasa = uygunMasalar.OrderBy(m => m.Kapasite).First();
-
+      
+        public Rezervasyon RezervasyonOlustur(string adSoyad, string telNo, int kisiSayisi, DateTime rezZaman, string ozelNot, string secilenMasaNo)
+        {
             Rezervasyon yeniRez = new Rezervasyon();
             yeniRez.AdSoyad = adSoyad;
             yeniRez.TelNo = telNo;
@@ -38,13 +36,15 @@ namespace RestoranAPI.Servisler
             yeniRez.OzelNot = ozelNot;
             yeniRez.RezDurum = Durum.Beklemede;
             yeniRez.RezSure = "2 saat";
-            yeniRez.AtananMasaNo = secilenMasa.MasaNo;
+
+            yeniRez.AtananMasaNo = secilenMasaNo;
             yeniRez.RezNo = "R-" + (rezervasyonDeposu.Sayi() + 1);
 
             rezervasyonDeposu.Ekle(yeniRez);
             return yeniRez;
         }
 
+     
         public bool ZamanGuncelle(Rezervasyon rez, DateTime yeniZaman)
         {
             var digerRezervasyonlar = rezervasyonDeposu.TumunuGetir()
