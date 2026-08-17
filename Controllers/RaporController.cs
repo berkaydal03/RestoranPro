@@ -27,20 +27,25 @@ namespace RestoranAPI.Controllers
         [HttpGet("personel-ihtiyaci")]
         public IActionResult PersonelIhtiyaci(DateTime baslangic, DateTime bitis)
         {
+            if (baslangic == default || bitis == default || baslangic.Year < 2000 || bitis.Year < 2000)
+            {
+                return BadRequest("Geçerli başlangıç ve bitiş tarihi seçmelisiniz.");
+            }
+
             if (bitis < baslangic)
             {
                 return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
             }
 
-            int toplamRez = personelHesapla.KacRezervasyonVar(rezervasyonDeposu.TumunuGetir(), baslangic, bitis);
-            int toplamMusteri = personelHesapla.MusteriSayisiHesapla(rezervasyonDeposu.TumunuGetir(), baslangic, bitis);
-            int garson = personelHesapla.GarsonSayisiHesapla(toplamMusteri);
+            var ozet = rezervasyonDeposu.AralikDetayGetir(baslangic, bitis);
+
+            int garson = personelHesapla.GarsonSayisiHesapla(ozet.ToplamMusteri);
             int komi = personelHesapla.KomiSayisiHesapla(garson);
 
             return Ok(new
             {
-                ToplamRezervasyon = toplamRez,
-                ToplamMusteri = toplamMusteri,
+                ToplamRezervasyon = ozet.ToplamRez,
+                ToplamMusteri = ozet.ToplamMusteri,
                 GerekliGarson = garson,
                 GerekliKomi = komi,
                 GerekliKarsilama = personelHesapla.MinimumKarsilamaPersoneli,
@@ -49,55 +54,39 @@ namespace RestoranAPI.Controllers
         }
 
         [HttpGet("gunluk-ozet")]
+        
         public IActionResult GunlukOzet(DateTime baslangic, DateTime bitis)
         {
+            if (baslangic == default || bitis == default || baslangic.Year < 2000 || bitis.Year < 2000)
+            {
+                return BadRequest("Geçerli başlangıç ve bitiş tarihi seçmelisiniz.");
+            }
+
             if (bitis < baslangic)
             {
                 return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
             }
 
-            var tumRezervasyonlar = rezervasyonDeposu.TumunuGetir();
+            var ozet = rezervasyonDeposu.AralikDetayGetir(baslangic, bitis);
+            var dagilim = rezervasyonDeposu.SaatlikDagilimGetir(baslangic, bitis);
+            var iptalDagilim = rezervasyonDeposu.SaatlikIptalGetir(baslangic, bitis);
+            int aktifMasa = masaDeposu.AktifMasaSayisi();
 
-            var filtrelenenRezervasyonlar = tumRezervasyonlar
-                .Where(r => r.RezZaman.Date >= baslangic.Date && r.RezZaman.Date <= bitis.Date)
-                .ToList();
-
-            int toplamRez = filtrelenenRezervasyonlar.Count(r => r.RezDurum != Durum.IptalEdildi);
-            int toplamMusteri = filtrelenenRezervasyonlar.Where(r => r.RezDurum != Durum.IptalEdildi).Sum(r => r.KisiSayisi);
-            int iptalSayisi = filtrelenenRezervasyonlar.Count(r => r.RezDurum == Durum.IptalEdildi);
-            int aktifMasa = masaDeposu.TumunuGetir().Count(m => m.Aktiflik);
-
-            int garson = personelHesapla.GarsonSayisiHesapla(toplamMusteri);
+            int garson = personelHesapla.GarsonSayisiHesapla(ozet.ToplamMusteri);
             int komi = personelHesapla.KomiSayisiHesapla(garson);
-
-          
-            var saatlikDagilim = filtrelenenRezervasyonlar
-                .Where(r => r.RezDurum != Durum.IptalEdildi)
-                .GroupBy(r => r.RezZaman.Hour)
-                .Select(g => new { Saat = g.Key, Sayi = g.Count() })
-                .OrderBy(x => x.Saat)
-                .ToList();
-
-           
-            var saatlikIptaller = filtrelenenRezervasyonlar
-                .Where(r => r.RezDurum == Durum.IptalEdildi)
-                .GroupBy(r => r.RezZaman.Hour)
-                .Select(g => new { Saat = g.Key, Sayi = g.Count() })
-                .OrderBy(x => x.Saat)
-                .ToList();
 
             return Ok(new
             {
-                ToplamRezervasyon = toplamRez,
-                ToplamMusteri = toplamMusteri,
-                IptalEdilen = iptalSayisi,
+                ToplamRezervasyon = ozet.ToplamRez,
+                ToplamMusteri = ozet.ToplamMusteri,
+                IptalEdilen = ozet.IptalEdilen,
                 AktifMasa = aktifMasa,
                 GerekliGarson = garson,
                 GerekliKomi = komi,
                 GerekliKarsilama = personelHesapla.MinimumKarsilamaPersoneli,
-                GerekliKasa = personelHesapla.MinimumKasaPersoneli,
-                SaatlikDagilim = saatlikDagilim,
-                SaatlikIptaller = saatlikIptaller 
+                GerekliKasa = personelHesapla.MinimumKasaPersoneli,               
+                SaatlikDagilim = dagilim.Select(d => new { Saat = d.Saat, Sayi = d.Sayi }),
+                SaatlikIptaller = iptalDagilim.Select(d => new { Saat = d.Saat, Sayi = d.Sayi })
             });
         }
         [HttpPost("arsivle")]
@@ -116,5 +105,6 @@ namespace RestoranAPI.Controllers
 
             return Ok(new { arsivlenen = adet });
         }
+
     }
 }

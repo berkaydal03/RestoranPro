@@ -147,33 +147,44 @@ namespace RestoranAPI.Depolar
         {
             var alternatifler = new List<DateTime>();
 
-            DateTime gunBasi = istenenZaman.Date.AddHours(11);
-            DateTime gunSonu = istenenZaman.Date.AddHours(23);
-
-            var adaylar = new List<DateTime>();
-            DateTime imlec = gunBasi;
-
-            while (imlec <= gunSonu)
+            using (var baglanti = new SqlConnection(baglantiMetni))
             {
-                if (imlec != istenenZaman && imlec > DateTime.Now)
-                {
-                    adaylar.Add(imlec);
-                }
-                imlec = imlec.AddMinutes(30);
-            }
+                baglanti.Open();
 
-            adaylar = adaylar.OrderBy(a => Math.Abs((a - istenenZaman).TotalMinutes)).ToList();
+                var komut = new SqlCommand(@"
+            WITH Saatler AS (
+                SELECT DATEADD(MINUTE, 30 * n, CAST(@gun AS DATETIME)) AS Dilim
+                FROM (SELECT TOP (25) ROW_NUMBER() OVER (ORDER BY object_id) - 1 + 22 AS n
+                      FROM sys.objects) AS Sayilar
+            )
+            SELECT TOP (@adet) s.Dilim
+            FROM Saatler s
+            WHERE s.Dilim <> @istenen
+              AND s.Dilim > GETDATE()
+              AND EXISTS (
+                    SELECT 1 FROM Masalar m
+                    WHERE m.Aktiflik = 1
+                      AND m.Kapasite >= @kisiSayisi
+                      AND NOT EXISTS (
+                            SELECT 1 FROM Rezervasyonlar r
+                            WHERE r.MasaId = m.MasaId
+                              AND r.RezDurum NOT IN (4, 5)
+                              AND s.Dilim < DATEADD(HOUR, 2, r.RezZaman)
+                              AND r.RezZaman < DATEADD(HOUR, 2, s.Dilim)
+                      )
+              )
+            ORDER BY ABS(DATEDIFF(MINUTE, s.Dilim, @istenen))", baglanti);
 
-            foreach (var aday in adaylar)
-            {
-                if (alternatifler.Count >= oneriAdedi)
-                {
-                    break;
-                }
+                komut.Parameters.AddWithValue("@gun", istenenZaman.Date);
+                komut.Parameters.AddWithValue("@istenen", istenenZaman);
+                komut.Parameters.AddWithValue("@kisiSayisi", kisiSayisi);
+                komut.Parameters.AddWithValue("@adet", oneriAdedi);
 
-                if (UygunMasalariGetir(kisiSayisi, aday, null).Count > 0)
+                var okuyucu = komut.ExecuteReader();
+
+                while (okuyucu.Read())
                 {
-                    alternatifler.Add(aday);
+                    alternatifler.Add(okuyucu.GetDateTime(0));
                 }
             }
 
@@ -200,6 +211,16 @@ namespace RestoranAPI.Depolar
                 komut.Parameters.AddWithValue("@masaNo", masaNo);
 
                 return (int)komut.ExecuteScalar() > 0;
+            }
+        }
+        public int AktifMasaSayisi()
+        {
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand("SELECT COUNT(*) FROM Masalar WHERE Aktiflik = 1", baglanti);
+                return (int)komut.ExecuteScalar();
             }
         }
     }

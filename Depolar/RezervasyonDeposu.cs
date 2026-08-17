@@ -106,7 +106,95 @@ namespace RestoranAPI.Depolar
 
             return (liste, toplam);
         }
+        public (int ToplamRez, int ToplamMusteri, int IptalEdilen) AralikDetayGetir(DateTime baslangic, DateTime bitis)
+        {
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
 
+                var komut = new SqlCommand(@"
+            SELECT
+                ISNULL(SUM(CASE WHEN RezDurum <> 4 THEN 1 ELSE 0 END), 0) AS ToplamRez,
+                ISNULL(SUM(CASE WHEN RezDurum <> 4 THEN KisiSayisi ELSE 0 END), 0) AS ToplamMusteri,
+                ISNULL(SUM(CASE WHEN RezDurum = 4 THEN 1 ELSE 0 END), 0) AS IptalEdilen
+            FROM Rezervasyonlar
+            WHERE CAST(RezZaman AS DATE) >= @baslangic
+              AND CAST(RezZaman AS DATE) <= @bitis", baglanti);
+
+                komut.Parameters.AddWithValue("@baslangic", baslangic.Date);
+                komut.Parameters.AddWithValue("@bitis", bitis.Date);
+
+                var okuyucu = komut.ExecuteReader();
+
+                if (okuyucu.Read())
+                {
+                    return (okuyucu.GetInt32(0), okuyucu.GetInt32(1), okuyucu.GetInt32(2));
+                }
+            }
+
+            return (0, 0, 0);
+        }
+
+        public List<(int Saat, int Sayi)> SaatlikDagilimGetir(DateTime baslangic, DateTime bitis)
+        {
+            var liste = new List<(int, int)>();
+
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand(@"
+            SELECT DATEPART(HOUR, RezZaman) AS Saat, COUNT(*) AS Sayi
+            FROM Rezervasyonlar
+            WHERE CAST(RezZaman AS DATE) >= @baslangic
+              AND CAST(RezZaman AS DATE) <= @bitis
+              AND RezDurum <> 4
+            GROUP BY DATEPART(HOUR, RezZaman)
+            ORDER BY Saat", baglanti);
+
+                komut.Parameters.AddWithValue("@baslangic", baslangic.Date);
+                komut.Parameters.AddWithValue("@bitis", bitis.Date);
+
+                var okuyucu = komut.ExecuteReader();
+
+                while (okuyucu.Read())
+                {
+                    liste.Add((okuyucu.GetInt32(0), okuyucu.GetInt32(1)));
+                }
+            }
+
+            return liste;
+        }
+        public List<(int Saat, int Sayi)> SaatlikIptalGetir(DateTime baslangic, DateTime bitis)
+        {
+            var liste = new List<(int, int)>();
+
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand(@"
+            SELECT DATEPART(HOUR, RezZaman) AS Saat, COUNT(*) AS Sayi
+            FROM Rezervasyonlar
+            WHERE CAST(RezZaman AS DATE) >= @baslangic
+              AND CAST(RezZaman AS DATE) <= @bitis
+              AND RezDurum = 4
+            GROUP BY DATEPART(HOUR, RezZaman)
+            ORDER BY Saat", baglanti);
+
+                komut.Parameters.AddWithValue("@baslangic", baslangic.Date);
+                komut.Parameters.AddWithValue("@bitis", bitis.Date);
+
+                var okuyucu = komut.ExecuteReader();
+
+                while (okuyucu.Read())
+                {
+                    liste.Add((okuyucu.GetInt32(0), okuyucu.GetInt32(1)));
+                }
+            }
+
+            return liste;
+        }
         private void ParametreEkle(SqlCommand komut, DateTime? baslangic, DateTime? bitis, Durum? durum)
         {
             if (baslangic.HasValue)
@@ -310,5 +398,6 @@ namespace RestoranAPI.Depolar
             object sonuc = komut.ExecuteScalar();
             return sonuc ?? DBNull.Value;
         }
+
     }
 }

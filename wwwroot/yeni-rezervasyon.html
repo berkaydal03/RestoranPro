@@ -41,16 +41,16 @@
         <select id="masaSecimListesi" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 20px;">
             <option value="">Lütfen önce kişi sayısı ve tarih seçin</option>
         </select><br />
-        <h3>Uygun Masalar</h3>
-        <div id="uygunMasalar">Tarih, saat ve kişi sayısı girin.</div>
+       
 
-        <div id="alternatifKutu" style="display:none;">
-            <h3>Alternatif Saatler</h3>
-            <p style="font-size:14px; color:#5d6d7e; margin-bottom:12px;">
-                Seçtiğiniz saatte yer bulunmuyor. Aşağıdaki saatlerde masa müsait:
-            </p>
-            <div id="alternatifListe"></div>
-        </div>
+                 <div id="alternatifKutu" style="display:none;">
+                     <h3>Alternatif Saatler</h3>
+                     <p style="font-size:14px; color:#5d6d7e; margin-bottom:12px;">
+                         Seçtiğiniz saatte yer bulunmuyor. Aşağıdaki saatlerde masa müsait:
+                     </p>
+                     <div id="alternatifListe"></div>
+                 </div>
+
         <button onclick="rezervasyonOlustur()" style="width: 100%; padding: 12px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">Rezervasyon Oluştur</button>
     </div>
 
@@ -61,36 +61,70 @@
         async function uygunMasalariGetir() {
             const kisiSayisi = document.getElementById('kisiSayisi').value;
             const zaman = document.getElementById('rezZaman').value;
-            const alan = document.getElementById('uygunMasalar');
+            const liste = document.getElementById('masaSecimListesi');
             const altKutu = document.getElementById('alternatifKutu');
 
             altKutu.style.display = 'none';
+            liste.innerHTML = '';
 
             if (kisiSayisi === '' || zaman === '') {
-                alan.textContent = 'Tarih, saat ve kişi sayısı girin.';
+                liste.innerHTML = '<option value="">Lütfen önce kişi sayısı ve tarih seçin</option>';
                 return;
             }
 
             const cevap = await fetch('/api/masalar/uygun?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi);
 
             if (!cevap.ok) {
-                alan.textContent = 'Uygun masalar getirilemedi.';
+                liste.innerHTML = '<option value="">Uygun masalar getirilemedi</option>';
                 return;
             }
 
             const masalar = await cevap.json();
 
             if (masalar.length === 0) {
-                alan.textContent = 'Bu saat için uygun masa bulunmamaktadır.';
+                liste.innerHTML = '<option value="">Bu saat için uygun masa bulunmuyor</option>';
                 alternatifleriGetir(kisiSayisi, zaman);
                 return;
             }
 
-            let metin = '';
+            let html = '<option value="">Otomatik ata (en uygun masa)</option>';
+
             for (const masa of masalar) {
-                metin = metin + masa.masaNo + ' (' + masa.kapasite + ' kişilik, ' + masa.mekan + ')<br />';
+                html += '<option value="' + masa.masaNo + '">' +
+                    masa.masaNo + ' — ' + masa.kapasite + ' kişilik, ' + masa.mekan +
+                    '</option>';
             }
-            alan.innerHTML = metin;
+
+            liste.innerHTML = html;
+        }
+
+        async function alternatifleriGetir(kisiSayisi, zaman) {
+            const cevap = await fetch('/api/masalar/alternatif-saatler?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi + '&adet=4');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const saatler = await cevap.json();
+
+            if (saatler.length === 0) {
+                return;
+            }
+
+            let html = '';
+
+            for (const s of saatler) {
+                html += '<button type="button" class="altSaatBtn" onclick="saatSec(\'' + s.zaman + '\')">' + s.gosterim + '</button>';
+            }
+
+            document.getElementById('alternatifListe').innerHTML = html;
+            document.getElementById('alternatifKutu').style.display = 'block';
+        }
+
+        function saatSec(zaman) {
+            document.getElementById('rezZaman').value = zaman.substring(0, 16);
+            uygunMasalariGetir();
+            toastGoster('Saat güncellendi.', true);
         }
 
         async function alternatifleriGetir(kisiSayisi, zaman) {
@@ -171,12 +205,6 @@
                 return;
             }
             const secilenMasa = document.getElementById('masaSecimListesi').value;
-
-
-            if (secilenMasa === '') {
-                toastGoster('Lütfen listeden uygun bir masa seçin!', false);
-                return;
-            }
 
             const istek = {
                 adSoyad: document.getElementById('adSoyad').value,

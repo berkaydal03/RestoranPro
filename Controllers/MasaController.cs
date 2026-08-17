@@ -33,6 +33,10 @@ namespace RestoranAPI.Controllers
         [HttpGet("uygun")]      
         public IActionResult UygunMasalar(DateTime zaman, int kisiSayisi)
         {
+            if (zaman == default || zaman.Year < 2000)
+            {
+                return BadRequest("Geçerli bir tarih ve saat seçmelisiniz.");
+            }
             if (kisiSayisi <= 0)
             {
                 return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
@@ -44,6 +48,10 @@ namespace RestoranAPI.Controllers
         [HttpGet("alternatif-saatler")]
         public IActionResult AlternatifSaatler(DateTime zaman, int kisiSayisi, int adet = 4)
         {
+            if (zaman == default || zaman.Year < 2000)
+            {
+                return BadRequest("Geçerli bir tarih ve saat seçmelisiniz.");
+            }
             if (kisiSayisi <= 0)
             {
                 return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");

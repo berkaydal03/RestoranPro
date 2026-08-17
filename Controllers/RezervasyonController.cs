@@ -115,7 +115,7 @@ namespace RestoranAPI.Controllers
             try
             {
                 Rezervasyon yeniRez = rezServisi.RezervasyonOlustur(
-                    istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot);
+    istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot, istek.SecilenMasaNo);
 
                 if (yeniRez == null)
                 {

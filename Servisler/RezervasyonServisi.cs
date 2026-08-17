@@ -26,7 +26,7 @@ namespace RestoranAPI.Servisler
         }
 
 
-        public Rezervasyon RezervasyonOlustur(string adSoyad, string telNo, int kisiSayisi, DateTime rezZaman, string ozelNot)
+        public Rezervasyon RezervasyonOlustur(string adSoyad, string telNo, int kisiSayisi, DateTime rezZaman, string ozelNot, string secilenMasaNo)
         {
             List<Masa> uygunMasalar = masaDeposu.UygunMasalariGetir(kisiSayisi, rezZaman, null);
 
@@ -35,7 +35,21 @@ namespace RestoranAPI.Servisler
                 return null;
             }
 
-            Masa secilenMasa = uygunMasalar.First();
+            Masa secilenMasa;
+
+            if (string.IsNullOrWhiteSpace(secilenMasaNo))
+            {
+                secilenMasa = uygunMasalar.First();
+            }
+            else
+            {
+                secilenMasa = uygunMasalar.FirstOrDefault(m => m.MasaNo == secilenMasaNo);
+
+                if (secilenMasa == null)
+                {
+                    throw new InvalidOperationException("Seçtiğiniz masa artık uygun değil. Lütfen listeyi yenileyip tekrar deneyin.");
+                }
+            }
 
             Rezervasyon yeniRez = new Rezervasyon();
             yeniRez.AdSoyad = adSoyad;
