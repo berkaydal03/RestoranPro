@@ -412,71 +412,111 @@ namespace RestoranAPI.Depolar
 
             return sonuc;
         }
-        public List<(string PersonelNo, string AdSoyad, string Gorev, string UcretTipi, decimal UcretTutari,int CalisilanGun, decimal ToplamSaat, decimal HakEdis)> BordroHesapla(DateTime baslangic, DateTime bitis)
+        /// <summary>
+        /// Dönem bordrosunu tek bir ücret tipi için hesaplar. Günlük ve aylık
+        /// ücretliler ayrı hesaplanır, ayrı aktarılır; bu yüzden çağıran taraf
+        /// hangi grubu istediğini belirtmek zorundadır.
+        ///
+        /// Günlük ücretlilerde hak ediş puantajdan gelir (çalışılan gün x yevmiye),
+        /// dolayısıyla dönemde kaydı olmayan personel listede yer almaz.
+        ///
+        /// Aylık ücretlilerde maaş devama bağlı olmadığı için liste puantajdan
+        /// değil, aktif personel kayıtlarından üretilir. Puantaj verisi yalnızca
+        /// devam bilgisi (gün / saat) göstermek için eklenir.
+        /// </summary>
+        public List<(string PersonelNo, string AdSoyad, string Gorev, string UcretTipi, decimal UcretTutari, decimal GunlukKarsilik, int CalisilanGun, decimal ToplamSaat, decimal HakEdis)> BordroHesapla(DateTime baslangic, DateTime bitis, UcretTipi ucretTipi)
         {
-            var sonuc = new List<(string, string, string, string, decimal, int, decimal, decimal)>();
-            var ucretler = new Dictionary<string, (int Tip, decimal Tutar)>();
+            var sonuc = new List<(string, string, string, string, decimal, decimal, int, decimal, decimal)>();
+            var personeller = new Dictionary<string, (string AdSoyad, string Gorev, bool Calisiyor, int Tip, decimal Tutar)>();
 
             using (var baglanti = new SqlConnection(baglantiMetni))
             {
                 baglanti.Open();
 
                 var ucretKomut = new SqlCommand(
-                    "SELECT PersonelNo, UcretTipi, UcretTutari FROM Personeller", baglanti);
+                    "SELECT PersonelNo, AdSoyad, Gorev, CalismaDurumu, UcretTipi, UcretTutari FROM Personeller", baglanti);
 
                 var okuyucu = ucretKomut.ExecuteReader();
 
                 while (okuyucu.Read())
                 {
-                    ucretler.Add(okuyucu.GetString(0), (okuyucu.GetInt32(1), okuyucu.GetDecimal(2)));
+                    personeller.Add(okuyucu.GetString(0), (
+                        okuyucu.GetString(1),
+                        ((Gorev)okuyucu.GetInt32(2)).ToString(),
+                        okuyucu.GetBoolean(3),
+                        okuyucu.GetInt32(4),
+                        okuyucu.GetDecimal(5)
+                    ));
                 }
             }
 
-            var ozet = OzetRapor(baslangic, bitis);
+            var devam = new Dictionary<string, (int Gun, decimal Saat)>();
 
-            foreach (var o in ozet)
+            foreach (var o in OzetRapor(baslangic, bitis))
             {
-                int tip = 1;
-                decimal tutar = 0;
+                devam[o.PersonelNo] = (o.CalisilanGun, o.ToplamSaat);
+            }
 
-                if (ucretler.ContainsKey(o.PersonelNo))
-                {
-                    tip = ucretler[o.PersonelNo].Tip;
-                    tutar = ucretler[o.PersonelNo].Tutar;
-                }
-                decimal hakEdis;
-                decimal gunlukKarsilik;
-                string tipAdi;
+            if (ucretTipi == UcretTipi.Aylik)
+            {
+                int donemAySayisi = AySayisiHesapla(baslangic, bitis);
 
-                if (tip == 0)
+                foreach (var p in personeller)
                 {
-                    hakEdis = o.ToplamSaat * tutar;
-                    gunlukKarsilik = tutar;
-                    tipAdi = "Saatlik";
+                    if (p.Value.Tip != (int)UcretTipi.Aylik || !p.Value.Calisiyor)
+                    {
+                        continue;
+                    }
+
+                    int gun = 0;
+                    decimal saat = 0;
+
+                    if (devam.ContainsKey(p.Key))
+                    {
+                        gun = devam[p.Key].Gun;
+                        saat = devam[p.Key].Saat;
+                    }
+
+                    sonuc.Add((
+                        p.Key,
+                        p.Value.AdSoyad,
+                        p.Value.Gorev,
+                        "Aylık",
+                        p.Value.Tutar,
+                        0,
+                        gun,
+                        saat,
+                        Math.Round(p.Value.Tutar * donemAySayisi, 2)
+                    ));
                 }
-                else if (tip == 2)
+
+                return sonuc;
+            }
+
+            foreach (var d in devam)
+            {
+                if (!personeller.ContainsKey(d.Key))
                 {
-                    int donemAySayisi = AySayisiHesapla(baslangic, bitis);
-                    hakEdis = tutar * donemAySayisi;
-                    gunlukKarsilik = 0;
-                    tipAdi = "Aylık";
+                    continue;
                 }
-                else
+
+                var p = personeller[d.Key];
+
+                if (p.Tip != (int)UcretTipi.Gunluk)
                 {
-                    hakEdis = o.CalisilanGun * tutar;
-                    gunlukKarsilik = tutar;
-                    tipAdi = "Günlük";
+                    continue;
                 }
 
                 sonuc.Add((
-                    o.PersonelNo,
-                    o.AdSoyad,
-                    o.Gorev,
-                    tipAdi,
-                    tutar,
-                    o.CalisilanGun,
-                    o.ToplamSaat,
-                    Math.Round(hakEdis, 2)
+                    d.Key,
+                    p.AdSoyad,
+                    p.Gorev,
+                    "Günlük",
+                    p.Tutar,
+                    p.Tutar,
+                    d.Value.Gun,
+                    d.Value.Saat,
+                    Math.Round(d.Value.Gun * p.Tutar, 2)
                 ));
             }
 

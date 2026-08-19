@@ -251,6 +251,11 @@ namespace RestoranAPI.Controllers
 
             return Ok(liste);
         }
+        /// <summary>
+        /// Dönem bordrosunu iki ayrı grup halinde döner: günlük ücretliler ve
+        /// aylık ücretliler. Gruplar ayrı hesaplanıp ayrı aktarıldığı için
+        /// tek bir birleşik toplam üzerinden işlem yapılmaz.
+        /// </summary>
         [HttpGet("bordro")]
         [YetkiKontrol("Admin", "Muhasebe")]
         public IActionResult Bordro(DateTime baslangic, DateTime bitis)
@@ -265,7 +270,47 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
             }
 
-            var liste = puantajDeposu.BordroHesapla(baslangic, bitis);
+            var gunluk = BordroGrubu(baslangic, bitis, UcretTipi.Gunluk);
+            var aylik = BordroGrubu(baslangic, bitis, UcretTipi.Aylik);
+
+            return Ok(new
+            {
+                baslangic = baslangic.ToString("yyyy-MM-dd"),
+                bitis = bitis.ToString("yyyy-MM-dd"),
+                gunluk = gunluk,
+                aylik = aylik,
+                genelToplam = Math.Round(gunluk.ToplamHakEdis + aylik.ToplamHakEdis, 2)
+            });
+        }
+
+        /// <summary>
+        /// Bordro yanıtındaki bir ücret tipi grubu. Demet (ValueTuple) yerine
+        /// sınıf kullanılır: System.Text.Json demet alan adlarını serileştirmez,
+        /// yanıt boş nesne olarak giderdi.
+        /// </summary>
+        public class BordroGrubuSonucu
+        {
+            public int PersonelSayisi { get; set; }
+            public decimal ToplamHakEdis { get; set; }
+            public List<BordroSatiri> Satirlar { get; set; } = new List<BordroSatiri>();
+        }
+
+        public class BordroSatiri
+        {
+            public string PersonelNo { get; set; }
+            public string AdSoyad { get; set; }
+            public string Gorev { get; set; }
+            public string UcretTipi { get; set; }
+            public decimal UcretTutari { get; set; }
+            public decimal GunlukKarsilik { get; set; }
+            public int CalisilanGun { get; set; }
+            public decimal ToplamSaat { get; set; }
+            public decimal HakEdis { get; set; }
+        }
+
+        private BordroGrubuSonucu BordroGrubu(DateTime baslangic, DateTime bitis, UcretTipi ucretTipi)
+        {
+            var liste = puantajDeposu.BordroHesapla(baslangic, bitis, ucretTipi);
 
             decimal toplam = 0;
 
@@ -274,29 +319,33 @@ namespace RestoranAPI.Controllers
                 toplam = toplam + b.HakEdis;
             }
 
-            return Ok(new
+            return new BordroGrubuSonucu
             {
-                baslangic = baslangic.ToString("yyyy-MM-dd"),
-                bitis = bitis.ToString("yyyy-MM-dd"),
-                toplamHakEdis = Math.Round(toplam, 2),
-                personelSayisi = liste.Count,
-                satirlar = liste.Select(b => new
+                PersonelSayisi = liste.Count,
+                ToplamHakEdis = Math.Round(toplam, 2),
+                Satirlar = liste.Select(b => new BordroSatiri
                 {
-                    personelNo = b.PersonelNo,
-                    adSoyad = b.AdSoyad,
-                    gorev = b.Gorev,
-                    ucretTipi = b.UcretTipi,
-                    ucretTutari = b.UcretTutari,
-                    calisilanGun = b.CalisilanGun,
-                    toplamSaat = b.ToplamSaat,
-                    hakEdis = b.HakEdis
-                }).OrderByDescending(b => b.hakEdis)
-            });
+                    PersonelNo = b.PersonelNo,
+                    AdSoyad = b.AdSoyad,
+                    Gorev = b.Gorev,
+                    UcretTipi = b.UcretTipi,
+                    UcretTutari = b.UcretTutari,
+                    GunlukKarsilik = b.GunlukKarsilik,
+                    CalisilanGun = b.CalisilanGun,
+                    ToplamSaat = b.ToplamSaat,
+                    HakEdis = b.HakEdis
+                }).OrderByDescending(b => b.HakEdis).ToList()
+            };
         }
 
+        /// <summary>
+        /// Bir ücret tipinin dönem hak edişini Personel kategorisinde gider
+        /// olarak kaydeder. Günlük ve aylık bordro ayrı gider kayıtları
+        /// oluşturur; mükerrer aktarım kontrolü de ücret tipi bazındadır.
+        /// </summary>
         [HttpPost("bordro-gider-aktar")]
         [YetkiKontrol("Admin", "Muhasebe")]
-        public IActionResult BordroGiderAktar([FromServices] GiderDeposu giderDeposu,DateTime baslangic, DateTime bitis, bool zorla = false)
+        public IActionResult BordroGiderAktar([FromServices] GiderDeposu giderDeposu, DateTime baslangic, DateTime bitis, UcretTipi ucretTipi, bool zorla = false)
         {
             if (baslangic == default || bitis == default || baslangic.Year < 2000 || bitis.Year < 2000)
             {
@@ -308,13 +357,21 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
             }
 
-            var mevcut = giderDeposu.BordroAktarimiVarMi(baslangic, bitis);
+            if (!Enum.IsDefined(typeof(UcretTipi), ucretTipi))
+            {
+                return BadRequest("Ücret tipi Gunluk veya Aylik olmalıdır.");
+            }
+
+            string tipAdi = ucretTipi == UcretTipi.Aylik ? "Aylık" : "Günlük";
+
+            var mevcut = giderDeposu.BordroAktarimiVarMi(baslangic, bitis, ucretTipi);
 
             if (mevcut.Var && !zorla)
             {
                 return Conflict(new
                 {
-                    mesaj = "Bu dönem için daha önce bordro aktarımı yapılmış.",
+                    mesaj = "Bu dönem için daha önce " + tipAdi.ToLower() + " bordro aktarımı yapılmış.",
+                    ucretTipi = tipAdi,
                     oncekiTarih = mevcut.Zaman.ToString("dd.MM.yyyy HH:mm"),
                     oncekiTutar = mevcut.Tutar,
                     oncekiKullanici = mevcut.Kullanici,
@@ -322,7 +379,7 @@ namespace RestoranAPI.Controllers
                 });
             }
 
-            var liste = puantajDeposu.BordroHesapla(baslangic, bitis);
+            var liste = puantajDeposu.BordroHesapla(baslangic, bitis, ucretTipi);
 
             decimal toplam = 0;
 
@@ -333,7 +390,7 @@ namespace RestoranAPI.Controllers
 
             if (toplam <= 0)
             {
-                return BadRequest("Bu dönemde hak ediş bulunmuyor.");
+                return BadRequest("Bu dönemde " + tipAdi.ToLower() + " ücretli personel için hak ediş bulunmuyor.");
             }
 
             var gider = new Gider
@@ -342,7 +399,7 @@ namespace RestoranAPI.Controllers
                 Kategori = GiderKategorisi.Personel,
                 Tutar = Math.Round(toplam, 2),
                 Aciklama = baslangic.ToString("dd.MM.yyyy") + " – " + bitis.ToString("dd.MM.yyyy") +
-                           " dönemi personel hak edişi (" + liste.Count + " personel)" +
+                           " dönemi " + tipAdi.ToLower() + " ücretli personel hak edişi (" + liste.Count + " personel)" +
                            (zorla && mevcut.Var ? " [tekrar aktarım]" : ""),
                 TekrarEden = true,
                 KaydedenKullanici = AktifKullanici()
@@ -350,16 +407,17 @@ namespace RestoranAPI.Controllers
 
             int giderId = giderDeposu.Ekle(gider);
 
-            giderDeposu.BordroAktarimiKaydet(baslangic, bitis, giderId,
+            giderDeposu.BordroAktarimiKaydet(baslangic, bitis, ucretTipi, giderId,
                 Math.Round(toplam, 2), liste.Count, AktifKullanici());
 
             audit.Yaz("Ekleme", "Gider", giderId.ToString(),
-                "Bordro gidere aktarıldı: " + toplam.ToString("0.00") + " ₺ · " + liste.Count + " personel" +
+                tipAdi + " bordro gidere aktarıldı: " + toplam.ToString("0.00") + " ₺ · " + liste.Count + " personel" +
                 (zorla && mevcut.Var ? " · TEKRAR AKTARIM" : ""));
 
             return Ok(new
             {
                 giderId = giderId,
+                ucretTipi = tipAdi,
                 tutar = Math.Round(toplam, 2),
                 personelSayisi = liste.Count
             });
@@ -376,6 +434,7 @@ namespace RestoranAPI.Controllers
                 aktarimId = a.AktarimId,
                 baslangic = a.Baslangic.ToString("yyyy-MM-dd"),
                 bitis = a.Bitis.ToString("yyyy-MM-dd"),
+                ucretTipi = a.UcretTipi == UcretTipi.Aylik ? "Aylık" : "Günlük",
                 tutar = a.Tutar,
                 personelSayisi = a.PersonelSayisi,
                 aktarimZamani = a.AktarimZamani,

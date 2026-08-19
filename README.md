@@ -1,4 +1,4 @@
-# Restoran Yönetim Sistemi
+﻿# Restoran Yönetim Sistemi
 
 Bir restoranın günlük operasyonunu uçtan uca yöneten web uygulaması. Rezervasyon alımından
 adisyon açılışına, stok tüketiminden bordro hesabına kadar zincirin tamamı bağlantılıdır:
@@ -108,7 +108,7 @@ masanın adisyonu.
 
 ### Personel
 - Personel tanımlama, görev ve çalışma durumu yönetimi
-- Ücret tanımı (saatlik / günlük / aylık)
+- Ücret tanımı (günlük / aylık)
 - Haftalık çalışma programı — gün ve vardiya bazlı planlama
 - Vardiya bazlı yoğunluk analizi: sabah/akşam ayrı ayrı rezervasyon ve müşteri sayısı
 - Kadro yeterliliği kontrolü — eksik garson/komi/mutfak/karşılama/kasa uyarısı
@@ -122,10 +122,13 @@ masanın adisyonu.
 - Durum sınıflandırması: Tamamlandı, Çalışıyor, Geç Geldi, Gelmedi, İzinli,
   İzinde Çalıştı, Plansız Çalıştı
 - Dönem raporu — çalışılan gün, toplam saat, geç kalma ve gelmeme sayısı
-- Bordro hesabı — ücret tipine göre hak ediş
-- **Bordroyu gidere aktarma** — tek tıkla Personel kategorisinde gider kaydı
-- Mükerrer aktarım koruması: aynı dönem tekrar aktarılmak istenirse önceki aktarımın
-  tarihi, tutarı ve aktaranı gösterilerek onay istenir
+- Bordro hesabı — günlük ve aylık ücretliler **ayrı ayrı** hesaplanır ve ayrı
+  tablolarda gösterilir
+- **Bordroyu gidere aktarma** — her grup için ayrı buton, ayrı gider kaydı.
+  Günlük ve aylık hak ediş tek kalemde birleştirilmez
+- Mükerrer aktarım koruması: aynı dönem + aynı ücret tipi tekrar aktarılmak istenirse
+  önceki aktarımın tarihi, tutarı ve aktaranı gösterilerek onay istenir. Günlük ve
+  aylık aktarımlar birbirinden bağımsızdır
 
 ### Finans
 - Gider kaydı (personel, kira, elektrik, su, doğal gaz, internet, malzeme, bakım,
@@ -288,7 +291,7 @@ düzenlenmez; menü tanımına bir satır eklenmesi yeterlidir.
 | `AdisyonKalemleri` | sipariş kalemi, adet, satış anındaki birim fiyat |
 | `Odemeler` | tahsilat kaydı, ödeme tipi |
 | `Giderler` | tarih, kategori, tutar, sabit/değişken |
-| `BordroAktarimlari` | hangi dönem bordrosu ne zaman gidere aktarıldı |
+| `BordroAktarimlari` | hangi dönemin hangi ücret tipi bordrosu ne zaman gidere aktarıldı |
 
 ### Veritabanı seviyesi kurallar
 
@@ -619,13 +622,17 @@ Bir kaynağın verisini kullanmadan önce ilgili sitenin kullanım şartlarını
   1 mutfak, 1 karşılama, 1 kasa. Vardiyada 50'den fazla müşteri bekleniyorsa
   karşılama ve kasa personeli 2'ye çıkar
 - Geçmiş haftaların ve geçmiş günlerin programı düzenlenemez
-- Hak ediş hesabı:
-  - **Saatlik:** çalışılan saat × saat ücreti
-  - **Günlük:** çalışılan gün × gün ücreti
-  - **Aylık:** dönem başına tam maaş (çalışılan gün sayısından bağımsız). Puantaj bu
-    durumda devamsızlık takibi için kullanılır; 15 günün altında devam varsa uyarı verilir
-- Bordro her dönem için bir kez aktarılmalıdır; tekrar aktarım denemesinde önceki
-  aktarımın bilgisi gösterilerek onay istenir
+- İki ücret tipi vardır: **günlük** ve **aylık**. Hak edişleri farklı kaynaklardan
+  hesaplandığı için bordro da bu ikisi için ayrı tutulur:
+  - **Günlük:** çalışılan gün × yevmiye. Liste puantajdan üretilir; dönemde puantaj
+    kaydı olmayan personel bordroda yer almaz
+  - **Aylık:** dönem başına tam maaş (çalışılan gün sayısından bağımsız). Maaş devama
+    bağlı olmadığı için liste puantajdan değil aktif personel kayıtlarından üretilir;
+    dönemde hiç girişi olmayan personel de bordroda görünür. Puantaj yalnızca
+    devamsızlık takibi içindir; 15 günün altında devam varsa uyarı verilir
+- Her grup her dönem için bir kez aktarılmalıdır. Aktarım günlük ve aylık için ayrı
+  gider kaydı oluşturur; tekrar aktarım denemesinde önceki aktarımın bilgisi
+  gösterilerek onay istenir
 
 ---
 

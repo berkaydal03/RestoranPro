@@ -438,7 +438,8 @@
 
             if (veri.satirlar.length === 0) {
                 alan.innerHTML = '<div class="tahminUyari">Bu dönemde puantaj kaydı bulunmuyor.</div>';
-                document.getElementById('bordroAlan').innerHTML = '';
+                // Aylık bordro puantajdan bağımsız hesaplandığı için burada da yüklenir.
+                bordroYukle(baslangic, bitis);
                 return;
             }
 
@@ -484,24 +485,64 @@
 
             const veri = await cevap.json();
 
-            if (veri.satirlar.length === 0) {
+            const gunlukBos = !veri.gunluk || !Array.isArray(veri.gunluk.satirlar) || veri.gunluk.satirlar.length === 0;
+            const aylikBos = !veri.aylik || !Array.isArray(veri.aylik.satirlar) || veri.aylik.satirlar.length === 0;
+
+            if (gunlukBos && aylikBos) {
                 alan.innerHTML = '<div class="tahminUyari">Bu dönemde bordro kaydı bulunmuyor.</div>';
                 return;
             }
 
             let html =
-                '<div class="kartlar" style="margin-bottom:14px;">' +
-                '<div class="sayiKarti"><span class="sayi">' + veri.personelSayisi + '</span><span class="etiket">Personel</span></div>' +
-                '<div class="sayiKarti"><span class="sayi">' + paraBicim(veri.toplamHakEdis) + '</span><span class="etiket">Toplam Hak Ediş</span></div>' +
+                '<div class="kartlar" style="margin-bottom:18px;">' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(veri.gunluk.toplamHakEdis || 0) + '</span><span class="etiket">Günlük Ücretli Toplam</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(veri.aylik.toplamHakEdis || 0) + '</span><span class="etiket">Aylık Ücretli Toplam</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(veri.genelToplam || 0) + '</span><span class="etiket">Genel Toplam</span></div>' +
                 '</div>';
+
+            html += bordroBolumu('Günlük', veri.gunluk, bitis);
+            html += bordroBolumu('Aylık', veri.aylik, bitis);
+
+            html +=
+                '<div class="bordroUyari" style="margin-top:18px;">' +
+                '⚠ Her grup, her dönem için yalnızca <u>bir kez</u> aktarılmalıdır. ' +
+                'Aynı grubun tekrar aktarılması giderin mükerrer kaydedilmesine ve kâr/zarar raporunun hatalı çıkmasına yol açar. ' +
+                'Günlük ve aylık aktarımlar birbirinden bağımsızdır; ikisini de ayrı ayrı aktarmanız gerekir.' +
+                '</div>';
+
+            alan.innerHTML = html;
+        }
+
+        /*
+         * Bir ücret tipinin bordro bölümünü üretir: tablo, açıklama ve o gruba
+         * ait aktarım butonu. Günlük ve aylık hak ediş ayrı gider kaydı
+         * oluşturduğu için her bölümün kendi butonu vardır.
+         */
+        function bordroBolumu(tip, grup, bitis) {
+            const aylik = tip === 'Aylık';
+            const baslik = aylik ? '🗓️ Aylık Ücretli Personel' : '📆 Günlük Ücretli Personel';
+
+            let html =
+                '<h4 style="margin:22px 0 10px; font-size:15px; color:#2c3e50;">' + baslik +
+                ' <span style="font-weight:400; color:#7f8c8d; font-size:13px;">· ' +
+                grup.personelSayisi + ' personel · ' + paraBicim(grup.toplamHakEdis) + '</span></h4>';
+
+            if (!grup || !Array.isArray(grup.satirlar) || grup.satirlar.length === 0) {
+                html +=
+                    '<div class="tahminUyari">Bu dönemde ' + tip.toLowerCase() +
+                    ' ücretli personel için hak ediş bulunmuyor.</div>';
+                return html;
+            }
 
             html +=
                 '<table><thead><tr>' +
-                '<th>Personel</th><th>Görev</th><th>Ücret</th><th>Günlük</th><th>Çalışılan Gün</th><th>Toplam Saat</th><th>Hak Ediş</th>' +
+                '<th>Personel</th><th>Görev</th><th>Ücret</th>' +
+                (aylik ? '' : '<th>Yevmiye</th>') +
+                '<th>Çalışılan Gün</th><th>Toplam Saat</th><th>Hak Ediş</th>' +
                 '</tr></thead><tbody>';
 
-            for (const s of veri.satirlar) {
-                const dusukDevam = s.ucretTipi === 'Aylık' && s.calisilanGun < 15;
+            for (const s of grup.satirlar) {
+                const dusukDevam = aylik && s.calisilanGun < 15;
 
                 html +=
                     '<tr>' +
@@ -511,12 +552,9 @@
                         : '') +
                     '</td>' +
                     '<td style="font-size:13px;">' + s.gorev + '</td>' +
-                    '<td>' + paraBicim(s.ucretTutari) + ' <span style="font-size:11px; color:#7f8c8d;">' + s.ucretTipi + '</span></td>' +
-                    '<td style="font-size:13px; color:#7f8c8d;">' +
-                    (s.gunlukKarsilik > 0
-                        ? paraBicim(s.gunlukKarsilik)
-                        : '<span title="Aylık ücretlilerde günlük karşılık hesaplanmaz">—</span>') +
-                    '</td>' +
+                    '<td>' + paraBicim(s.ucretTutari) + ' <span style="font-size:11px; color:#7f8c8d;">' +
+                    (aylik ? '/ay' : '/gün') + '</span></td>' +
+                    (aylik ? '' : '<td style="font-size:13px; color:#7f8c8d;">' + paraBicim(s.gunlukKarsilik) + '</td>') +
                     '<td>' + s.calisilanGun + '</td>' +
                     '<td>' + s.toplamSaat + ' sa</td>' +
                     '<td style="font-weight:700; color:#2c3e50;">' + paraBicim(s.hakEdis) + '</td>' +
@@ -525,53 +563,60 @@
 
             html += '</tbody></table>';
 
-            html +=
-                '<p style="font-size:13px; color:#95a5a6; margin-top:12px;">' +
-                'Aylık ücretli personel için hak ediş, çalışılan gün sayısından bağımsız olarak dönem başına tam maaş üzerinden hesaplanır. ' +
-                'Puantaj kayıtları devamsızlık ve geç kalma takibi için kullanılır.' +
-                '</p>';
-
-            const bitisTarihi = new Date(bitis);
-            const ayinSonGunu = new Date(bitisTarihi.getFullYear(), bitisTarihi.getMonth() + 1, 0);
-
-            if (bitisTarihi.getDate() !== ayinSonGunu.getDate()) {
+            if (aylik) {
                 html +=
-                    '<div class="tahminUyari" style="margin-top:14px;">' +
-                    '⚠ Seçili dönem ayın tamamını kapsamıyor. Aylık ücretli personel için bordro, ' +
-                    'tam ay aralığıyla (ör. 01–31) bir kez aktarılmalıdır.' +
-                    '</div>';
+                    '<p style="font-size:13px; color:#95a5a6; margin-top:10px;">' +
+                    'Aylık ücretlilerde hak ediş, çalışılan gün sayısından bağımsız olarak dönem başına tam maaş ' +
+                    'üzerinden hesaplanır. Listede dönemde hiç puantaj kaydı olmayan aktif personel de yer alır; ' +
+                    'puantaj yalnızca devamsızlık ve geç kalma takibi için kullanılır.' +
+                    '</p>';
+
+                const bitisTarihi = new Date(bitis);
+                const ayinSonGunu = new Date(bitisTarihi.getFullYear(), bitisTarihi.getMonth() + 1, 0);
+
+                if (bitisTarihi.getDate() !== ayinSonGunu.getDate()) {
+                    html +=
+                        '<div class="tahminUyari" style="margin-top:12px;">' +
+                        '⚠ Seçili dönem ayın tamamını kapsamıyor. Aylık bordro, tam ay aralığıyla ' +
+                        '(ör. 01–31) bir kez aktarılmalıdır.' +
+                        '</div>';
+                }
+            } else {
+                html +=
+                    '<p style="font-size:13px; color:#95a5a6; margin-top:10px;">' +
+                    'Günlük ücretlilerde hak ediş, puantajdaki çalışılan gün sayısı ile yevmiyenin çarpımıdır. ' +
+                    'Dönemde puantaj kaydı olmayan personel listede yer almaz.' +
+                    '</p>';
             }
 
             html +=
-                '<div class="bordroUyari">' +
-                '⚠ Bordro aktarımı her dönem için yalnızca <u>bir kez</u> yapılmalıdır. ' +
-                'Aynı dönemin tekrar aktarılması giderin mükerrer kaydedilmesine ve kâr/zarar raporunun hatalı çıkmasına yol açar.' +
-                '</div>';
-
-            html +=
-                '<div style="margin-top:16px;">' +
-                '<button class="btnYesil" onclick="bordroyuGidereAktar(this)">💸 Bordroyu Gidere Aktar</button>' +
+                '<div style="margin-top:14px;">' +
+                '<button class="btnYesil" onclick="bordroyuGidereAktar(this, &quot;' +
+                (aylik ? 'Aylik' : 'Gunluk') + '&quot;)">' +
+                '💸 ' + tip + ' Bordroyu Gidere Aktar</button>' +
                 '<span style="font-size:13px; color:#95a5a6; margin-left:12px;">' +
-                'Toplam hak ediş, Personel kategorisinde gider olarak kaydedilir.</span>' +
+                paraBicim(grup.toplamHakEdis) + ', Personel kategorisinde ayrı bir gider olarak kaydedilir.</span>' +
                 '</div>';
 
-            alan.innerHTML = html;
+            return html;
         }
 
-        function bordroyuGidereAktar(buton) {
+        function bordroyuGidereAktar(buton, ucretTipi) {
             const baslangic = document.getElementById('raporBaslangic').value;
             const bitis = document.getElementById('raporBitis').value;
+            const tipAdi = ucretTipi === 'Aylik' ? 'aylık' : 'günlük';
 
-            onayIste('Bu dönemin toplam hak edişi gider olarak kaydedilecek. Onaylıyor musunuz?', function () {
-                aktarimGonder(baslangic, bitis, false, buton);
-            });
+            onayIste('Bu dönemin ' + tipAdi + ' ücretli personel hak edişi gider olarak kaydedilecek. Onaylıyor musunuz?',
+                function () {
+                    aktarimGonder(baslangic, bitis, ucretTipi, false, buton);
+                });
         }
 
-        async function aktarimGonder(baslangic, bitis, zorla, buton) {
+        async function aktarimGonder(baslangic, bitis, ucretTipi, zorla, buton) {
             butonuKilitle(buton, 'Aktarılıyor...');
 
             const cevap = await fetch('/api/puantaj/bordro-gider-aktar?baslangic=' + baslangic +
-                '&bitis=' + bitis + '&zorla=' + zorla, {
+                '&bitis=' + bitis + '&ucretTipi=' + ucretTipi + '&zorla=' + zorla, {
                 method: 'POST'
             });
 
@@ -579,7 +624,8 @@
 
             if (cevap.ok) {
                 const sonuc = await cevap.json();
-                toastGoster(paraBicim(sonuc.tutar) + ' tutarında gider kaydı oluşturuldu.', true);
+                toastGoster(sonuc.ucretTipi + ' bordro için ' + paraBicim(sonuc.tutar) +
+                    ' tutarında gider kaydı oluşturuldu.', true);
                 aktarimGecmisiYukle();
                 return;
             }
@@ -590,14 +636,14 @@
                 if (bilgi.tekrarEdilebilir) {
                     uyariPopupOnayli(
                         'Mükerrer Aktarım Uyarısı',
-                        'Bu dönem için daha önce bordro aktarımı yapılmış:<br /><br />' +
+                        'Bu dönem için daha önce <b>' + bilgi.ucretTipi + '</b> bordro aktarımı yapılmış:<br /><br />' +
                         '<b>Tarih:</b> ' + bilgi.oncekiTarih + '<br />' +
                         '<b>Tutar:</b> ' + paraBicim(bilgi.oncekiTutar) + '<br />' +
                         '<b>Aktaran:</b> ' + bilgi.oncekiKullanici + '<br /><br />' +
                         'Tekrar aktarırsanız <b>ikinci bir gider kaydı</b> oluşur ve toplam gider iki katına çıkar. ' +
                         'Yalnızca düzeltme amaçlıysa devam edin.',
                         function () {
-                            aktarimGonder(baslangic, bitis, true, buton);
+                            aktarimGonder(baslangic, bitis, ucretTipi, true, buton);
                         }
                     );
                     return;
@@ -634,7 +680,7 @@
 
             let html =
                 '<table style="margin-top:10px;"><thead><tr>' +
-                '<th>Dönem</th><th>Tutar</th><th>Personel</th><th>Aktarım Zamanı</th><th>Aktaran</th>' +
+                '<th>Dönem</th><th>Ücret Tipi</th><th>Tutar</th><th>Personel</th><th>Aktarım Zamanı</th><th>Aktaran</th>' +
                 '</tr></thead><tbody>';
 
             for (const a of liste) {
@@ -645,6 +691,7 @@
                 html +=
                     '<tr>' +
                     '<td>' + bas + ' – ' + bit + '</td>' +
+                    '<td style="font-size:13px;">' + a.ucretTipi + '</td>' +
                     '<td style="font-weight:600;">' + paraBicim(a.tutar) + '</td>' +
                     '<td>' + a.personelSayisi + '</td>' +
                     '<td style="font-size:13px;">' + zaman.toLocaleDateString('tr-TR') + ' ' +

@@ -144,7 +144,7 @@ namespace RestoranAPI.Servisler
                 WaitUntil = WaitUntilState.NetworkIdle,
                 Timeout = 90000
             });
-
+                
             await sayfa.WaitForTimeoutAsync(ayarlar.BeklemeSuresiMs);
 
             await sayfa.ScreenshotAsync(new PageScreenshotOptions

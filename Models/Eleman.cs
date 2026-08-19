@@ -4,9 +4,15 @@
     {
         Garson, Komi, KarsilamaPersoneli, MutfakPersoneli, KasaPersoneli
     }
+    /// <summary>
+    /// Ücret tipi yalnızca günlük ve aylık olabilir. Sayısal değerler
+    /// veritabanındaki mevcut kayıtlarla uyumlu kalsın diye açıkça verilmiştir;
+    /// 0 (eski Saatlik) artık kullanılmaz.
+    /// </summary>
     public enum UcretTipi
     {
-        Saatlik, Gunluk, Aylik
+        Gunluk = 1,
+        Aylik = 2
     }
     public class Eleman
     {

@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
    RESTORAN YÖNETİM SİSTEMİ — VERİTABANI KURULUM BETİĞİ
    ----------------------------------------------------------------------------
    Bu betik sıfırdan kurulum yapar. Sırayla şunları oluşturur:
@@ -103,7 +103,7 @@ GO
    2.5  Personeller
         Gorev:      0 Garson, 1 Komi, 2 KarsilamaPersoneli,
                     3 MutfakPersoneli, 4 KasaPersoneli
-        UcretTipi:  0 Saatlik, 1 Gunluk, 2 Aylik
+        UcretTipi:  1 Gunluk, 2 Aylik
    --------------------------------------------------------------------------- */
 IF OBJECT_ID('Personeller', 'U') IS NULL
 BEGIN
@@ -115,7 +115,9 @@ BEGIN
         Gorev           INT           NOT NULL,
         CalismaDurumu   BIT           NOT NULL,
         UcretTipi       INT           NOT NULL DEFAULT 1,
-        UcretTutari     DECIMAL(10,2) NOT NULL DEFAULT 0
+        UcretTutari     DECIMAL(10,2) NOT NULL DEFAULT 0,
+
+        CONSTRAINT CK_Personel_UcretTipi CHECK (UcretTipi IN (1, 2))
     );
 END
 GO
@@ -436,6 +438,10 @@ GO
 
 /* ---------------------------------------------------------------------------
    2.20  Bordro aktarımları — mükerrer aktarım kontrolü
+
+         Günlük ve aylık ücretliler ayrı hesaplanıp ayrı gidere aktarılır.
+         UcretTipi bu yüzden burada da tutulur: kontrol dönem + ücret tipi
+         bazındadır, aynı dönemin günlük aktarımı aylığı engellemez.
    --------------------------------------------------------------------------- */
 IF OBJECT_ID('BordroAktarimlari', 'U') IS NULL
 BEGIN
@@ -444,6 +450,7 @@ BEGIN
         AktarimId         INT IDENTITY(1,1) PRIMARY KEY,
         Baslangic         DATE          NOT NULL,
         Bitis             DATE          NOT NULL,
+        UcretTipi         INT           NOT NULL DEFAULT 1,
         GiderId           INT           NOT NULL,
         Tutar             DECIMAL(10,2) NOT NULL,
         PersonelSayisi    INT           NOT NULL,
@@ -451,6 +458,7 @@ BEGIN
         AktaranKullanici  NVARCHAR(50)  NULL,
         IptalEdildi       BIT           NOT NULL DEFAULT 0,
 
+        CONSTRAINT CK_Bordro_UcretTipi CHECK (UcretTipi IN (1, 2)),
         FOREIGN KEY (GiderId) REFERENCES Giderler(GiderId)
     );
 END
@@ -553,7 +561,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Gider_Kategori')
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Bordro_Donem')
-    CREATE INDEX IX_Bordro_Donem ON BordroAktarimlari (Baslangic, Bitis, IptalEdildi);
+    CREATE INDEX IX_Bordro_Donem ON BordroAktarimlari (Baslangic, Bitis, UcretTipi, IptalEdildi);
 GO
 
 /* --- Personel ------------------------------------------------------------ */

@@ -165,7 +165,12 @@ namespace RestoranAPI.Depolar
 
             return (toplam, dagilim);
         }
-        public (bool Var, DateTime Zaman, decimal Tutar, string Kullanici) BordroAktarimiVarMi(DateTime baslangic, DateTime bitis)
+        /// <summary>
+        /// Mükerrer aktarım kontrolü. Günlük ve aylık bordro ayrı ayrı
+        /// aktarıldığı için kontrol de ücret tipine göre yapılır; aynı dönemin
+        /// günlük bordrosunun aktarılmış olması aylık bordroyu engellemez.
+        /// </summary>
+        public (bool Var, DateTime Zaman, decimal Tutar, string Kullanici) BordroAktarimiVarMi(DateTime baslangic, DateTime bitis, UcretTipi ucretTipi)
         {
             using (var baglanti = new SqlConnection(baglantiMetni))
             {
@@ -175,12 +180,14 @@ namespace RestoranAPI.Depolar
             SELECT TOP 1 AktarimZamani, Tutar, AktaranKullanici
             FROM BordroAktarimlari
             WHERE IptalEdildi = 0
+              AND UcretTipi = @ucretTipi
               AND Baslangic <= @bitis
               AND Bitis >= @baslangic
             ORDER BY AktarimZamani DESC", baglanti);
 
                 komut.Parameters.AddWithValue("@baslangic", baslangic.Date);
                 komut.Parameters.AddWithValue("@bitis", bitis.Date);
+                komut.Parameters.AddWithValue("@ucretTipi", (int)ucretTipi);
 
                 var okuyucu = komut.ExecuteReader();
 
@@ -196,18 +203,19 @@ namespace RestoranAPI.Depolar
             return (false, DateTime.MinValue, 0, null);
         }
 
-        public void BordroAktarimiKaydet(DateTime baslangic, DateTime bitis, int giderId, decimal tutar, int personelSayisi, string kullaniciAdi)
+        public void BordroAktarimiKaydet(DateTime baslangic, DateTime bitis, UcretTipi ucretTipi, int giderId, decimal tutar, int personelSayisi, string kullaniciAdi)
         {
             using (var baglanti = new SqlConnection(baglantiMetni))
             {
                 baglanti.Open();
 
                 var komut = new SqlCommand(@"INSERT INTO BordroAktarimlari
-            (Baslangic, Bitis, GiderId, Tutar, PersonelSayisi, AktaranKullanici)
-            VALUES (@baslangic, @bitis, @giderId, @tutar, @personel, @kullanici)", baglanti);
+            (Baslangic, Bitis, UcretTipi, GiderId, Tutar, PersonelSayisi, AktaranKullanici)
+            VALUES (@baslangic, @bitis, @ucretTipi, @giderId, @tutar, @personel, @kullanici)", baglanti);
 
                 komut.Parameters.AddWithValue("@baslangic", baslangic.Date);
                 komut.Parameters.AddWithValue("@bitis", bitis.Date);
+                komut.Parameters.AddWithValue("@ucretTipi", (int)ucretTipi);
                 komut.Parameters.AddWithValue("@giderId", giderId);
                 komut.Parameters.AddWithValue("@tutar", tutar);
                 komut.Parameters.AddWithValue("@personel", personelSayisi);
@@ -217,16 +225,16 @@ namespace RestoranAPI.Depolar
             }
         }
 
-        public List<(int AktarimId, DateTime Baslangic, DateTime Bitis, decimal Tutar, int PersonelSayisi, DateTime AktarimZamani, string Kullanici)> BordroAktarimlari()
+        public List<(int AktarimId, DateTime Baslangic, DateTime Bitis, UcretTipi UcretTipi, decimal Tutar, int PersonelSayisi, DateTime AktarimZamani, string Kullanici)> BordroAktarimlari()
         {
-            var liste = new List<(int, DateTime, DateTime, decimal, int, DateTime, string)>();
+            var liste = new List<(int, DateTime, DateTime, UcretTipi, decimal, int, DateTime, string)>();
 
             using (var baglanti = new SqlConnection(baglantiMetni))
             {
                 baglanti.Open();
 
                 var komut = new SqlCommand(@"
-            SELECT AktarimId, Baslangic, Bitis, Tutar, PersonelSayisi, AktarimZamani, AktaranKullanici
+            SELECT AktarimId, Baslangic, Bitis, UcretTipi, Tutar, PersonelSayisi, AktarimZamani, AktaranKullanici
             FROM BordroAktarimlari
             WHERE IptalEdildi = 0
             ORDER BY AktarimZamani DESC", baglanti);
@@ -239,10 +247,11 @@ namespace RestoranAPI.Depolar
                         okuyucu.GetInt32(0),
                         okuyucu.GetDateTime(1),
                         okuyucu.GetDateTime(2),
-                        okuyucu.GetDecimal(3),
-                        okuyucu.GetInt32(4),
-                        okuyucu.GetDateTime(5),
-                        okuyucu.IsDBNull(6) ? "-" : okuyucu.GetString(6)
+                        (UcretTipi)okuyucu.GetInt32(3),
+                        okuyucu.GetDecimal(4),
+                        okuyucu.GetInt32(5),
+                        okuyucu.GetDateTime(6),
+                        okuyucu.IsDBNull(7) ? "-" : okuyucu.GetString(7)
                     ));
                 }
             }
