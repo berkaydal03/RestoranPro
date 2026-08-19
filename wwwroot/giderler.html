@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Gider Yönetimi</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+</head>
+<body>
+    <div class="ustMenu">
+        
+    </div>
+
+    <div class="sayfaBasligi">
+        <h1>Gider Yönetimi</h1>
+        <button class="btnYesil" onclick="giderFormunaGit()">+ Yeni Gider</button>
+    </div>
+
+    <div class="kartlar" id="ozetKartlar"></div>
+
+    <div class="form" style="margin-bottom: 20px;">
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Başlangıç</label>
+                <input type="date" id="filtreBaslangic" />
+            </div>
+            <div class="formAlan">
+                <label>Bitiş</label>
+                <input type="date" id="filtreBitis" />
+            </div>
+            <div class="formAlan">
+                <label>Kategori</label>
+                <select id="filtreKategori">
+                    <option value="">Tümü</option>
+                    <option value="Personel">Personel</option>
+                    <option value="Kira">Kira</option>
+                    <option value="Elektrik">Elektrik</option>
+                    <option value="Su">Su</option>
+                    <option value="DogalGaz">Doğal Gaz</option>
+                    <option value="Internet">İnternet</option>
+                    <option value="Malzeme">Malzeme</option>
+                    <option value="Bakim">Bakım</option>
+                    <option value="Vergi">Vergi</option>
+                    <option value="Diger">Diğer</option>
+                </select>
+            </div>
+            <button onclick="filtrele()">Filtrele</button>
+            <button onclick="buAy()">Bu Ay</button>
+            <button onclick="filtreTemizle()">Temizle</button>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Kategori</th>
+                <th>Tutar</th>
+                <th>Açıklama</th>
+                <th>Tür</th>
+                <th>Kaydeden</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="giderTablosu"></tbody>
+    </table>
+
+    <div class="sayfalama" id="sayfalama"></div>
+
+    <div class="form" id="ekleKutusu">
+        <h3>Yeni Gider Kaydı</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Tarih</label>
+                <input type="date" id="yeniTarih" />
+            </div>
+            <div class="formAlan">
+                <label>Kategori</label>
+                <select id="yeniKategori">
+                    <option value="Personel">Personel</option>
+                    <option value="Kira">Kira</option>
+                    <option value="Elektrik">Elektrik</option>
+                    <option value="Su">Su</option>
+                    <option value="DogalGaz">Doğal Gaz</option>
+                    <option value="Internet">İnternet</option>
+                    <option value="Malzeme">Malzeme</option>
+                    <option value="Bakim">Bakım</option>
+                    <option value="Vergi">Vergi</option>
+                    <option value="Diger">Diğer</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Tutar (₺)</label>
+                <input type="number" id="yeniTutar" step="0.01" min="0.01" />
+            </div>
+            <div class="formAlan">
+                <label>Açıklama</label>
+                <input type="text" id="yeniAciklama" placeholder="Örn: Ağustos elektrik faturası" />
+            </div>
+            <div class="formAlan">
+                <label>Tür</label>
+                <select id="yeniTekrar">
+                    <option value="false">Tek Seferlik</option>
+                    <option value="true">Tekrar Eden (sabit)</option>
+                </select>
+            </div>
+            <button onclick="giderEkle(this)">Kaydet</button>
+        </div>
+        <p style="font-size:13px; color:#95a5a6; margin-top:12px;">
+            Kira, maaş gibi her ay tekrarlayan giderleri "Tekrar Eden" olarak işaretleyin.
+            Stoktan takip edilen malzeme alımlarını buraya girmeyin; onlar stok modülünden yönetilir.
+        </p>
+    </div>
+
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        let aktifSayfa = 1;
+
+        const kategoriAdlari = {
+            'Personel': 'Personel',
+            'Kira': 'Kira',
+            'Elektrik': 'Elektrik',
+            'Su': 'Su',
+            'DogalGaz': 'Doğal Gaz',
+            'Internet': 'İnternet',
+            'Malzeme': 'Malzeme',
+            'Bakim': 'Bakım',
+            'Vergi': 'Vergi',
+            'Diger': 'Diğer'
+        };
+
+        function paraBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function tariheCevir(tarih) {
+            const yil = tarih.getFullYear();
+            const ay = String(tarih.getMonth() + 1).padStart(2, '0');
+            const gun = String(tarih.getDate()).padStart(2, '0');
+            return yil + '-' + ay + '-' + gun;
+        }
+
+        async function giderleriGetir() {
+            const baslangic = document.getElementById('filtreBaslangic').value;
+            const bitis = document.getElementById('filtreBitis').value;
+            const kategori = document.getElementById('filtreKategori').value;
+
+            const parametreler = ['sayfa=' + aktifSayfa, 'sayfaBoyutu=50'];
+
+            if (baslangic !== '') {
+                parametreler.push('baslangic=' + baslangic);
+            }
+            if (bitis !== '') {
+                parametreler.push('bitis=' + bitis);
+            }
+            if (kategori !== '') {
+                parametreler.push('kategori=' + kategori);
+            }
+
+            const cevap = await fetch('/api/finans/giderler?' + parametreler.join('&'));
+
+            if (!cevap.ok) {
+                toastGoster('Giderler yüklenemedi.', false);
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            const tablo = document.getElementById('giderTablosu');
+            tablo.innerHTML = '';
+
+            if (sonuc.kayitlar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#95a5a6; padding:30px;">Gider kaydı bulunamadı.</td></tr>';
+                document.getElementById('sayfalama').innerHTML = '';
+                ozetHesapla([]);
+                return;
+            }
+
+            for (const g of sonuc.kayitlar) {
+                const tarih = new Date(g.tarih);
+
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + tarih.toLocaleDateString('tr-TR') + '</td>' +
+                    '<td>' + (kategoriAdlari[g.kategori] || g.kategori) + '</td>' +
+                    '<td style="font-weight:600;">' + paraBicim(g.tutar) + '</td>' +
+                    '<td style="text-align:left; font-size:13px; color:#5d6d7e;">' + (g.aciklama || '-') + '</td>' +
+                    '<td>' + (g.tekrarEden
+                        ? '<span class="rozet rozet-geldi">Sabit</span>'
+                        : '<span class="rozet rozet-tamam">Tek Seferlik</span>') + '</td>' +
+                    '<td>' + (g.kaydedenKullanici || '-') + '</td>' +
+                    '<td><button class="btnKucuk btnSil" onclick="giderSil(' + g.giderId + ')">Sil</button></td>';
+
+                tablo.appendChild(satir);
+            }
+
+            sayfalamaCiz(sonuc);
+            ozetHesapla(sonuc.kayitlar);
+        }
+
+        function ozetHesapla(kayitlar) {
+            let toplam = 0;
+            let sabit = 0;
+
+            for (const g of kayitlar) {
+                toplam = toplam + g.tutar;
+
+                if (g.tekrarEden) {
+                    sabit = sabit + g.tutar;
+                }
+            }
+
+            document.getElementById('ozetKartlar').innerHTML =
+                '<div class="sayiKarti"><span class="sayi">' + kayitlar.length + '</span><span class="etiket">Kayıt (bu sayfa)</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(toplam) + '</span><span class="etiket">Toplam Gider</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(sabit) + '</span><span class="etiket">Sabit Gider</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(toplam - sabit) + '</span><span class="etiket">Değişken Gider</span></div>';
+        }
+
+        function sayfalamaCiz(sonuc) {
+            const alan = document.getElementById('sayfalama');
+
+            if (sonuc.toplamSayfa <= 1) {
+                alan.innerHTML = '<span class="sayfaBilgi">Toplam ' + sonuc.toplamAdet + ' kayıt</span>';
+                return;
+            }
+
+            let html = '<button onclick="sayfaGit(' + (sonuc.sayfa - 1) + ')"' +
+                (sonuc.sayfa === 1 ? ' disabled' : '') + '>← Önceki</button>';
+
+            html += '<span class="sayfaBilgi">Sayfa ' + sonuc.sayfa + ' / ' + sonuc.toplamSayfa +
+                ' &nbsp;·&nbsp; Toplam ' + sonuc.toplamAdet + ' kayıt</span>';
+
+            html += '<button onclick="sayfaGit(' + (sonuc.sayfa + 1) + ')"' +
+                (sonuc.sayfa === sonuc.toplamSayfa ? ' disabled' : '') + '>Sonraki →</button>';
+
+            alan.innerHTML = html;
+        }
+
+        function sayfaGit(sayfa) {
+            aktifSayfa = sayfa;
+            giderleriGetir();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filtrele() {
+            aktifSayfa = 1;
+            giderleriGetir();
+        }
+
+        function buAy() {
+            const bugun = new Date();
+            const ayBasi = new Date(bugun.getFullYear(), bugun.getMonth(), 1);
+
+            document.getElementById('filtreBaslangic').value = tariheCevir(ayBasi);
+            document.getElementById('filtreBitis').value = tariheCevir(bugun);
+
+            aktifSayfa = 1;
+            giderleriGetir();
+        }
+
+        function filtreTemizle() {
+            document.getElementById('filtreBaslangic').value = '';
+            document.getElementById('filtreBitis').value = '';
+            document.getElementById('filtreKategori').value = '';
+            aktifSayfa = 1;
+            giderleriGetir();
+        }
+
+        function giderFormunaGit() {
+            const alan = document.getElementById('yeniTutar');
+            const yukseklik = alan.getBoundingClientRect().top + window.scrollY - 150;
+            window.scrollTo({ top: yukseklik, behavior: 'smooth' });
+            alan.focus();
+        }
+
+        async function giderEkle(buton) {
+            const tarih = document.getElementById('yeniTarih').value;
+            const tutar = parseFloat(document.getElementById('yeniTutar').value);
+            const aciklama = document.getElementById('yeniAciklama').value.trim();
+
+            if (tarih === '') {
+                toastGoster('Tarih seçmelisiniz.', false);
+                alanHatali('yeniTarih');
+                return;
+            }
+
+            if (isNaN(tutar) || tutar <= 0) {
+                toastGoster('Tutar 0\'dan büyük olmalıdır.', false);
+                alanHatali('yeniTutar');
+                return;
+            }
+
+            const istek = {
+                tarih: tarih,
+                kategori: document.getElementById('yeniKategori').value,
+                tutar: tutar,
+                aciklama: aciklama === '' ? null : aciklama,
+                tekrarEden: document.getElementById('yeniTekrar').value === 'true'
+            };
+
+            butonuKilitle(buton, 'Kaydediliyor...');
+            ekraniKilitle('Gider kaydediliyor...');
+
+            const cevap = await fetch('/api/finans/giderler', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            ekraniAc();
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                toastGoster('Gider kaydedildi.', true);
+                document.getElementById('yeniTutar').value = '';
+                document.getElementById('yeniAciklama').value = '';
+                giderleriGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Gönderilen bilgiler geçersiz.' : hata, false);
+        }
+
+        function giderSil(giderId) {
+            onayIste('Bu gider kaydını silmek istediğinize emin misiniz? Bu işlem geri alınamaz.', async function () {
+                ekraniKilitle('Siliniyor...');
+
+                const cevap = await fetch('/api/finans/giderler/' + giderId, {
+                    method: 'DELETE'
+                });
+
+                ekraniAc();
+
+                if (cevap.ok) {
+                    toastGoster('Gider silindi.', true);
+                    giderleriGetir();
+                    return;
+                }
+
+                const hata = await cevap.text();
+                toastGoster(hata.startsWith('{') ? 'Silinemedi.' : hata, false);
+            });
+        }
+
+        document.getElementById('yeniTarih').value = tariheCevir(new Date());
+        buAy();
+    </script>
+</body>
+</html>

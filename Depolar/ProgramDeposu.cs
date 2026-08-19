@@ -24,13 +24,12 @@ namespace RestoranAPI.Depolar
                 baglanti.Open();
 
                 var komut = new SqlCommand(@"
-                    SELECT hp.PersonelNo, p.AdSoyad, hp.Pazartesi, hp.Sali, hp.Carsamba,
-                           hp.Persembe, hp.Cuma, hp.Cumartesi, hp.Pazar
-                    FROM HaftalikProgram hp
-                    INNER JOIN Personeller p ON hp.PersonelNo = p.PersonelNo
-                    WHERE hp.HaftaBaslangic = @hafta
-                    ORDER BY p.AdSoyad", baglanti);
-
+    SELECT hp.PersonelNo, p.AdSoyad, p.Gorev, hp.Pazartesi, hp.Sali, hp.Carsamba,
+           hp.Persembe, hp.Cuma, hp.Cumartesi, hp.Pazar
+    FROM HaftalikProgram hp
+    INNER JOIN Personeller p ON hp.PersonelNo = p.PersonelNo
+    WHERE hp.HaftaBaslangic = @hafta
+    ORDER BY p.AdSoyad", baglanti);
                 komut.Parameters.AddWithValue("@hafta", haftaBaslangic.Date);
 
                 var okuyucu = komut.ExecuteReader();
@@ -40,13 +39,14 @@ namespace RestoranAPI.Depolar
                     var satir = new ProgramSatiri();
                     satir.PersonelNo = okuyucu.GetString(0);
                     satir.Personel = okuyucu.GetString(1);
-                    satir.Pazartesi = okuyucu.IsDBNull(2) ? "Seçiniz" : okuyucu.GetString(2);
-                    satir.Sali = okuyucu.IsDBNull(3) ? "Seçiniz" : okuyucu.GetString(3);
-                    satir.Carsamba = okuyucu.IsDBNull(4) ? "Seçiniz" : okuyucu.GetString(4);
-                    satir.Persembe = okuyucu.IsDBNull(5) ? "Seçiniz" : okuyucu.GetString(5);
-                    satir.Cuma = okuyucu.IsDBNull(6) ? "Seçiniz" : okuyucu.GetString(6);
-                    satir.Cumartesi = okuyucu.IsDBNull(7) ? "Seçiniz" : okuyucu.GetString(7);
-                    satir.Pazar = okuyucu.IsDBNull(8) ? "Seçiniz" : okuyucu.GetString(8);
+                    satir.Gorev = ((Gorev)okuyucu.GetInt32(2)).ToString();
+                    satir.Pazartesi = okuyucu.IsDBNull(3) ? "Seçiniz" : okuyucu.GetString(3);
+                    satir.Sali = okuyucu.IsDBNull(4) ? "Seçiniz" : okuyucu.GetString(4);
+                    satir.Carsamba = okuyucu.IsDBNull(5) ? "Seçiniz" : okuyucu.GetString(5);
+                    satir.Persembe = okuyucu.IsDBNull(6) ? "Seçiniz" : okuyucu.GetString(6);
+                    satir.Cuma = okuyucu.IsDBNull(7) ? "Seçiniz" : okuyucu.GetString(7);
+                    satir.Cumartesi = okuyucu.IsDBNull(8) ? "Seçiniz" : okuyucu.GetString(8);
+                    satir.Pazar = okuyucu.IsDBNull(9) ? "Seçiniz" : okuyucu.GetString(9);
                     liste.Add(satir);
                 }
             }

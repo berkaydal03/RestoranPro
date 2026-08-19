@@ -24,6 +24,14 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<AuditDeposu>();
 builder.Services.AddSingleton<AuditServisi>();
 builder.Services.AddSingleton<ProgramDeposu>();
+builder.Services.AddSingleton<StokDeposu>();
+builder.Services.AddSingleton<MenuDeposu>();
+builder.Services.AddSingleton<AdisyonDeposu>();
+builder.Services.AddSingleton<GiderDeposu>();
+builder.Services.AddSingleton<PuantajDeposu>();
+builder.Services.AddSingleton<MenuKesifServisi>();
+builder.Services.AddSingleton<MenuIceAktarimServisi>();
+builder.Services.AddSingleton<MenuKazimaServisi>();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(ayarlar =>

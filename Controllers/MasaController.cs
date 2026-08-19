@@ -3,6 +3,7 @@ using RestoranAPI.Altyapi;
 using RestoranAPI.Depolar;
 using RestoranAPI.Models;
 using RestoranAPI.Servisler;
+using System.Collections.Generic;
 
 namespace RestoranAPI.Controllers
 {
@@ -44,6 +45,60 @@ namespace RestoranAPI.Controllers
 
             var uygunlar = masaDeposu.UygunMasalariGetir(kisiSayisi, zaman, null);
             return Ok(uygunlar);
+        }
+        [HttpGet("durum")]
+        public IActionResult MasaDurumlari([FromServices] AdisyonDeposu adisyonDeposu)
+        {
+            var masalar = masaDeposu.TumunuGetir();
+            var acikAdisyonlar = adisyonDeposu.AcikAdisyonlar();
+
+            var masaAdisyonEsleme = new Dictionary<string, Adisyon>();
+
+            foreach (var adisyon in acikAdisyonlar)
+            {
+                var bilgi = adisyonDeposu.AdisyonMasalari(adisyon.AdisyonNo);
+                adisyon.BagliMasalar = bilgi.Masalar;
+                adisyon.ToplamKapasite = bilgi.ToplamKapasite;
+
+                foreach (var mNo in bilgi.Masalar)
+                {
+                    if (!masaAdisyonEsleme.ContainsKey(mNo))
+                    {
+                        masaAdisyonEsleme.Add(mNo, adisyon);
+                    }
+                }
+            }
+
+            var sonuc = masalar.Select(m =>
+            {
+                Adisyon adisyon = masaAdisyonEsleme.ContainsKey(m.MasaNo)
+                    ? masaAdisyonEsleme[m.MasaNo]
+                    : null;
+
+                bool anaMasaMi = adisyon != null && adisyon.MasaNo == m.MasaNo;
+                bool birlesikMi = adisyon != null && adisyon.BagliMasalar != null && adisyon.BagliMasalar.Count > 1;
+
+                return new
+                {
+                    masaNo = m.MasaNo,
+                    kapasite = m.Kapasite,
+                    mekan = m.Mekan.ToString(),
+                    aktiflik = m.Aktiflik,
+                    dolu = adisyon != null,
+                    adisyonNo = adisyon?.AdisyonNo,
+                    kisiSayisi = adisyon?.KisiSayisi ?? 0,
+                    gecenDakika = adisyon?.GecenDakika ?? 0,
+                    toplamTutar = adisyon?.ToplamTutar ?? 0,
+                    kalanTutar = adisyon?.KalanTutar ?? 0,
+                    musteriAdi = adisyon?.MusteriAdi,
+                    birlesikMi = birlesikMi,
+                    anaMasaMi = anaMasaMi,
+                    bagliMasalar = adisyon?.BagliMasalar,
+                    toplamKapasite = adisyon?.ToplamKapasite ?? m.Kapasite
+                };
+            }).ToList();
+
+            return Ok(sonuc);
         }
         [HttpGet("alternatif-saatler")]
         public IActionResult AlternatifSaatler(DateTime zaman, int kisiSayisi, int adet = 4)

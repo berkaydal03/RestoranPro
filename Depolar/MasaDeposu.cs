@@ -143,6 +143,45 @@ namespace RestoranAPI.Depolar
 
             return masalar;
         }
+        public List<Masa> UygunMasalariKilitleyerekGetir(SqlConnection baglanti, SqlTransaction islem, int kisiSayisi, DateTime rezZamani, string haricRezNo)
+        {
+            var masalar = new List<Masa>();
+
+            var komut = new SqlCommand(@"
+        SELECT m.MasaNo, m.Kapasite, m.Bolum, m.Aktiflik
+        FROM Masalar m WITH (UPDLOCK, HOLDLOCK)
+        WHERE m.Aktiflik = 1
+          AND m.Kapasite >= @kisiSayisi
+          AND NOT EXISTS (
+                SELECT 1
+                FROM Rezervasyonlar r WITH (UPDLOCK, HOLDLOCK)
+                WHERE r.MasaId = m.MasaId
+                  AND r.RezDurum NOT IN (4, 5)
+                  AND (@haricRezNo IS NULL OR r.RezNo <> @haricRezNo)
+                  AND @rezZamani < DATEADD(HOUR, 2, r.RezZaman)
+                  AND r.RezZaman < DATEADD(HOUR, 2, @rezZamani)
+          )
+        ORDER BY m.Kapasite", baglanti, islem);
+
+            komut.Parameters.AddWithValue("@kisiSayisi", kisiSayisi);
+            komut.Parameters.AddWithValue("@rezZamani", rezZamani);
+            komut.Parameters.AddWithValue("@haricRezNo", (object)haricRezNo ?? DBNull.Value);
+
+            var okuyucu = komut.ExecuteReader();
+
+            while (okuyucu.Read())
+            {
+                var masa = new Masa();
+                masa.MasaNo = okuyucu.GetString(0);
+                masa.Kapasite = okuyucu.GetInt32(1);
+                masa.Mekan = (Bolum)okuyucu.GetInt32(2);
+                masa.Aktiflik = okuyucu.GetBoolean(3);
+                masalar.Add(masa);
+            }
+
+            okuyucu.Close();
+            return masalar;
+        }
         public List<DateTime> AlternatifSaatBul(int kisiSayisi, DateTime istenenZaman, int oneriAdedi)
         {
             var alternatifler = new List<DateTime>();

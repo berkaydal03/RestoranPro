@@ -109,3 +109,52 @@ function uyariPopup(baslik, mesaj, tamamFonksiyonu) {
         }
     };
 }
+function ekraniKilitle(mesaj) {
+    if (document.getElementById('ekranKilidi') !== null) {
+        return;
+    }
+
+    const katman = document.createElement('div');
+    katman.id = 'ekranKilidi';
+    katman.className = 'ekranKilidi';
+    katman.innerHTML =
+        '<div class="yukleniyorKutu">' +
+        '<div class="donen"></div>' +
+        '<span>' + (mesaj || 'İşleniyor...') + '</span>' +
+        '</div>';
+
+    document.body.appendChild(katman);
+}
+
+function ekraniAc() {
+    const katman = document.getElementById('ekranKilidi');
+    if (katman !== null) {
+        katman.remove();
+    }
+}
+function uyariPopupOnayli(baslik, mesajHtml, devamFonksiyonu) {
+    const arka = document.createElement('div');
+    arka.className = 'popupArka';
+
+    arka.innerHTML =
+        '<div class="popupKutu" style="max-width:480px;">' +
+        '<div class="uyariIkon">⚠️</div>' +
+        '<div class="popupBaslik onayBaslik">' + baslik + '</div>' +
+        '<p class="onayMesaj" style="text-align:left;">' + mesajHtml + '</p>' +
+        '<div class="onayButonlar">' +
+        '<button class="btnVazgec">Vazgeç</button>' +
+        '<button class="btnOnayla">Yine de Aktar</button>' +
+        '</div>' +
+        '</div>';
+
+    document.body.appendChild(arka);
+
+    arka.querySelector('.btnVazgec').onclick = function () {
+        arka.remove();
+    };
+
+    arka.querySelector('.btnOnayla').onclick = function () {
+        arka.remove();
+        devamFonksiyonu();
+    };
+}

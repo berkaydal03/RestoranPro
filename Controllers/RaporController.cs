@@ -89,6 +89,46 @@ namespace RestoranAPI.Controllers
                 SaatlikIptaller = iptalDagilim.Select(d => new { Saat = d.Saat, Sayi = d.Sayi })
             });
         }
+        [HttpGet("kaynak-raporu")]
+        public IActionResult KaynakRaporu(DateTime baslangic, DateTime bitis)
+        {
+            if (baslangic == default || bitis == default || baslangic.Year < 2000 || bitis.Year < 2000)
+            {
+                return BadRequest("Geçerli başlangıç ve bitiş tarihi seçmelisiniz.");
+            }
+
+            if (bitis < baslangic)
+            {
+                return BadRequest("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+            }
+
+            var liste = rezervasyonDeposu.KaynakRaporu(baslangic, bitis);
+
+            int toplamRez = 0;
+
+            foreach (var k in liste)
+            {
+                toplamRez = toplamRez + k.RezervasyonSayisi;
+            }
+
+            return Ok(new
+            {
+                toplamRezervasyon = toplamRez,
+                satirlar = liste.Select(k => new
+                {
+                    kaynak = k.Kaynak,
+                    rezervasyonSayisi = k.RezervasyonSayisi,
+                    musteriSayisi = k.MusteriSayisi,
+                    iptalSayisi = k.IptalSayisi,
+                    iptalOrani = k.RezervasyonSayisi > 0
+                        ? Math.Round((decimal)k.IptalSayisi / k.RezervasyonSayisi * 100, 1)
+                        : 0,
+                    pay = toplamRez > 0
+                        ? Math.Round((decimal)k.RezervasyonSayisi / toplamRez * 100, 1)
+                        : 0
+                })
+            });
+        }
         [HttpPost("arsivle")]
         [YetkiKontrol("Admin")]
         public IActionResult Arsivle(int gunSayisi = 365)

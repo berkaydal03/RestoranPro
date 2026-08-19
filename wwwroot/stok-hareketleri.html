@@ -1,0 +1,237 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Stok Hareketleri</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <style>
+        .rozet-giris {
+            background: #eafaf1;
+            color: #1e8449;
+        }
+
+        .rozet-cikis {
+            background: #fdf2e9;
+            color: #ca6f1e;
+        }
+
+        .rozet-sayim {
+            background: #eaf4fb;
+            color: #21618c;
+        }
+
+        .rozet-zayi {
+            background: #fdedec;
+            color: #b03a2e;
+        }
+
+        .degisimHucre {
+            font-family: monospace;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .degisimArtis {
+            color: #1e8449;
+        }
+
+        .degisimAzalis {
+            color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="ustMenu">
+        
+    </div>
+
+    <h1>Stok Hareket Geçmişi</h1>
+
+    <div class="form" style="margin-bottom: 20px;">
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Ürün</label>
+                <select id="filtreUrun" onchange="filtrele()">
+                    <option value="">Tüm ürünler</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Başlangıç</label>
+                <input type="date" id="filtreBaslangic" />
+            </div>
+            <div class="formAlan">
+                <label>Bitiş</label>
+                <input type="date" id="filtreBitis" />
+            </div>
+            <button onclick="filtrele()">Filtrele</button>
+            <button onclick="filtreTemizle()">Temizle</button>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Ürün</th>
+                <th>İşlem</th>
+                <th>Miktar</th>
+                <th>Değişim</th>
+                <th>Kullanıcı</th>
+                <th>Açıklama</th>
+            </tr>
+        </thead>
+        <tbody id="hareketTablosu"></tbody>
+    </table>
+
+    <div class="sayfalama" id="sayfalama"></div>
+
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        let aktifSayfa = 1;
+
+        const birimKisa = {
+            'Kilogram': 'kg',
+            'Litre': 'L',
+            'Adet': 'adet',
+            'Paket': 'paket',
+            'Kutu': 'kutu'
+        };
+
+        const hareketBilgi = {
+            'Giris': { ad: 'Giriş', sinif: 'rozet-giris' },
+            'Cikis': { ad: 'Çıkış', sinif: 'rozet-cikis' },
+            'Sayim': { ad: 'Sayım', sinif: 'rozet-sayim' },
+            'Zayi': { ad: 'Zayi', sinif: 'rozet-zayi' }
+        };
+
+        function sayiBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        async function urunleriYukle() {
+            const cevap = await fetch('/api/stok/urunler?sayfaBoyutu=200');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            let html = '<option value="">Tüm ürünler</option>';
+
+            for (const u of sonuc.kayitlar) {
+                html += '<option value="' + u.urunKodu + '">' + u.urunAdi + ' (' + u.urunKodu + ')</option>';
+            }
+
+            document.getElementById('filtreUrun').innerHTML = html;
+        }
+
+        async function hareketleriGetir() {
+            const urunKodu = document.getElementById('filtreUrun').value;
+            const baslangic = document.getElementById('filtreBaslangic').value;
+            const bitis = document.getElementById('filtreBitis').value;
+
+            const parametreler = ['sayfa=' + aktifSayfa, 'sayfaBoyutu=50'];
+
+            if (urunKodu !== '') {
+                parametreler.push('urunKodu=' + encodeURIComponent(urunKodu));
+            }
+            if (baslangic !== '') {
+                parametreler.push('baslangic=' + baslangic);
+            }
+            if (bitis !== '') {
+                parametreler.push('bitis=' + bitis);
+            }
+
+            const cevap = await fetch('/api/stok/hareketler?' + parametreler.join('&'));
+
+            if (!cevap.ok) {
+                toastGoster('Hareketler yüklenemedi.', false);
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            const tablo = document.getElementById('hareketTablosu');
+            tablo.innerHTML = '';
+
+            if (sonuc.kayitlar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#95a5a6; padding:30px;">Hareket kaydı bulunamadı.</td></tr>';
+                document.getElementById('sayfalama').innerHTML = '';
+                return;
+            }
+
+            for (const h of sonuc.kayitlar) {
+                const zaman = new Date(h.tarih);
+                const bilgi = hareketBilgi[h.hareketTipi] || { ad: h.hareketTipi, sinif: '' };
+
+                const fark = h.sonrakiMiktar - h.oncekiMiktar;
+                const farkSinif = fark >= 0 ? 'degisimArtis' : 'degisimAzalis';
+                const farkIsaret = fark > 0 ? '+' : '';
+
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + zaman.toLocaleDateString('tr-TR') + '<br />' +
+                        '<span style="font-size:12px; color:#95a5a6;">' +
+                        zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) +
+                        '</span></td>' +
+                    '<td style="text-align:left;">' + h.urunAdi + '</td>' +
+                    '<td><span class="rozet ' + bilgi.sinif + '">' + bilgi.ad + '</span></td>' +
+                    '<td>' + sayiBicim(h.miktar) + '</td>' +
+                    '<td class="degisimHucre">' +
+                        sayiBicim(h.oncekiMiktar) + ' → ' + sayiBicim(h.sonrakiMiktar) +
+                        ' <span class="' + farkSinif + '">(' + farkIsaret + sayiBicim(fark) + ')</span>' +
+                    '</td>' +
+                    '<td>' + (h.kullaniciAdi || '-') + '</td>' +
+                    '<td style="text-align:left; font-size:13px; color:#5d6d7e;">' + (h.aciklama || '-') + '</td>';
+
+                tablo.appendChild(satir);
+            }
+
+            sayfalamaCiz(sonuc);
+        }
+
+        function sayfalamaCiz(sonuc) {
+            const alan = document.getElementById('sayfalama');
+
+            if (sonuc.toplamSayfa <= 1) {
+                alan.innerHTML = '<span class="sayfaBilgi">Toplam ' + sonuc.toplamAdet + ' hareket</span>';
+                return;
+            }
+
+            let html = '<button onclick="sayfaGit(' + (sonuc.sayfa - 1) + ')"' +
+                (sonuc.sayfa === 1 ? ' disabled' : '') + '>← Önceki</button>';
+
+            html += '<span class="sayfaBilgi">Sayfa ' + sonuc.sayfa + ' / ' + sonuc.toplamSayfa +
+                ' &nbsp;·&nbsp; Toplam ' + sonuc.toplamAdet + ' hareket</span>';
+
+            html += '<button onclick="sayfaGit(' + (sonuc.sayfa + 1) + ')"' +
+                (sonuc.sayfa === sonuc.toplamSayfa ? ' disabled' : '') + '>Sonraki →</button>';
+
+            alan.innerHTML = html;
+        }
+
+        function sayfaGit(sayfa) {
+            aktifSayfa = sayfa;
+            hareketleriGetir();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filtrele() {
+            aktifSayfa = 1;
+            hareketleriGetir();
+        }
+
+        function filtreTemizle() {
+            document.getElementById('filtreUrun').value = '';
+            document.getElementById('filtreBaslangic').value = '';
+            document.getElementById('filtreBitis').value = '';
+            aktifSayfa = 1;
+            hareketleriGetir();
+        }
+
+        urunleriYukle();
+        hareketleriGetir();
+    </script>
+</body>
+</html>

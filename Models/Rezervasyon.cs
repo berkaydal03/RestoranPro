@@ -6,7 +6,10 @@ namespace RestoranAPI.Models
     {
         Beklemede, Onaylandi, MusteriGeldi, Tamamlandi, IptalEdildi, MusteriGelmedi
     }
-
+    public enum RezervasyonKaynagi
+    {
+        Telefon, Web, YuruyerekGelen, Uygulama, SosyalMedya, Diger
+    }
     public class Rezervasyon
     {
         public string RezNo { get; set; }
@@ -18,5 +21,6 @@ namespace RestoranAPI.Models
         public string AtananMasaNo { get; set; }
         public Durum RezDurum { get; set; }
         public string OzelNot { get; set; }
+        public RezervasyonKaynagi Kaynak { get; set; }
     }
 }

@@ -8,13 +8,7 @@
 </head>
 <body>
     <div class="ustMenu">
-        <a href="index.html">Ana Sayfa</a>
-        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
-        <a href="rezervasyonlar.html">Rezervasyonlar</a>
-        <a href="masalar.html">Masalar</a>
-        <a href="masa-haritasi.html">Masa Haritası</a>
-        <a href="personeller.html">Personeller</a>
-        <a href="yonetim.html" class="aktif">Yönetim</a>
+
     </div>
 
     <h1>Yönetim Ekranı</h1>
@@ -47,6 +41,24 @@
         <hr />
         <div id="grafikIptal" style="color: #95a5a6; font-style: italic;">Henüz veri görüntülenmiyor. Lütfen tarih aralığı seçip "Göster" butonuna tıklayın.</div>
     </div>
+    <h3 class="ozet-baslik" style="margin-top: 32px;">📊 Kâr / Zarar Analizi</h3>
+
+    <div style="margin: 14px 0;">
+        <button class="haftaBtn" onclick="donemSec('bugun')">Bugün</button>
+        <button class="haftaBtn" onclick="donemSec('hafta')">Bu Hafta</button>
+        <button class="haftaBtn" onclick="donemSec('ay')">Bu Ay</button>
+        <button class="haftaBtn" onclick="donemSec('gecenAy')">Geçen Ay</button>
+    </div>
+
+    <div id="karZararAlan"></div>
+    <h3 class="ozet-baslik" style="margin-top: 28px;">📣 Rezervasyon Kaynakları</h3>
+    <div id="kaynakAlan"></div>
+
+    <h3 class="ozet-baslik" style="margin-top: 28px;">📈 Günlük Ciro Trendi</h3>
+    <div id="ciroTrendAlan"></div>
+    <h3 class="ozet-baslik" style="margin-top: 32px;">💰 Menü Kârlılık Analizi</h3>
+    <div id="maliyetAlan"></div>
+
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -136,6 +148,265 @@
                 grafikIptalAlani.innerHTML = iptalMetni;
             }
         }
+        function paraBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function marjSinifi(marj) {
+            if (marj >= 60) {
+                return 'marjIyi';
+            }
+            if (marj >= 30) {
+                return 'marjOrta';
+            }
+            return 'marjKotu';
+        }
+
+        function tariheCevirFinans(tarih) {
+            const yil = tarih.getFullYear();
+            const ay = String(tarih.getMonth() + 1).padStart(2, '0');
+            const gun = String(tarih.getDate()).padStart(2, '0');
+            return yil + '-' + ay + '-' + gun;
+        }
+
+        function donemSec(tip) {
+            const bugun = new Date();
+            let baslangic;
+            let bitis = new Date(bugun);
+
+            if (tip === 'bugun') {
+                baslangic = new Date(bugun);
+            } else if (tip === 'hafta') {
+                baslangic = new Date(bugun);
+                let gun = baslangic.getDay();
+                if (gun === 0) {
+                    gun = 7;
+                }
+                baslangic.setDate(baslangic.getDate() - (gun - 1));
+            } else if (tip === 'ay') {
+                baslangic = new Date(bugun.getFullYear(), bugun.getMonth(), 1);
+            } else {
+                baslangic = new Date(bugun.getFullYear(), bugun.getMonth() - 1, 1);
+                bitis = new Date(bugun.getFullYear(), bugun.getMonth(), 0);
+            }
+
+            karZararYukle(tariheCevirFinans(baslangic), tariheCevirFinans(bitis));
+            ciroTrendiYukle(tariheCevirFinans(baslangic), tariheCevirFinans(bitis));
+            kaynakRaporuYukle(tariheCevirFinans(baslangic), tariheCevirFinans(bitis));
+        }
+
+        async function karZararYukle(baslangic, bitis) {
+            const alan = document.getElementById('karZararAlan');
+
+            if (alan === null) {
+                return;
+            }
+
+            const cevap = await fetch('/api/finans/kar-zarar?baslangic=' + baslangic + '&bitis=' + bitis);
+
+            if (!cevap.ok) {
+                alan.innerHTML = '<div class="tahminUyari">Kâr/zarar verisi getirilemedi.</div>';
+                return;
+            }
+
+            const v = await cevap.json();
+
+            const netRenk = v.netKar >= 0 ? '#1e8449' : '#c0392b';
+            const brutRenk = v.brutKar >= 0 ? '#1e8449' : '#c0392b';
+
+            let html =
+                '<p style="font-size:13px; color:#7f8c8d; margin-bottom:14px;">' +
+                v.baslangic + ' – ' + v.bitis + ' · ' + v.gunSayisi + ' gün</p>';
+
+            html +=
+                '<div class="kartlar">' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(v.ciro) + '</span><span class="etiket">Ciro</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(v.malzemeMaliyeti) + '</span><span class="etiket">Malzeme Maliyeti</span></div>' +
+                '<div class="sayiKarti"><span class="sayi" style="color:' + brutRenk + ';">' + paraBicim(v.brutKar) + '</span><span class="etiket">Brüt Kâr (%' + v.brutMarj + ')</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(v.toplamGider) + '</span><span class="etiket">Toplam Gider</span></div>' +
+                '<div class="sayiKarti"><span class="sayi" style="color:' + netRenk + ';">' + paraBicim(v.netKar) + '</span><span class="etiket">Net Kâr (%' + v.netMarj + ')</span></div>' +
+                '</div>';
+
+            html +=
+                '<div class="kartlar" style="margin-top:12px;">' +
+                '<div class="sayiKarti"><span class="sayi">' + v.adisyonSayisi + '</span><span class="etiket">Adisyon</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + v.musteriSayisi + '</span><span class="etiket">Müşteri</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(v.ortalamaFis) + '</span><span class="etiket">Ortalama Fiş</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">' + paraBicim(v.gunlukOrtalamaCiro) + '</span><span class="etiket">Günlük Ortalama</span></div>' +
+                '</div>';
+
+            if (v.giderDagilimi.length > 0) {
+                html += '<h4 style="margin-top:20px; color:#2c3e50;">Gider Dağılımı</h4>';
+                html += '<table style="margin-top:10px;"><thead><tr><th>Kategori</th><th>Tutar</th><th>Oran</th></tr></thead><tbody>';
+
+                for (const g of v.giderDagilimi) {
+                    html +=
+                        '<tr>' +
+                        '<td style="text-align:left;">' + g.kategori + '</td>' +
+                        '<td>' + paraBicim(g.tutar) + '</td>' +
+                        '<td>%' + g.oran + '</td>' +
+                        '</tr>';
+                }
+
+                html += '</tbody></table>';
+            }
+
+            alan.innerHTML = html;
+        }
+
+        async function ciroTrendiYukle(baslangic, bitis) {
+            const alan = document.getElementById('ciroTrendAlan');
+
+            if (alan === null) {
+                return;
+            }
+
+            const cevap = await fetch('/api/finans/ciro-trendi?baslangic=' + baslangic + '&bitis=' + bitis);
+
+            if (!cevap.ok) {
+                alan.innerHTML = '';
+                return;
+            }
+
+            const veri = await cevap.json();
+
+            if (veri.length === 0) {
+                alan.innerHTML = '<div class="tahminUyari">Bu dönemde kapanmış adisyon bulunmuyor.</div>';
+                return;
+            }
+
+            let enBuyuk = 0;
+
+            for (const g of veri) {
+                if (g.ciro > enBuyuk) {
+                    enBuyuk = g.ciro;
+                }
+            }
+
+            let html = '<div style="background:#fff; padding:20px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">';
+
+            for (const g of veri) {
+                const yuzde = enBuyuk === 0 ? 0 : (g.ciro / enBuyuk) * 100;
+
+                html +=
+                    '<div class="barSatir">' +
+                    '<span class="barSaat" style="width:52px;">' + g.gosterim + '</span>' +
+                    '<div class="barDis"><div class="barIc" style="width:' + yuzde + '%;"></div></div>' +
+                    '<span class="barSayi" style="width:96px; text-align:right;">' + paraBicim(g.ciro) + '</span>' +
+                    '</div>';
+            }
+
+            html += '</div>';
+            alan.innerHTML = html;
+        }
+
+        async function maliyetAnaliziYukle() {
+            const alan = document.getElementById('maliyetAlan');
+
+            if (alan === null) {
+                return;
+            }
+
+            const cevap = await fetch('/api/menu/maliyet-analizi');
+
+            if (!cevap.ok) {
+                alan.innerHTML = '<div class="tahminUyari">Maliyet analizi getirilemedi.</div>';
+                return;
+            }
+
+            const veri = await cevap.json();
+
+            if (!veri.veriVar) {
+                alan.innerHTML = '<div class="tahminUyari">' + veri.mesaj + '</div>';
+                return;
+            }
+
+            let html =
+                '<div class="kartlar" style="margin-bottom:16px;">' +
+                '<div class="sayiKarti"><span class="sayi">' + veri.toplamUrun + '</span><span class="etiket">Reçeteli Ürün</span></div>' +
+                '<div class="sayiKarti"><span class="sayi">%' + veri.ortalamaKarMarji + '</span><span class="etiket">Ortalama Kâr Marjı</span></div>' +
+                '<div class="sayiKarti"><span class="sayi" style="color:' + (veri.zararliUrunSayisi > 0 ? '#c0392b' : '#1e8449') + ';">' +
+                veri.zararliUrunSayisi + '</span><span class="etiket">Zararına Satılan</span></div>' +
+                '</div>';
+
+            html +=
+                '<table>' +
+                '<thead><tr>' +
+                '<th>Ürün</th><th>Kategori</th><th>Satış</th><th>Maliyet</th><th>Kâr</th><th>Marj</th><th>Stok</th>' +
+                '</tr></thead><tbody>';
+
+            for (const s of veri.satirlar) {
+                html +=
+                    '<tr>' +
+                    '<td style="text-align:left;">' + s.ad + '</td>' +
+                    '<td>' + s.kategori + '</td>' +
+                    '<td>' + paraBicim(s.satisFiyati) + '</td>' +
+                    '<td>' + paraBicim(s.maliyet) + '</td>' +
+                    '<td style="color:' + (s.karTutari >= 0 ? '#1e8449' : '#c0392b') + '; font-weight:600;">' +
+                    paraBicim(s.karTutari) + '</td>' +
+                    '<td class="marjHucre ' + marjSinifi(s.karMarji) + '">%' + s.karMarji + '</td>' +
+                    '<td>' + (s.stokYeterli
+                        ? '<span class="rozet rozet-aktif">Yeterli</span>'
+                        : '<span class="rozet rozet-pasif">Eksik</span>') + '</td>' +
+                    '</tr>';
+            }
+
+            html += '</tbody></table>';
+            alan.innerHTML = html;
+        }
+
+        async function kaynakRaporuYukle(baslangic, bitis) {
+            const alan = document.getElementById('kaynakAlan');
+
+            if (alan === null) {
+                return;
+            }
+
+            const cevap = await fetch('/api/raporlar/kaynak-raporu?baslangic=' + baslangic + '&bitis=' + bitis);
+
+            if (!cevap.ok) {
+                alan.innerHTML = '';
+                return;
+            }
+
+            const veri = await cevap.json();
+
+            if (veri.satirlar.length === 0) {
+                alan.innerHTML = '<div class="tahminUyari">Bu dönemde rezervasyon bulunmuyor.</div>';
+                return;
+            }
+
+            const kaynakAdlari = {
+                'Telefon': '📞 Telefon',
+                'Web': '🌐 Web Sitesi',
+                'YuruyerekGelen': '🚶 Yürüyerek Gelen',
+                'Uygulama': '📱 Uygulama',
+                'SosyalMedya': '💬 Sosyal Medya',
+                'Diger': 'Diğer'
+            };
+
+            let html = '<table><thead><tr>' +
+                '<th>Kaynak</th><th>Rezervasyon</th><th>Pay</th><th>Müşteri</th><th>İptal</th><th>İptal Oranı</th>' +
+                '</tr></thead><tbody>';
+
+            for (const s of veri.satirlar) {
+                html +=
+                    '<tr>' +
+                    '<td style="text-align:left;">' + (kaynakAdlari[s.kaynak] || s.kaynak) + '</td>' +
+                    '<td>' + s.rezervasyonSayisi + '</td>' +
+                    '<td>%' + s.pay + '</td>' +
+                    '<td>' + s.musteriSayisi + '</td>' +
+                    '<td>' + s.iptalSayisi + '</td>' +
+                    '<td' + (s.iptalOrani > 20 ? ' style="color:#c0392b; font-weight:600;"' : '') + '>%' + s.iptalOrani + '</td>' +
+                    '</tr>';
+            }
+
+            html += '</tbody></table>';
+            alan.innerHTML = html;
+        }
+
+        maliyetAnaliziYukle();
+        donemSec('ay');
     </script>
 </body>
 </html>

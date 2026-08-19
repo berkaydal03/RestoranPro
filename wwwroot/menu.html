@@ -1,0 +1,887 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Menü Yönetimi</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <style>
+        .marjHucre {
+            font-weight: 700;
+        }
+
+        .marjIyi {
+            color: #1e8449;
+        }
+
+        .marjOrta {
+            color: #b9770e;
+        }
+
+        .marjKotu {
+            color: #c0392b;
+        }
+
+        .receteSatir {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ecf0f1;
+        }
+
+            .receteSatir:last-child {
+                border-bottom: none;
+            }
+
+            .receteSatir select {
+                flex: 2;
+                margin: 0;
+            }
+
+            .receteSatir input {
+                flex: 1;
+                margin: 0;
+            }
+
+        .receteBirim {
+            min-width: 60px;
+            font-size: 13px;
+            color: #7f8c8d;
+            padding-bottom: 10px;
+        }
+
+        .btnSil {
+            background: #c0392b;
+            padding: 8px 12px;
+        }
+
+            .btnSil:hover {
+                background: #96281b;
+            }
+
+        .maliyetOzet {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .maliyetKutu {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+            .maliyetKutu .deger {
+                display: block;
+                font-size: 20px;
+                font-weight: 700;
+                color: #2c3e50;
+            }
+
+            .maliyetKutu .etiket {
+                display: block;
+                font-size: 12px;
+                color: #7f8c8d;
+                margin-top: 4px;
+            }
+    </style>
+</head>
+<body>
+    <div class="ustMenu">
+        
+    </div>
+
+    <div class="sayfaBasligi">
+        <h1>Menü Yönetimi</h1>
+        <button class="btnYesil" onclick="menuFormunaGit()">+ Yeni Ürün</button>
+    </div>
+
+    <div class="aramaKutusu">
+        <input type="text" id="arama" placeholder="Ürün adı veya kodu ile ara..." oninput="aramaDegisti()" />
+    </div>
+
+    <div style="margin-bottom: 16px;">
+        <label>Kategori:</label>
+        <select id="filtreKategori" onchange="filtrele()">
+            <option value="">Tümü</option>
+            <option value="Baslangic">Başlangıç</option>
+            <option value="AnaYemek">Ana Yemek</option>
+            <option value="Tatli">Tatlı</option>
+            <option value="SicakIcecek">Sıcak İçecek</option>
+            <option value="SogukIcecek">Soğuk İçecek</option>
+            <option value="Diger">Diğer</option>
+        </select>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Kod</th>
+                <th>Ürün</th>
+                <th>Kategori</th>
+                <th>Fiyat</th>
+                <th>Maliyet</th>
+                <th>Kâr Marjı</th>
+                <th>Reçete</th>
+                <th>Stok</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody id="menuTablosu"></tbody>
+    </table>
+
+    <div class="sayfalama" id="sayfalama"></div>
+
+    <div class="form" id="ekleKutusu">
+        <h3>Yeni Menü Ürünü</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Menü Kodu</label>
+                <input type="text" id="yeniKod" />
+            </div>
+            <div class="formAlan">
+                <label>Ürün Adı</label>
+                <input type="text" id="yeniAd" />
+            </div>
+            <div class="formAlan">
+                <label>Kategori</label>
+                <select id="yeniKategori">
+                    <option value="Baslangic">Başlangıç</option>
+                    <option value="AnaYemek">Ana Yemek</option>
+                    <option value="Tatli">Tatlı</option>
+                    <option value="SicakIcecek">Sıcak İçecek</option>
+                    <option value="SogukIcecek">Soğuk İçecek</option>
+                    <option value="Diger">Diğer</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Satış Fiyatı (₺)</label>
+                <input type="number" id="yeniFiyat" step="0.01" min="0" />
+            </div>
+            <div class="formAlan">
+                <label>Hazırlama (dk)</label>
+                <input type="number" id="yeniSure" min="0" />
+            </div>
+            <div class="formAlan">
+                <label>Açıklama</label>
+                <input type="text" id="yeniAciklama" />
+            </div>
+            <button onclick="menuEkle(this)">Ekle</button>
+        </div>
+    </div>
+
+    <div class="form" id="guncelleKutusu">
+        <h3>Ürün Güncelle</h3>
+        <div class="formSatir">
+            <div class="formAlan">
+                <label>Menü Kodu</label>
+                <input type="text" id="guncelKod" readonly style="background:#f4f6f8;" />
+            </div>
+            <div class="formAlan">
+                <label>Ürün Adı</label>
+                <input type="text" id="guncelAd" />
+            </div>
+            <div class="formAlan">
+                <label>Kategori</label>
+                <select id="guncelKategori">
+                    <option value="Baslangic">Başlangıç</option>
+                    <option value="AnaYemek">Ana Yemek</option>
+                    <option value="Tatli">Tatlı</option>
+                    <option value="SicakIcecek">Sıcak İçecek</option>
+                    <option value="SogukIcecek">Soğuk İçecek</option>
+                    <option value="Diger">Diğer</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Satış Fiyatı (₺)</label>
+                <input type="number" id="guncelFiyat" step="0.01" min="0" />
+            </div>
+            <div class="formAlan">
+                <label>Hazırlama (dk)</label>
+                <input type="number" id="guncelSure" min="0" />
+            </div>
+            <div class="formAlan">
+                <label>Açıklama</label>
+                <input type="text" id="guncelAciklama" />
+            </div>
+            <div class="formAlan">
+                <label>Durum</label>
+                <select id="guncelAktiflik">
+                    <option value="true">Aktif</option>
+                    <option value="false">Pasif</option>
+                </select>
+            </div>
+            <button onclick="menuGuncelle(this)">Güncelle</button>
+        </div>
+    </div>
+
+    <div class="form" id="receteKutusu" style="display:none;">
+        <h3 id="receteBaslik">Reçete</h3>
+
+        <div class="maliyetOzet" id="maliyetOzet"></div>
+
+        <div id="receteSatirlar"></div>
+
+        <div style="margin-top: 14px;">
+            <button onclick="receteSatiriEkle()">+ Malzeme Ekle</button>
+            <button class="btnYesil" onclick="receteKaydet(this)" style="margin-left:8px;">Reçeteyi Kaydet</button>
+            <button class="btnVazgec" onclick="receteKapat()" style="margin-left:8px;">Kapat</button>
+        </div>
+
+        <p style="font-size:13px; color:#95a5a6; margin-top:14px;">
+            Miktarlar stok birimi cinsindendir. Örneğin un kilogram olarak takip ediliyorsa, 150 gram için 0,15 girin.
+        </p>
+    </div>
+    <h3 style="margin-top: 32px; padding-bottom: 10px; border-bottom: 2px solid #ecf0f1;">🧮 Üretim Planı ve Malzeme İhtiyacı</h3>
+
+    <div class="form">
+        <p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">
+            Üretmeyi planladığınız ürünleri ve porsiyon sayılarını girin. Sistem toplam malzeme ihtiyacını, eksikleri ve maliyeti hesaplar.
+        </p>
+
+        <div id="planSatirlar"></div>
+
+        <div style="margin-top: 14px;">
+            <button onclick="planSatiriEkle()">+ Ürün Ekle</button>
+            <button class="btnYesil" onclick="planHesapla(this)" style="margin-left:8px;">Hesapla</button>
+            <button class="btnVazgec" onclick="planTemizle()" style="margin-left:8px;">Temizle</button>
+        </div>
+
+        <div id="planSonuc"></div>
+    </div>
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        let aktifSayfa = 1;
+        let aramaZamanlayici = null;
+        let stokUrunleri = [];
+        let acikReceteKodu = null;
+
+        const kategoriAdlari = {
+            'Baslangic': 'Başlangıç',
+            'AnaYemek': 'Ana Yemek',
+            'Tatli': 'Tatlı',
+            'SicakIcecek': 'Sıcak İçecek',
+            'SogukIcecek': 'Soğuk İçecek',
+            'Diger': 'Diğer'
+        };
+
+        const birimKisa = {
+            'Kilogram': 'kg',
+            'Litre': 'L',
+            'Adet': 'adet',
+            'Paket': 'paket',
+            'Kutu': 'kutu'
+        };
+
+        function sayiBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+        }
+
+        function paraBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function marjSinifi(marj) {
+            if (marj >= 60) {
+                return 'marjIyi';
+            }
+            if (marj >= 30) {
+                return 'marjOrta';
+            }
+            return 'marjKotu';
+        }
+
+        async function stokUrunleriniYukle() {
+            const cevap = await fetch('/api/stok/urunler?sayfaBoyutu=200');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            stokUrunleri = sonuc.kayitlar;
+        }
+
+        async function menuGetir() {
+            const kategori = document.getElementById('filtreKategori').value;
+            const arama = document.getElementById('arama').value.trim();
+
+            const parametreler = ['sayfa=' + aktifSayfa, 'sayfaBoyutu=50'];
+
+            if (kategori !== '') {
+                parametreler.push('kategori=' + kategori);
+            }
+            if (arama !== '') {
+                parametreler.push('arama=' + encodeURIComponent(arama));
+            }
+
+            const cevap = await fetch('/api/menu/urunler?' + parametreler.join('&'));
+
+            if (!cevap.ok) {
+                toastGoster('Menü yüklenemedi.', false);
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            const tablo = document.getElementById('menuTablosu');
+            tablo.innerHTML = '';
+
+            if (sonuc.kayitlar.length === 0) {
+                tablo.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#95a5a6; padding:30px;">Menü ürünü bulunamadı.</td></tr>';
+                document.getElementById('sayfalama').innerHTML = '';
+                return;
+            }
+
+            for (const m of sonuc.kayitlar) {
+                const receteVar = m.malzemeSayisi > 0;
+
+                const satir = document.createElement('tr');
+                satir.innerHTML =
+                    '<td>' + m.menuKodu + '</td>' +
+                    '<td style="text-align:left;">' + m.ad + '</td>' +
+                    '<td>' + (kategoriAdlari[m.kategori] || m.kategori) + '</td>' +
+                    '<td>' + paraBicim(m.satisFiyati) + '</td>' +
+                    '<td>' + (receteVar ? paraBicim(m.maliyet) : '-') + '</td>' +
+                    '<td class="marjHucre ' + (receteVar ? marjSinifi(m.karMarji) : '') + '">' +
+                    (receteVar ? m.karMarji + '%' : '-') +
+                    '</td>' +
+                    '<td>' + (receteVar
+                        ? '<span class="rozet rozet-geldi">' + m.malzemeSayisi + ' malzeme</span>'
+                        : '<span class="rozet rozet-bekleyen">Tanımsız</span>') + '</td>' +
+                    '<td>' + (!receteVar ? '-' : (m.stokYeterli
+                        ? '<span class="rozet rozet-aktif">Yeterli</span>'
+                        : '<span class="rozet rozet-pasif">Eksik</span>')) + '</td>' +
+                    '<td>' + (m.aktiflik
+                        ? '<span class="rozet rozet-aktif">Aktif</span>'
+                        : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
+                    '<td><div class="hareketBtnler">' +
+                    '<button class="btnKucuk" onclick="receteAc(\'' + m.menuKodu + '\')">Reçete</button>' +
+                    '<button class="btnKucuk btnDuzenle" onclick="formaDoldur(\'' + m.menuKodu + '\')">Düzenle</button>' +
+                    '</div></td>';
+
+                tablo.appendChild(satir);
+            }
+
+            sayfalamaCiz(sonuc);
+        }
+
+        function sayfalamaCiz(sonuc) {
+            const alan = document.getElementById('sayfalama');
+
+            if (sonuc.toplamSayfa <= 1) {
+                alan.innerHTML = '<span class="sayfaBilgi">Toplam ' + sonuc.toplamAdet + ' ürün</span>';
+                return;
+            }
+
+            let html = '<button onclick="sayfaGit(' + (sonuc.sayfa - 1) + ')"' +
+                (sonuc.sayfa === 1 ? ' disabled' : '') + '>← Önceki</button>';
+
+            html += '<span class="sayfaBilgi">Sayfa ' + sonuc.sayfa + ' / ' + sonuc.toplamSayfa +
+                ' &nbsp;·&nbsp; Toplam ' + sonuc.toplamAdet + ' ürün</span>';
+
+            html += '<button onclick="sayfaGit(' + (sonuc.sayfa + 1) + ')"' +
+                (sonuc.sayfa === sonuc.toplamSayfa ? ' disabled' : '') + '>Sonraki →</button>';
+
+            alan.innerHTML = html;
+        }
+
+        function sayfaGit(sayfa) {
+            aktifSayfa = sayfa;
+            menuGetir();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filtrele() {
+            aktifSayfa = 1;
+            menuGetir();
+        }
+
+        function aramaDegisti() {
+            clearTimeout(aramaZamanlayici);
+            aramaZamanlayici = setTimeout(function () {
+                aktifSayfa = 1;
+                menuGetir();
+            }, 400);
+        }
+
+        function kutuyaKaydir(kutuId, ilkAlanId) {
+            const kutu = document.getElementById(kutuId);
+            const ilkAlan = document.getElementById(ilkAlanId);
+
+            if (ilkAlan === null) {
+                return;
+            }
+
+            const yukseklik = ilkAlan.getBoundingClientRect().top + window.scrollY - 150;
+            window.scrollTo({ top: yukseklik, behavior: 'smooth' });
+
+            if (kutu !== null) {
+                kutu.classList.add('kutu-vurgula');
+                setTimeout(function () {
+                    kutu.classList.remove('kutu-vurgula');
+                }, 2000);
+            }
+        }
+
+        function menuFormunaGit() {
+            kutuyaKaydir('ekleKutusu', 'yeniKod');
+        }
+
+        async function formaDoldur(menuKodu) {
+            const cevap = await fetch('/api/menu/urunler/' + menuKodu);
+
+            if (!cevap.ok) {
+                toastGoster('Ürün bilgisi getirilemedi.', false);
+                return;
+            }
+
+            const m = await cevap.json();
+
+            document.getElementById('guncelKod').value = m.menuKodu;
+            document.getElementById('guncelAd').value = m.ad;
+            document.getElementById('guncelKategori').value = m.kategori;
+            document.getElementById('guncelFiyat').value = m.satisFiyati;
+            document.getElementById('guncelSure').value = m.hazirlamaSuresi === null ? '' : m.hazirlamaSuresi;
+            document.getElementById('guncelAciklama').value = m.aciklama || '';
+            document.getElementById('guncelAktiflik').value = m.aktiflik ? 'true' : 'false';
+
+            kutuyaKaydir('guncelleKutusu', 'guncelAd');
+        }
+
+        async function menuEkle(buton) {
+            const kod = document.getElementById('yeniKod').value.trim();
+            const ad = document.getElementById('yeniAd').value.trim();
+            const fiyat = parseFloat(document.getElementById('yeniFiyat').value);
+            const sureHam = document.getElementById('yeniSure').value;
+
+            if (kod === '') {
+                toastGoster('Menü kodu boş olamaz.', false);
+                alanHatali('yeniKod');
+                return;
+            }
+
+            if (ad === '') {
+                toastGoster('Ürün adı boş olamaz.', false);
+                alanHatali('yeniAd');
+                return;
+            }
+
+            if (isNaN(fiyat) || fiyat <= 0) {
+                toastGoster('Satış fiyatı 0\'dan büyük olmalıdır.', false);
+                alanHatali('yeniFiyat');
+                return;
+            }
+
+            const istek = {
+                menuKodu: kod,
+                ad: ad,
+                kategori: document.getElementById('yeniKategori').value,
+                satisFiyati: fiyat,
+                aciklama: document.getElementById('yeniAciklama').value.trim() || null,
+                hazirlamaSuresi: sureHam === '' ? null : parseInt(sureHam)
+            };
+
+            butonuKilitle(buton, 'Ekleniyor...');
+            ekraniKilitle('Ürün ekleniyor...');
+
+            const cevap = await fetch('/api/menu/urunler', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            ekraniAc();
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                toastGoster('Menü ürünü eklendi. Şimdi reçetesini tanımlayabilirsiniz.', true);
+                formuTemizle();
+                menuGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Gönderilen bilgiler geçersiz.' : hata, false);
+            alanHatali('yeniKod');
+        }
+
+        function formuTemizle() {
+            document.getElementById('yeniKod').value = '';
+            document.getElementById('yeniAd').value = '';
+            document.getElementById('yeniFiyat').value = '';
+            document.getElementById('yeniSure').value = '';
+            document.getElementById('yeniAciklama').value = '';
+        }
+
+        async function menuGuncelle(buton) {
+            const kod = document.getElementById('guncelKod').value;
+            const ad = document.getElementById('guncelAd').value.trim();
+            const fiyat = parseFloat(document.getElementById('guncelFiyat').value);
+            const sureHam = document.getElementById('guncelSure').value;
+
+            if (kod === '') {
+                toastGoster('Önce tablodan bir ürün seçin.', false);
+                return;
+            }
+
+            if (ad === '') {
+                toastGoster('Ürün adı boş olamaz.', false);
+                alanHatali('guncelAd');
+                return;
+            }
+
+            if (isNaN(fiyat) || fiyat <= 0) {
+                toastGoster('Satış fiyatı 0\'dan büyük olmalıdır.', false);
+                alanHatali('guncelFiyat');
+                return;
+            }
+
+            const istek = {
+                ad: ad,
+                kategori: document.getElementById('guncelKategori').value,
+                satisFiyati: fiyat,
+                aciklama: document.getElementById('guncelAciklama').value.trim() || null,
+                hazirlamaSuresi: sureHam === '' ? null : parseInt(sureHam),
+                aktiflik: document.getElementById('guncelAktiflik').value === 'true'
+            };
+
+            butonuKilitle(buton, 'Güncelleniyor...');
+            ekraniKilitle('Ürün güncelleniyor...');
+
+            const cevap = await fetch('/api/menu/urunler/' + kod, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(istek)
+            });
+
+            ekraniAc();
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                toastGoster('Ürün güncellendi.', true);
+                menuGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Gönderilen bilgiler geçersiz.' : hata, false);
+        }
+
+        async function receteAc(menuKodu) {
+            const cevap = await fetch('/api/menu/urunler/' + menuKodu + '/recete');
+
+            if (!cevap.ok) {
+                toastGoster('Reçete getirilemedi.', false);
+                return;
+            }
+
+            const veri = await cevap.json();
+            acikReceteKodu = menuKodu;
+
+            document.getElementById('receteBaslik').textContent = veri.menuAdi + ' — Reçete';
+            document.getElementById('receteKutusu').style.display = 'block';
+
+            maliyetOzetiCiz(veri);
+
+            const alan = document.getElementById('receteSatirlar');
+            alan.innerHTML = '';
+
+            if (veri.satirlar.length === 0) {
+                receteSatiriEkle();
+            } else {
+                for (const s of veri.satirlar) {
+                    receteSatiriEkle(s.urunKodu, s.miktar);
+                }
+            }
+
+            kutuyaKaydir('receteKutusu', 'receteBaslik');
+        }
+
+        function maliyetOzetiCiz(veri) {
+            document.getElementById('maliyetOzet').innerHTML =
+                '<div class="maliyetKutu"><span class="deger">' + paraBicim(veri.satisFiyati) + '</span><span class="etiket">Satış Fiyatı</span></div>' +
+                '<div class="maliyetKutu"><span class="deger">' + paraBicim(veri.toplamMaliyet) + '</span><span class="etiket">Malzeme Maliyeti</span></div>' +
+                '<div class="maliyetKutu"><span class="deger" style="color:' + (veri.karTutari >= 0 ? '#1e8449' : '#c0392b') + ';">' + paraBicim(veri.karTutari) + '</span><span class="etiket">Kâr Tutarı</span></div>' +
+                '<div class="maliyetKutu"><span class="deger">' + veri.karMarji + '%</span><span class="etiket">Kâr Marjı</span></div>' +
+                '<div class="maliyetKutu"><span class="deger">' + veri.maksimumUretilebilir + '</span><span class="etiket">Stokla Üretilebilir</span></div>';
+        }
+
+        function receteSatiriEkle(seciliKod, miktar) {
+            const alan = document.getElementById('receteSatirlar');
+
+            let secenekler = '<option value="">Malzeme seçin</option>';
+
+            for (const u of stokUrunleri) {
+                const secili = u.urunKodu === seciliKod ? ' selected' : '';
+                secenekler += '<option value="' + u.urunKodu + '" data-birim="' + u.birim + '"' + secili + '>' +
+                    u.urunAdi + ' (' + u.urunKodu + ')</option>';
+            }
+
+            const adim = seciliKod ? receteAdim(seciliKod) : '0.0001';
+
+            const satir = document.createElement('div');
+            satir.className = 'receteSatir';
+            satir.innerHTML =
+                '<div class="formAlan" style="flex:2;">' +
+                '<label>Malzeme</label>' +
+                '<select class="receteMalzeme" onchange="birimGuncelle(this)">' + secenekler + '</select>' +
+                '</div>' +
+                '<div class="formAlan" style="flex:1;">' +
+                '<label>Miktar</label>' +
+                '<input type="number" class="receteMiktar" step="' + adim + '" min="0.0001" value="' + (miktar || '') + '" />' +
+                '</div>' +
+                '<span class="receteBirim">' + (seciliKod ? birimKisa[birimBul(seciliKod)] || '' : '') + '</span>' +
+                '<button class="btnSil" onclick="this.parentElement.remove()">Sil</button>';
+
+            alan.appendChild(satir);
+        }
+
+        function birimBul(urunKodu) {
+            const urun = stokUrunleri.find(u => u.urunKodu === urunKodu);
+            return urun ? urun.birim : '';
+        }
+
+        function receteAdim(urunKodu) {
+            const urun = stokUrunleri.find(u => u.urunKodu === urunKodu);
+
+            if (!urun) {
+                return '0.0001';
+            }
+
+            return ['Adet', 'Paket', 'Kutu'].includes(urun.birim) ? '1' : '0.0001';
+        }
+
+        function birimGuncelle(select) {
+            const kod = select.value;
+            const satir = select.closest('.receteSatir');
+            const birimAlani = satir.querySelector('.receteBirim');
+            const miktarAlani = satir.querySelector('.receteMiktar');
+
+            birimAlani.textContent = kod === '' ? '' : (birimKisa[birimBul(kod)] || '');
+
+            const adim = receteAdim(kod);
+            miktarAlani.step = adim;
+
+            if (adim === '1' && miktarAlani.value) {
+                miktarAlani.value = Math.floor(parseFloat(miktarAlani.value)) || 1;
+            }
+        }
+
+        function receteKapat() {
+            document.getElementById('receteKutusu').style.display = 'none';
+            acikReceteKodu = null;
+        }
+
+        async function receteKaydet(buton) {
+            if (acikReceteKodu === null) {
+                return;
+            }
+
+            const satirlar = document.querySelectorAll('.receteSatir');
+            const malzemeler = [];
+            const kullanilanKodlar = [];
+
+            for (const satir of satirlar) {
+                const kod = satir.querySelector('.receteMalzeme').value;
+                const miktar = parseFloat(satir.querySelector('.receteMiktar').value);
+
+                if (kod === '') {
+                    continue;
+                }
+
+                if (isNaN(miktar) || miktar <= 0) {
+                    toastGoster('Tüm malzemeler için geçerli bir miktar girin.', false);
+                    return;
+                }
+
+                if (kullanilanKodlar.includes(kod)) {
+                    toastGoster('Aynı malzeme birden fazla kez seçilemez.', false);
+                    return;
+                }
+
+                const urun = stokUrunleri.find(u => u.urunKodu === kod);
+
+                if (urun && ['Adet', 'Paket', 'Kutu'].includes(urun.birim) && miktar !== Math.floor(miktar)) {
+                    toastGoster(urun.urunAdi + ' (' + urun.birim + ') için ondalık miktar girilemez.', false);
+                    return;
+                }
+
+                kullanilanKodlar.push(kod);
+                malzemeler.push({ urunKodu: kod, miktar: miktar });
+            }
+
+            butonuKilitle(buton, 'Kaydediliyor...');
+            ekraniKilitle('Reçete kaydediliyor...');
+
+            const cevap = await fetch('/api/menu/urunler/' + acikReceteKodu + '/recete', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ malzemeler: malzemeler })
+            });
+
+            ekraniAc();
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                const sonuc = await cevap.json();
+                toastGoster('Reçete kaydedildi. Maliyet: ' + paraBicim(sonuc.maliyet) + ' · Marj: %' + sonuc.karMarji, true);
+                receteAc(acikReceteKodu);
+                menuGetir();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Gönderilen bilgiler geçersiz.' : hata, false);
+        }
+        let receteliMenuler = [];
+
+        async function receteliMenuleriYukle() {
+            const cevap = await fetch('/api/menu/urunler?sayfaBoyutu=200');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            receteliMenuler = sonuc.kayitlar.filter(m => m.malzemeSayisi > 0 && m.aktiflik);
+        }
+
+        function planSatiriEkle() {
+            if (receteliMenuler.length === 0) {
+                toastGoster('Reçetesi tanımlı aktif menü ürünü bulunmuyor.', false);
+                return;
+            }
+
+            const alan = document.getElementById('planSatirlar');
+
+            let secenekler = '<option value="">Ürün seçin</option>';
+
+            for (const m of receteliMenuler) {
+                secenekler += '<option value="' + m.menuKodu + '">' + m.ad + ' (' + m.menuKodu + ')</option>';
+            }
+
+            const satir = document.createElement('div');
+            satir.className = 'receteSatir';
+            satir.innerHTML =
+                '<div class="formAlan" style="flex:2;">' +
+                '<label>Menü Ürünü</label>' +
+                '<select class="planUrun">' + secenekler + '</select>' +
+                '</div>' +
+                '<div class="formAlan" style="flex:1;">' +
+                '<label>Porsiyon</label>' +
+                '<input type="number" class="planPorsiyon" min="1" step="1" value="1" />' +
+                '</div>' +
+                '<button class="btnSil" onclick="this.parentElement.remove()">Sil</button>';
+
+            alan.appendChild(satir);
+        }
+
+        function planTemizle() {
+            document.getElementById('planSatirlar').innerHTML = '';
+            document.getElementById('planSonuc').innerHTML = '';
+        }
+
+        async function planHesapla(buton) {
+            const satirlar = document.querySelectorAll('#planSatirlar .receteSatir');
+            const kalemler = [];
+            const kullanilanKodlar = [];
+
+            for (const satir of satirlar) {
+                const kod = satir.querySelector('.planUrun').value;
+                const porsiyon = parseInt(satir.querySelector('.planPorsiyon').value);
+
+                if (kod === '') {
+                    continue;
+                }
+
+                if (isNaN(porsiyon) || porsiyon < 1) {
+                    toastGoster('Porsiyon sayısı en az 1 olmalıdır.', false);
+                    return;
+                }
+
+                if (kullanilanKodlar.includes(kod)) {
+                    toastGoster('Aynı ürün birden fazla kez seçilemez.', false);
+                    return;
+                }
+
+                kullanilanKodlar.push(kod);
+                kalemler.push({ menuKodu: kod, porsiyon: porsiyon });
+            }
+
+            if (kalemler.length === 0) {
+                toastGoster('En az bir ürün seçin.', false);
+                return;
+            }
+
+            butonuKilitle(buton, 'Hesaplanıyor...');
+
+            const cevap = await fetch('/api/menu/uretim-plani', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ kalemler: kalemler })
+            });
+
+            butonuAc(buton);
+
+            const alan = document.getElementById('planSonuc');
+
+            if (!cevap.ok) {
+                const hata = await cevap.text();
+                alan.innerHTML = '';
+                toastGoster(hata.startsWith('{') ? 'Hesaplama yapılamadı.' : hata, false);
+                return;
+            }
+
+            const veri = await cevap.json();
+
+            let html =
+                '<div class="maliyetOzet" style="margin-top:20px;">' +
+                '<div class="maliyetKutu"><span class="deger" style="color:' +
+                (veri.uretilebilirMi ? '#1e8449' : '#c0392b') + ';">' +
+                (veri.uretilebilirMi ? 'Üretilebilir' : 'Malzeme Eksik') +
+                '</span><span class="etiket">Durum</span></div>' +
+                '<div class="maliyetKutu"><span class="deger">' + veri.eksikMalzemeSayisi + '</span><span class="etiket">Eksik Malzeme</span></div>' +
+                '<div class="maliyetKutu"><span class="deger">' + paraBicim(veri.toplamMalzemeMaliyeti) + '</span><span class="etiket">Toplam Malzeme Maliyeti</span></div>' +
+                '</div>';
+
+            html +=
+                '<table style="margin-top:14px;">' +
+                '<thead><tr>' +
+                '<th>Malzeme</th><th>Gerekli</th><th>Mevcut</th><th>Eksik</th><th>Maliyet</th><th>Durum</th>' +
+                '</tr></thead><tbody>';
+
+            for (const s of veri.satirlar) {
+                const birim = birimKisa[s.birim] || s.birim;
+
+                html +=
+                    '<tr>' +
+                    '<td style="text-align:left;">' + s.urunAdi + '</td>' +
+                    '<td>' + sayiBicim(s.gerekliMiktar) + ' ' + birim + '</td>' +
+                    '<td>' + sayiBicim(s.mevcutMiktar) + ' ' + birim + '</td>' +
+                    '<td' + (s.eksikMiktar > 0 ? ' style="color:#c0392b; font-weight:700;"' : '') + '>' +
+                    (s.eksikMiktar > 0 ? sayiBicim(s.eksikMiktar) + ' ' + birim : '-') +
+                    '</td>' +
+                    '<td>' + paraBicim(s.maliyet) + '</td>' +
+                    '<td>' + (s.yeterliMi
+                        ? '<span class="rozet rozet-aktif">Yeterli</span>'
+                        : '<span class="rozet rozet-pasif">Sipariş ver</span>') + '</td>' +
+                    '</tr>';
+            }
+
+            html += '</tbody></table>';
+            alan.innerHTML = html;
+        }
+
+        stokUrunleriniYukle().then(function () {
+            menuGetir();
+            receteliMenuleriYukle();
+        });
+    </script>
+</body>
+</html>

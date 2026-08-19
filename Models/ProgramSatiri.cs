@@ -6,7 +6,8 @@ namespace RestoranAPI.Models
     public class ProgramSatiri
     {
         public string PersonelNo { get; set; }
-        public string Personel { get; set; }
+        public string? Personel { get; set; }
+        public string? Gorev { get; set; }
         public string Pazartesi { get; set; }
         public string Sali { get; set; }
         public string Carsamba { get; set; }
@@ -14,6 +15,7 @@ namespace RestoranAPI.Models
         public string Cuma { get; set; }
         public string Cumartesi { get; set; }
         public string Pazar { get; set; }
+        
     }
 
     public class ProgramKaydetIstek

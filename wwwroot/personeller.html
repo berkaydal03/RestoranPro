@@ -8,13 +8,7 @@
 </head>
 <body>
     <div class="ustMenu">
-        <a href="index.html">Ana Sayfa</a>
-        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
-        <a href="rezervasyonlar.html">Rezervasyonlar</a>
-        <a href="masalar.html">Masalar</a>
-        <a href="masa-haritasi.html">Masa Haritası</a>
-        <a href="personeller.html" class="aktif">Personeller</a>
-        <a href="yonetim.html">Yönetim</a>
+        
     </div>
 
 
@@ -36,6 +30,7 @@
                 <th>Personel No</th>
                 <th>Ad Soyad</th>
                 <th>Görev</th>
+                <th>Ücret</th>
                 <th>Çalışma Durumu</th>
                 <th>İşlem</th>
             </tr>
@@ -64,6 +59,18 @@
                     <option value="MutfakPersoneli">Mutfak Personeli</option>
                     <option value="KasaPersoneli">Kasa Personeli</option>
                 </select>
+            </div>
+            <div class="formAlan">
+                <label>Ücret Tipi</label>
+                <select id="yeniUcretTipi">
+                    <option value="Gunluk">Günlük</option>
+                    <option value="Saatlik">Saatlik</option>
+                    <option value="Aylik">Aylık</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Ücret (₺)</label>
+                <input type="number" id="yeniUcretTutari" step="0.01" min="0" value="0" />
             </div>
             <div class="formAlan">
                 <label>Durum</label>
@@ -98,6 +105,18 @@
                 </select>
             </div>
             <div class="formAlan">
+                <label>Ücret Tipi</label>
+                <select id="guncelUcretTipi">
+                    <option value="Gunluk">Günlük</option>
+                    <option value="Saatlik">Saatlik</option>
+                    <option value="Aylik">Aylık</option>
+                </select>
+            </div>
+            <div class="formAlan">
+                <label>Ücret (₺)</label>
+                <input type="number" id="guncelUcretTutari" step="0.01" min="0" value="0" />
+            </div>
+            <div class="formAlan">
                 <label>Durum</label>
                 <select id="guncelCalismaDurumu">
                     <option value="true">Aktif</option>
@@ -108,17 +127,6 @@
         </div>
     </div>
    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     
     
     <script src="toast.js"></script>
@@ -132,7 +140,7 @@
             tablo.innerHTML = '';
 
             if (personeller.length === 0) {
-                tablo.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#95a5a6; padding:30px;">Kayıtlı personel bulunamadı.</td></tr>';
+                tablo.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#95a5a6; padding:30px;">Kayıtlı personel bulunamadı.</td></tr>';
                 return;
             }
 
@@ -141,7 +149,8 @@
                 satir.innerHTML =
                     '<td>' + personel.personelNo + '</td>' +
                     '<td>' + personel.adSoyad + '</td>' +
-                    '<td>' + personel.gorev + '</td>' +
+                '<td>' + personel.gorev + '</td>' +
+                '<td>' + ucretBicim(personel.ucretTipi, personel.ucretTutari) + '</td>' +
                     '<td>' + (personel.calismaDurumu
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
@@ -177,6 +186,8 @@
             document.getElementById('guncelPersonelNo').value = personel.personelNo;
             document.getElementById('guncelAdSoyad').value = personel.adSoyad;
             document.getElementById('guncelGorev').value = personel.gorev;
+            document.getElementById('guncelUcretTipi').value = personel.ucretTipi;
+            document.getElementById('guncelUcretTutari').value = personel.ucretTutari;
             document.getElementById('guncelCalismaDurumu').value = personel.calismaDurumu ? 'true' : 'false';
 
             kutuyaKaydir('guncelAlanKutusu', 'guncelPersonelNo');
@@ -206,7 +217,9 @@
                 personelNo: personelNo,
                 adSoyad: adSoyad,
                 gorev: document.getElementById('yeniGorev').value,
-                calismaDurumu: document.getElementById('yeniCalismaDurumu').value === 'true'
+                calismaDurumu: document.getElementById('yeniCalismaDurumu').value === 'true',
+                ucretTipi: document.getElementById('yeniUcretTipi').value,
+                ucretTutari: parseFloat(document.getElementById('yeniUcretTutari').value) || 0
             };
 
             const cevap = await fetch('/api/personeller', {
@@ -223,21 +236,22 @@
             const adSoyad = document.getElementById('guncelAdSoyad').value;
 
             if (personelNo === '') {
-                toastGoster('Personel numarası boş olamaz.', false);
-                alanHatali('yeniPersonelNo');
+                toastGoster('Önce tablodan bir personel seçin.', false);
                 return;
             }
 
             if (adSoyad === '') {
                 toastGoster('Ad soyad boş olamaz.', false);
-                alanHatali('yeniAdSoyad');
+                alanHatali('guncelAdSoyad');
                 return;
             }
 
             const istek = {
                 adSoyad: adSoyad,
                 gorev: document.getElementById('guncelGorev').value,
-                calismaDurumu: document.getElementById('guncelCalismaDurumu').value === 'true'
+                calismaDurumu: document.getElementById('guncelCalismaDurumu').value === 'true',
+                ucretTipi: document.getElementById('guncelUcretTipi').value,
+                ucretTutari: parseFloat(document.getElementById('guncelUcretTutari').value) || 0
             };
 
             const cevap = await fetch('/api/personeller/' + personelNo, {
@@ -265,13 +279,25 @@
             }
         }
        
-        setTimeout(() => {
-            if (typeof aktifKullanici !== 'undefined' && aktifKullanici !== null) {
-                if (aktifKullanici.rol === 'Admin' || aktifKullanici.rol === 'IK') {
-                    document.getElementById('btnProgramOlustur').style.display = 'inline-block';
-                }
+        function oturumHazir() {
+            if (aktifKullanici.rol === 'Admin' || aktifKullanici.rol === 'IK') {
+                document.getElementById('btnProgramOlustur').style.display = 'inline-block';
             }
-        }, 600); 
+        }
+        const ucretTipiAdlari = {
+            'Saatlik': '/saat',
+            'Gunluk': '/gün',
+            'Aylik': '/ay'
+        };
+
+        function ucretBicim(tip, tutar) {
+            if (tutar === 0) {
+                return '<span style="color:#95a5a6;">Tanımsız</span>';
+            }
+
+            return Number(tutar).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) +
+                ' ₺<span style="font-size:11px; color:#7f8c8d;">' + (ucretTipiAdlari[tip] || '') + '</span>';
+        }
         personelleriGetir();
     </script>
 </body>

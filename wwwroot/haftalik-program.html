@@ -43,6 +43,14 @@
                 cursor: not-allowed;
             }
 
+            select.vardiya-secici.kilitli {
+                background-color: #e5e7eb !important;
+                color: #9ca3af !important;
+                border-color: #d1d5db !important;
+                cursor: not-allowed;
+                opacity: 1;
+            }
+
         .renk-izinli {
             background-color: #fee2e2;
             color: #991b1b;
@@ -77,25 +85,126 @@
             font-size: 14px;
             font-weight: 500;
         }
-        select.vardiya-secici.kilitli {
-            background-color: #e5e7eb !important;
-            color: #9ca3af !important;
-            border-color: #d1d5db !important;
-            cursor: not-allowed;
-            opacity: 1;
+
+        .ozet-baslik {
+            color: #2c3e50;
+            margin-top: 24px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        #ozetKutulari {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-top: 15px;
+        }
+
+        .ozet-kart {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 150px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            flex: 1;
+            border-top: 4px solid #3498db;
+        }
+
+        .ozet-gun {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .ozet-satir {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #5d6d7e;
+        }
+
+        .ozet-deger {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .kart-yogun {
+            border-top-color: #e74c3c;
+        }
+
+        .kart-normal {
+            border-top-color: #f39c12;
+        }
+
+        .kart-sakin {
+            border-top-color: #27ae60;
+        }
+
+        .ozet-eksik {
+            color: #c0392b !important;
+        }
+        .ozet-kart {
+            min-width: 210px;
+        }
+
+        .vardiya-blok {
+            padding: 10px 0;
+            border-bottom: 1px dashed #ecf0f1;
+        }
+
+            .vardiya-blok:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+        .vardiya-baslik {
+            font-size: 13px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .vardiya-bilgi {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .vardiya-kadro {
+            display: flex;
+            gap: 10px;
+            font-size: 13px;
+            color: #5d6d7e;
+            margin-bottom: 8px;
+        }
+
+        .vardiya-durum {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 5px;
+            line-height: 1.4;
+        }
+
+        .durum-tamam {
+            background: #eafaf1;
+            color: #1e8449;
+        }
+
+        .durum-eksik {
+            background: #fdedec;
+            color: #b03a2e;
         }
     </style>
 </head>
 <body>
     <div class="ustMenu">
-        <a href="index.html">Ana Sayfa</a>
-        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
-        <a href="rezervasyonlar.html">Rezervasyonlar</a>
-        <a href="masalar.html">Masalar</a>
-        <a href="masa-haritasi.html">Masa Haritası</a>
-        <a href="personeller.html">Personeller</a>
-        <a href="haftalik-program.html" class="aktif">📅 Haftalık Program</a>
-        <a href="yonetim.html">Yönetim</a>
+       
     </div>
 
     <div style="padding: 20px; max-width: 1200px; margin: auto;">
@@ -103,7 +212,7 @@
             <h1 style="color: #2c3e50; margin: 0;">📅 Haftalık Çalışma Programı</h1>
             <div>
                 <input type="date" id="haftaSecici" onchange="haftaDegisti()" />
-                <button onclick="otomatikDoldur()" class="btn-rastgele">🎲 Rastgele Doldur</button>
+                <button onclick="otomatikDoldur()" class="btn-rastgele">🎲 Akıllı Doldur</button>
                 <button onclick="programiKaydet()" class="btn-kaydet">💾 Programı Kaydet</button>
             </div>
         </div>
@@ -111,6 +220,9 @@
         <div id="gecmisUyari">
             ⚠️ Geçmiş haftaların programı yalnızca görüntülenebilir, düzenlenemez.
         </div>
+
+        <h3 class="ozet-baslik">📊 Günlük Yoğunluk ve Kadro Özeti</h3>
+        <div id="ozetKutulari"></div>
 
         <table class="program-tablo">
             <thead>
@@ -135,7 +247,23 @@
     <script src="oturum.js"></script>
     <script>
         const gunler = ['Pazartesi', 'Sali', 'Carsamba', 'Persembe', 'Cuma', 'Cumartesi', 'Pazar'];
+        const gunAdlari = { 'Pazartesi': 'Pazartesi', 'Sali': 'Salı', 'Carsamba': 'Çarşamba', 'Persembe': 'Perşembe', 'Cuma': 'Cuma', 'Cumartesi': 'Cumartesi', 'Pazar': 'Pazar' };
         const vardiyaSecenekleri = ["Seçiniz", "08:00 - 16:00", "16:00 - 00:00", "İzinli"];
+        let sabahMusteri = [0, 0, 0, 0, 0, 0, 0];
+        let aksamMusteri = [0, 0, 0, 0, 0, 0, 0];
+        let sabahRez = [0, 0, 0, 0, 0, 0, 0];
+        let aksamRez = [0, 0, 0, 0, 0, 0, 0];
+
+        const GARSON_BASINA_MUSTERI = 10;
+        const GARSON_BASINA_KOMI = 2;
+        const MUTFAK_BASINA_MUSTERI = 15;
+        const YOGUN_VARDIYA_SINIRI = 50;
+        const MIN_GARSON = 2;
+        const MIN_KOMI = 1;
+        const MIN_MUTFAK = 1;
+        const MIN_KARSILAMA = 1;
+        const MIN_KASA = 1;
+        let toplamKapasite = 0;
 
         function pazartesiyeCevir(tarihMetni) {
             const tarih = new Date(tarihMetni);
@@ -144,22 +272,115 @@
                 gun = 7;
             }
             tarih.setDate(tarih.getDate() - (gun - 1));
-            return tarih.toISOString().split('T')[0];
+
+            const yil = tarih.getFullYear();
+            const ay = String(tarih.getMonth() + 1).padStart(2, '0');
+            const gunNo = String(tarih.getDate()).padStart(2, '0');
+            return yil + '-' + ay + '-' + gunNo;
+        }
+
+        function bugunMetni() {
+            const bugun = new Date();
+            const yil = bugun.getFullYear();
+            const ay = String(bugun.getMonth() + 1).padStart(2, '0');
+            const gunNo = String(bugun.getDate()).padStart(2, '0');
+            return yil + '-' + ay + '-' + gunNo;
         }
 
         function secilenHafta() {
             const secici = document.getElementById('haftaSecici');
             if (secici.value === '') {
-                const bugun = new Date().toISOString().split('T')[0];
-                secici.value = pazartesiyeCevir(bugun);
+                secici.value = pazartesiyeCevir(bugunMetni());
             }
             return secici.value;
         }
 
         function haftaDegisti() {
             const secici = document.getElementById('haftaSecici');
+            if (secici.value === '') {
+                return;
+            }
             secici.value = pazartesiyeCevir(secici.value);
             programiYukle();
+        }
+
+        async function yogunlukYukle(hafta) {
+            const bos = [0, 0, 0, 0, 0, 0, 0];
+
+            const cevap = await fetch('/api/personeller/program-yogunluk?hafta=' + hafta);
+
+            if (!cevap.ok) {
+                sabahMusteri = bos.slice();
+                aksamMusteri = bos.slice();
+                sabahRez = bos.slice();
+                aksamRez = bos.slice();
+                return;
+            }
+
+            const veri = await cevap.json();
+            sabahMusteri = veri.sabahMusteri;
+            aksamMusteri = veri.aksamMusteri;
+            sabahRez = veri.sabahRezervasyon;
+            aksamRez = veri.aksamRezervasyon;
+        }
+
+        async function kapasiteYukle() {
+            const cevap = await fetch('/api/masalar');
+
+            if (!cevap.ok) {
+                toplamKapasite = 0;
+                return;
+            }
+
+            const masalar = await cevap.json();
+            toplamKapasite = masalar
+                .filter(m => m.aktiflik)
+                .reduce((toplam, m) => toplam + m.kapasite, 0);
+        }
+
+        async function programiYukle() {
+            const hafta = secilenHafta();
+
+            await yogunlukYukle(hafta);
+            await kapasiteYukle();
+
+            const cevap = await fetch('/api/personeller/program?hafta=' + hafta);
+
+            if (!cevap.ok) {
+                toastGoster('Program yüklenemedi.', false);
+                return;
+            }
+
+            const veri = await cevap.json();
+            tabloyuCiz(veri);
+        }
+
+        function tabloyuCiz(veri) {
+            const govde = document.getElementById('programGövdesi');
+            let html = '';
+
+            veri.forEach(satir => {
+                const gorev = satir.gorev || 'Belirtilmemiş';
+                const gorevKucuk = gorev.toString().toLowerCase();
+
+                html += `<tr data-personel="${satir.personel}" data-personel-no="${satir.personelNo}" data-gorev="${gorevKucuk}">
+                                <td style="font-weight: bold; color: #2c3e50; text-align: left;">
+                                    ${satir.personel}<br />
+                                    <span style="font-size:11px; color:#95a5a6; font-weight:400;">${gorev}</span>
+                                </td>`;
+
+                gunler.forEach(gun => {
+                    const kucukGun = gun.charAt(0).toLowerCase() + gun.slice(1);
+                    html += `<td>${selectOlustur(gun, satir[kucukGun])}</td>`;
+                });
+
+                html += `</tr>`;
+            });
+
+            govde.innerHTML = html;
+            renkleriGuncelle();
+            gecmisGunKontrol(secilenHafta());
+            ozetiGuncelle();
         }
 
         function selectOlustur(gun, seciliDeger) {
@@ -167,13 +388,14 @@
                 `<option value="${v}" ${v === seciliDeger ? 'selected' : ''}>${v}</option>`
             ).join('');
 
-            return `<select class="vardiya-secici" data-gun="${gun}" onchange="renkGuncelle(this)">${seceneklerHtml}</select>`;
+            return `<select class="vardiya-secici" data-gun="${gun}" onchange="renkGuncelle(this); ozetiGuncelle();">${seceneklerHtml}</select>`;
         }
 
         function renkGuncelle(selectElement) {
             if (selectElement.disabled) {
                 return;
             }
+
             selectElement.classList.remove('renk-izinli', 'renk-sabah', 'renk-aksam', 'renk-seciniz');
             const deger = selectElement.value;
 
@@ -192,9 +414,9 @@
             document.querySelectorAll('.vardiya-secici').forEach(select => renkGuncelle(select));
         }
 
-        function gecmisHaftaKontrol(hafta) {
-            const bugunMetni = new Date().toISOString().split('T')[0];
-            const buHafta = pazartesiyeCevir(bugunMetni);
+        function gecmisGunKontrol(hafta) {
+            const bugun = bugunMetni();
+            const buHafta = pazartesiyeCevir(bugun);
 
             const gecmisHafta = hafta < buHafta;
             const gelecekHafta = hafta > buHafta;
@@ -208,13 +430,19 @@
                     } else if (!gelecekHafta) {
                         const gunTarihi = new Date(hafta);
                         gunTarihi.setDate(gunTarihi.getDate() + index);
-                        const gunMetni = gunTarihi.toISOString().split('T')[0];
-                        kilitli = gunMetni < bugunMetni;
+
+                        const yil = gunTarihi.getFullYear();
+                        const ay = String(gunTarihi.getMonth() + 1).padStart(2, '0');
+                        const gunNo = String(gunTarihi.getDate()).padStart(2, '0');
+                        const gunMetni = yil + '-' + ay + '-' + gunNo;
+
+                        kilitli = gunMetni < bugun;
                     }
 
                     select.disabled = kilitli;
 
                     if (kilitli) {
+                        select.classList.remove('renk-izinli', 'renk-sabah', 'renk-aksam', 'renk-seciniz');
                         select.classList.add('kilitli');
                     } else {
                         select.classList.remove('kilitli');
@@ -227,64 +455,251 @@
             document.getElementById('gecmisUyari').style.display = gecmisHafta ? 'block' : 'none';
         }
 
-        async function programiYukle() {
-            const hafta = secilenHafta();
-            const cevap = await fetch('/api/personeller/program?hafta=' + hafta);
+        function gerekliKadro(musteri) {
+            const garson = Math.max(MIN_GARSON, Math.ceil(musteri / GARSON_BASINA_MUSTERI));
+            const komi = Math.max(MIN_KOMI, Math.ceil(garson / GARSON_BASINA_KOMI));
+            const mutfak = Math.max(MIN_MUTFAK, Math.ceil(musteri / MUTFAK_BASINA_MUSTERI));
 
-            if (!cevap.ok) {
-                toastGoster('Program yüklenemedi.', false);
-                return;
-            }
+            const yogunMu = musteri > YOGUN_VARDIYA_SINIRI;
 
-            const veri = await cevap.json();
-            const govde = document.getElementById('programGövdesi');
-            let html = '';
+            const karsilama = yogunMu ? 2 : MIN_KARSILAMA;
+            const kasa = yogunMu ? 2 : MIN_KASA;
 
-            veri.forEach(satir => {
-                html += `<tr data-personel="${satir.personel}" data-personel-no="${satir.personelNo}">
-                                <td style="font-weight: bold; color: #2c3e50;">${satir.personel}</td>`;
+            return {
+                garson: garson,
+                komi: komi,
+                mutfak: mutfak,
+                karsilama: karsilama,
+                kasa: kasa
+            };
+        }
 
-                gunler.forEach(gun => {
-                    const kucukGun = gun.charAt(0).toLowerCase() + gun.slice(1);
-                    html += `<td>${selectOlustur(gun, satir[kucukGun])}</td>`;
-                });
+        function vardiyaKadrosunuSay(gun, vardiyaDegeri) {
+            const sayim = { garson: 0, komi: 0, mutfak: 0, karsilama: 0, kasa: 0, toplam: 0 };
 
-                html += `</tr>`;
+            document.querySelectorAll('#programGövdesi tr').forEach(satir => {
+                const gorev = satir.getAttribute('data-gorev') || '';
+                const select = satir.querySelector(`select[data-gun="${gun}"]`);
+
+                if (select === null || select.value !== vardiyaDegeri) {
+                    return;
+                }
+
+                sayim.toplam++;
+
+                if (gorev.includes('garson')) {
+                    sayim.garson++;
+                } else if (gorev.includes('komi')) {
+                    sayim.komi++;
+                } else if (gorev.includes('mutfak')) {
+                    sayim.mutfak++;
+                } else if (gorev.includes('karsilama')) {
+                    sayim.karsilama++;
+                } else if (gorev.includes('kasa')) {
+                    sayim.kasa++;
+                }
             });
 
-            govde.innerHTML = html;
-            renkleriGuncelle();
-            gecmisHaftaKontrol(hafta);
+            return sayim;
+        }
+
+        function ozetiGuncelle() {
+            const kutularAlan = document.getElementById('ozetKutulari');
+            let html = '';
+
+            gunler.forEach((gun, gunIndex) => {
+                const sabahBlok = vardiyaBloguCiz(gun, gunIndex, 'sabah');
+                const aksamBlok = vardiyaBloguCiz(gun, gunIndex, 'aksam');
+
+                const gunlukMusteri = sabahMusteri[gunIndex] + aksamMusteri[gunIndex];
+
+                const gunlukKapasite = toplamKapasite * 2;
+
+                const doluluk = gunlukKapasite === 0 ? 0 : (gunlukMusteri / gunlukKapasite) * 100;
+
+                let durumClass = 'kart-sakin';
+                if (doluluk >= 75) {
+                    durumClass = 'kart-yogun';
+                } else if (doluluk >= 40) {
+                    durumClass = 'kart-normal';
+                }
+
+                html += `
+            <div class="ozet-kart ${durumClass}">
+                <div class="ozet-gun">${gunAdlari[gun]}</div>
+                ${sabahBlok}
+                ${aksamBlok}
+            </div>`;
+            });
+
+            kutularAlan.innerHTML = html;
+        }
+
+        function vardiyaBloguCiz(gun, gunIndex, tip) {
+            const sabahMi = tip === 'sabah';
+            const vardiyaDegeri = sabahMi ? '08:00 - 16:00' : '16:00 - 00:00';
+            const musteri = sabahMi ? sabahMusteri[gunIndex] : aksamMusteri[gunIndex];
+            const rez = sabahMi ? sabahRez[gunIndex] : aksamRez[gunIndex];
+            const etiket = sabahMi ? '☀️ Sabah' : '🌙 Akşam';
+
+            const gerekli = gerekliKadro(musteri);
+            const mevcut = vardiyaKadrosunuSay(gun, vardiyaDegeri);
+
+            const eksikler = [];
+
+            if (mevcut.garson < gerekli.garson) {
+                eksikler.push((gerekli.garson - mevcut.garson) + ' garson');
+            }
+            if (mevcut.komi < gerekli.komi) {
+                eksikler.push((gerekli.komi - mevcut.komi) + ' komi');
+            }
+            if (mevcut.mutfak < gerekli.mutfak) {
+                eksikler.push((gerekli.mutfak - mevcut.mutfak) + ' mutfak');
+            }
+            if (mevcut.karsilama < gerekli.karsilama) {
+                eksikler.push((gerekli.karsilama - mevcut.karsilama) + ' karşılama');
+            }
+            if (mevcut.kasa < gerekli.kasa) {
+                eksikler.push((gerekli.kasa - mevcut.kasa) + ' kasa');
+            }
+
+            let durumHtml;
+
+            if (eksikler.length === 0) {
+                durumHtml = '<div class="vardiya-durum durum-tamam">✓ Kadro yeterli</div>';
+            } else {
+                durumHtml = '<div class="vardiya-durum durum-eksik">⚠ Eksik: ' + eksikler.join(', ') + '</div>';
+            }
+
+            return `
+        <div class="vardiya-blok">
+            <div class="vardiya-baslik">${etiket}</div>
+            <div class="vardiya-bilgi">${rez} rezervasyon · ${musteri} kişi</div>
+            <div class="vardiya-kadro">
+                <span title="Garson">🍽️ ${mevcut.garson}</span>
+                <span title="Komi">🧺 ${mevcut.komi}</span>
+                <span title="Mutfak">🍳 ${mevcut.mutfak}</span>
+                <span title="Karşılama">🙋 ${mevcut.karsilama}</span>
+                <span title="Kasa">💳 ${mevcut.kasa}</span>
+            </div>
+            ${durumHtml}
+        </div>`;
         }
 
         function otomatikDoldur() {
-            const satirlar = document.querySelectorAll('#programGövdesi tr');
+            const satirlar = Array.from(document.querySelectorAll('#programGövdesi tr'));
+
+            const gorevGruplari = {
+                garson: [],
+                komi: [],
+                mutfak: [],
+                karsilama: [],
+                kasa: [],
+                diger: []
+            };
 
             satirlar.forEach(satir => {
-                const selectler = satir.querySelectorAll('select');
-                const izinGunleri = [];
+                const gorev = satir.getAttribute('data-gorev') || '';
 
-                while (izinGunleri.length < 2) {
-                    const rastgeleGun = Math.floor(Math.random() * 7);
-                    if (!izinGunleri.includes(rastgeleGun)) {
-                        izinGunleri.push(rastgeleGun);
-                    }
+                if (gorev.includes('garson')) {
+                    gorevGruplari.garson.push(satir);
+                } else if (gorev.includes('komi')) {
+                    gorevGruplari.komi.push(satir);
+                } else if (gorev.includes('mutfak')) {
+                    gorevGruplari.mutfak.push(satir);
+                } else if (gorev.includes('karsilama')) {
+                    gorevGruplari.karsilama.push(satir);
+                } else if (gorev.includes('kasa')) {
+                    gorevGruplari.kasa.push(satir);
+                } else {
+                    gorevGruplari.diger.push(satir);
                 }
+            });
 
-                selectler.forEach((select, index) => {
+            const izinSayaci = new Map();
+            satirlar.forEach(satir => izinSayaci.set(satir, 0));
+
+            const planlar = new Map();
+            satirlar.forEach(satir => planlar.set(satir, new Array(7).fill(null)));
+
+            const gunSirasi = gunler
+                .map((gun, index) => ({ index: index, toplam: sabahMusteri[index] + aksamMusteri[index] }))
+                .sort((a, b) => b.toplam - a.toplam)
+                .map(g => g.index);
+
+            gunSirasi.forEach(gunIndex => {
+                const sabahIhtiyac = gerekliKadro(sabahMusteri[gunIndex]);
+                const aksamIhtiyac = gerekliKadro(aksamMusteri[gunIndex]);
+
+                const gunlukAtananlar = new Set();
+
+                vardiyayaAta(gorevGruplari, 'garson', sabahIhtiyac.garson, gunIndex, '08:00 - 16:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'komi', sabahIhtiyac.komi, gunIndex, '08:00 - 16:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'mutfak', sabahIhtiyac.mutfak, gunIndex, '08:00 - 16:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'karsilama', sabahIhtiyac.karsilama, gunIndex, '08:00 - 16:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'kasa', sabahIhtiyac.kasa, gunIndex, '08:00 - 16:00', planlar, izinSayaci, gunlukAtananlar);
+
+                vardiyayaAta(gorevGruplari, 'garson', aksamIhtiyac.garson, gunIndex, '16:00 - 00:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'komi', aksamIhtiyac.komi, gunIndex, '16:00 - 00:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'mutfak', aksamIhtiyac.mutfak, gunIndex, '16:00 - 00:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'karsilama', aksamIhtiyac.karsilama, gunIndex, '16:00 - 00:00', planlar, izinSayaci, gunlukAtananlar);
+                vardiyayaAta(gorevGruplari, 'kasa', aksamIhtiyac.kasa, gunIndex, '16:00 - 00:00', planlar, izinSayaci, gunlukAtananlar);
+
+                satirlar.forEach(satir => {
+                    const plan = planlar.get(satir);
+
+                    if (plan[gunIndex] === null) {
+                        plan[gunIndex] = 'İzinli';
+                        izinSayaci.set(satir, izinSayaci.get(satir) + 1);
+                    }
+                });
+            });
+
+            satirlar.forEach(satir => {
+                const plan = planlar.get(satir);
+                const selectler = satir.querySelectorAll('select');
+
+                selectler.forEach((select, gunIndex) => {
                     if (select.disabled) {
                         return;
                     }
-                    if (izinGunleri.includes(index)) {
-                        select.value = "İzinli";
-                    } else {
-                        select.value = Math.random() > 0.5 ? "08:00 - 16:00" : "16:00 - 00:00";
-                    }
+
+                    select.value = plan[gunIndex] === null ? 'İzinli' : plan[gunIndex];
                     renkGuncelle(select);
                 });
             });
 
-            toastGoster('Personellere 2\'şer gün izin olacak şekilde rastgele dolduruldu.', true);
+            ozetiGuncelle();
+            toastGoster('Kadro, vardiya bazlı ihtiyaca göre optimize edildi.', true);
+        }
+
+        function vardiyayaAta(gruplar, gorevAdi, adet, gunIndex, vardiyaDegeri, planlar, izinSayaci, gunlukAtananlar) {
+            const aday = gruplar[gorevAdi];
+
+            if (aday === undefined || aday.length === 0) {
+                return;
+            }
+
+            const uygunlar = aday
+                .filter(satir => !gunlukAtananlar.has(satir))
+                .filter(satir => planlar.get(satir)[gunIndex] === null)
+                .filter(satir => {
+                    const select = satir.querySelectorAll('select')[gunIndex];
+                    return select !== undefined && !select.disabled;
+                })
+                .sort((a, b) => izinSayaci.get(b) - izinSayaci.get(a));
+
+            let atanan = 0;
+
+            for (const satir of uygunlar) {
+                if (atanan >= adet) {
+                    break;
+                }
+
+                planlar.get(satir)[gunIndex] = vardiyaDegeri;
+                gunlukAtananlar.add(satir);
+                atanan++;
+            }
         }
 
         async function programiKaydet() {

@@ -8,14 +8,7 @@
 </head>
 <body>
     <div class="ustMenu">
-        <a href="index.html">Ana Sayfa</a>
-        <a href="yeni-rezervasyon.html" class="aktif">Yeni Rezervasyon</a>
-        <a href="rezervasyonlar.html">Rezervasyonlar</a>
-        <a href="masalar.html">Masalar</a>
-        <a href="masa-haritasi.html">Masa Haritası</a>
-        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
-        <a href="personeller.html">Personeller</a>
-        <a href="yonetim.html">Yönetim</a>
+       
     </div>
 
     <h1 style="text-align: center; margin-top: 20px;">Yeni Rezervasyon Oluştur</h1>
@@ -29,27 +22,35 @@
 
         <label>Kişi Sayısı:</label><br />
         <input type="number" id="kisiSayisi" min="1" max="4" onchange="uygunMasalariGetir()" style="width: 100%; padding: 8px; margin-top: 5px;" /><br />
-        <i style="font-size: 13px; color: #c0392b;">*Kişi sayısı maksimum 4 kişi olarak belirtilebilir.</i><br /><br />
+        <span style="font-size:13px; color:#7f8c8d;">Kişi sayısına uygun masa yoksa alternatif saatler önerilir.</span><br /><br />
 
         <label>Tarih ve Saat:</label><br />
         <input type="datetime-local" id="rezZaman" onchange="uygunMasalariGetir()" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
 
         <label>Özel Not:</label><br />
         <input type="text" id="ozelNot" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
-
+        <label>Rezervasyon Kaynağı:</label><br />
+        <select id="kaynak" style="width:100%; padding:8px; margin-bottom:20px;">
+            <option value="Telefon">📞 Telefon</option>
+            <option value="YuruyerekGelen">🚶 Yürüyerek Gelen</option>
+            <option value="Web">🌐 Web Sitesi</option>
+            <option value="Uygulama">📱 Uygulama</option>
+            <option value="SosyalMedya">💬 Sosyal Medya</option>
+            <option value="Diger">Diğer</option>
+        </select>
         <label>Uygun Masalar:</label><br />
         <select id="masaSecimListesi" style="width: 100%; padding: 8px; margin-top: 5px; margin-bottom: 20px;">
             <option value="">Lütfen önce kişi sayısı ve tarih seçin</option>
         </select><br />
-       
 
-                 <div id="alternatifKutu" style="display:none;">
-                     <h3>Alternatif Saatler</h3>
-                     <p style="font-size:14px; color:#5d6d7e; margin-bottom:12px;">
-                         Seçtiğiniz saatte yer bulunmuyor. Aşağıdaki saatlerde masa müsait:
-                     </p>
-                     <div id="alternatifListe"></div>
-                 </div>
+
+        <div id="alternatifKutu" style="display:none;">
+            <h3>Alternatif Saatler</h3>
+            <p style="font-size:14px; color:#5d6d7e; margin-bottom:12px;">
+                Seçtiğiniz saatte yer bulunmuyor. Aşağıdaki saatlerde masa müsait:
+            </p>
+            <div id="alternatifListe"></div>
+        </div>
 
         <button onclick="rezervasyonOlustur()" style="width: 100%; padding: 12px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">Rezervasyon Oluştur</button>
     </div>
@@ -82,7 +83,7 @@
             const masalar = await cevap.json();
 
             if (masalar.length === 0) {
-                liste.innerHTML = '<option value="">Bu saat için uygun masa bulunmuyor</option>';
+                liste.innerHTML = '<option value="">' + kisiSayisi + ' kişi için bu saatte uygun masa yok</option>';
                 alternatifleriGetir(kisiSayisi, zaman);
                 return;
             }
@@ -187,11 +188,6 @@
                 return;
             }
 
-            if (kisiSayisi > 4) {
-                toastGoster('Tek rezervasyonda en fazla 4 kişi seçilebilir.', false);
-                alanHatali('kisiSayisi');
-                return;
-            }
 
             if (rezZaman === '') {
                 toastGoster('Tarih ve saat seçilmelidir.', false);
@@ -207,19 +203,21 @@
             const secilenMasa = document.getElementById('masaSecimListesi').value;
 
             const istek = {
-                adSoyad: document.getElementById('adSoyad').value,
-                telNo: document.getElementById('telNo').value,
-                kisiSayisi: parseInt(document.getElementById('kisiSayisi').value),
-                rezZaman: document.getElementById('rezZaman').value,
+                adSoyad: adSoyad,
+                telNo: telNo,
+                kisiSayisi: kisiSayisi,
+                rezZaman: rezZaman,
                 ozelNot: document.getElementById('ozelNot').value,
-                secilenMasaNo: secilenMasa
+                secilenMasaNo: secilenMasa,
+                kaynak: document.getElementById('kaynak').value
             };
-
+            ekraniKilitle('Rezervasyon oluşturuluyor...');
             const cevap = await fetch('/api/rezervasyonlar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(istek)
             });
+            ekraniAc();
 
             if (cevap.ok) {
                 const rez = await cevap.json();

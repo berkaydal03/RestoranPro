@@ -10,5 +10,6 @@ namespace RestoranAPI.Models
         public DateTime RezZaman { get; set; }
         public string OzelNot { get; set; }
         public string SecilenMasaNo { get; set; }
+        public RezervasyonKaynagi Kaynak { get; set; }
     }
 }

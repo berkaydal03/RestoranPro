@@ -1,0 +1,1177 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Kasiyer Ekranı</title>
+    <link rel="stylesheet" href="stil.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <style>
+        .kasaDuzen {
+            display: grid;
+            grid-template-columns: minmax(320px, 420px) 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .kasaDuzen {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 18px;
+        }
+
+        .panelBaslik {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .masaIzgara {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+            gap: 10px;
+        }
+
+        .masaKart {
+            border: 2px solid #dfe4e8;
+            border-radius: 8px;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.12s;
+            background: #fff;
+        }
+
+            .masaKart:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            }
+
+            .masaKart.bos {
+                border-color: #a9dfbf;
+                background: #eafaf1;
+            }
+
+            .masaKart.dolu {
+                border-color: #f5b7b1;
+                background: #fdedec;
+            }
+
+            .masaKart.pasif {
+                border-color: #dfe4e8;
+                background: #f4f6f8;
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+
+            .masaKart.secili {
+                border-color: #2980b9;
+                box-shadow: 0 0 0 3px rgba(41,128,185,0.18);
+            }
+
+        .masaKartNo {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .masaKartAlt {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .masaKartTutar {
+            font-size: 12px;
+            font-weight: 700;
+            color: #c0392b;
+            margin-top: 3px;
+        }
+
+        .masaKartSure {
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .sureNormal {
+            color: #7f8c8d;
+        }
+
+        .sureUzun {
+            color: #b9770e;
+        }
+
+        .sureCokUzun {
+            color: #c0392b;
+        }
+
+        .durumEfsane {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .efsaneKutu {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: -1px;
+        }
+
+        .adisyonOzet {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .ozetHucre {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+            .ozetHucre .deger {
+                display: block;
+                font-size: 17px;
+                font-weight: 700;
+                color: #2c3e50;
+            }
+
+            .ozetHucre .etiket {
+                display: block;
+                font-size: 11px;
+                color: #7f8c8d;
+                margin-top: 3px;
+            }
+
+        .kalemListe {
+            max-height: 320px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .kalemSatir {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid #f4f6f8;
+        }
+
+            .kalemSatir:last-child {
+                border-bottom: none;
+            }
+
+        .kalemAd {
+            flex: 1;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .kalemAdet {
+            font-size: 13px;
+            color: #7f8c8d;
+            min-width: 52px;
+            text-align: right;
+        }
+
+        .kalemTutar {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 82px;
+            text-align: right;
+        }
+
+        .kalemIptalli {
+            opacity: 0.5;
+        }
+
+            .kalemIptalli .kalemAd {
+                text-decoration: line-through;
+            }
+
+        .kalemNot {
+            display: block;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        .menuIzgara {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+
+        .menuKart {
+            border: 1px solid #dfe4e8;
+            border-radius: 7px;
+            padding: 9px 8px;
+            cursor: pointer;
+            background: #fff;
+            text-align: left;
+            transition: border-color 0.12s, background 0.12s;
+        }
+
+            .menuKart:hover {
+                border-color: #2980b9;
+                background: #eaf4fb;
+            }
+
+        .menuKartAd {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+        }
+
+        .menuKartFiyat {
+            font-size: 12px;
+            color: #2980b9;
+            font-weight: 700;
+            display: block;
+            margin-top: 3px;
+        }
+
+        .bosDurumMetni {
+            text-align: center;
+            color: #95a5a6;
+            padding: 40px 16px;
+            font-size: 15px;
+        }
+
+        .btnMini {
+            padding: 5px 9px;
+            font-size: 12px;
+            background: #c0392b;
+        }
+
+            .btnMini:hover {
+                background: #96281b;
+            }
+
+        .toplamSatir {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #5d6d7e;
+        }
+
+            .toplamSatir.anaToplam {
+                border-top: 2px solid #ecf0f1;
+                margin-top: 6px;
+                padding-top: 12px;
+                font-size: 18px;
+                font-weight: 700;
+                color: #2c3e50;
+            }
+
+            .toplamSatir.kalan {
+                color: #c0392b;
+                font-weight: 700;
+            }
+        .masaKart.birlesik {
+            border-style: dashed;
+            border-width: 3px;
+        }
+
+        .masaKart.anaMasa {
+            border-style: solid;
+        }
+
+        .birlesikRozet {
+            display: inline-block;
+            font-size: 10px;
+            background: #8e44ad;
+            color: #fff;
+            padding: 1px 6px;
+            border-radius: 8px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .masaEtiketler {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .masaEtiket {
+            background: #eaf4fb;
+            color: #21618c;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .masaEtiketAna {
+            background: #2980b9;
+            color: #fff;
+        }
+
+        .etiketCikar {
+            cursor: pointer;
+            opacity: 0.7;
+            font-weight: 700;
+        }
+
+            .etiketCikar:hover {
+                opacity: 1;
+            }
+
+        .kapasiteUyari {
+            background: #fef5e7;
+            color: #b9770e;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .masaKartBolum {
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .ozetTiklanir {
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+
+            .ozetTiklanir:hover {
+                background: #eaf4fb;
+            }
+    </style>
+</head>
+<body>
+    <div class="ustMenu">
+       
+    </div>
+
+    <div class="sayfaBasligi">
+        <h1>Kasiyer Ekranı</h1>
+        <button onclick="tumunuYenile()">↻ Yenile</button>
+    </div>
+
+    <div class="kasaDuzen">
+        <div class="panel">
+            <div style="margin-bottom:12px;">
+                <select id="bolumFiltre" onchange="masalariCiz()" style="width:100%; margin:0;">
+                    <option value="">Tüm bölümler</option>
+                    <option value="Salon">🏠 Salon</option>
+                    <option value="Teras">🌤️ Teras</option>
+                    <option value="OzelAlan">⭐ Özel Alan</option>
+                </select>
+            </div>
+            <div class="panelBaslik">
+                <span>Masalar</span>
+                <span id="doluluk" style="font-size:13px; font-weight:600; color:#7f8c8d;"></span>
+            </div>
+
+            <div class="masaIzgara" id="masaIzgara"></div>
+
+            <div class="durumEfsane">
+                <span><span class="efsaneKutu" style="background:#eafaf1; border:1px solid #a9dfbf;"></span>Boş</span>
+                <span><span class="efsaneKutu" style="background:#fdedec; border:1px solid #f5b7b1;"></span>Dolu</span>
+                <span><span class="efsaneKutu" style="background:#f4f6f8; border:1px solid #dfe4e8;"></span>Pasif</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panelBaslik">
+                <span id="detayBaslik">Adisyon</span>
+                <span id="detayMasa" style="font-size:13px; font-weight:600; color:#7f8c8d;"></span>
+            </div>
+
+            <div id="detayAlan">
+                <div class="bosDurumMetni">Soldan bir masa seçin.</div>
+            </div>
+        </div>
+
+        <script src="toast.js"></script>
+
+
+    </div>
+
+    <script src="toast.js"></script>
+    <script src="oturum.js"></script>
+    <script>
+        let masalar = [];
+        let menuUrunleri = [];
+        let seciliMasaNo = null;
+        let acikAdisyon = null;
+        let acikKalemler = [];
+
+        function paraBicim(deger) {
+            return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        const bolumAdlari = {
+            'Salon': 'Salon',
+            'Teras': 'Teras',
+            'OzelAlan': 'Özel Alan'
+        };
+
+        const bolumIkonlari = {
+            'Salon': '🏠',
+            'Teras': '🌤️',
+            'OzelAlan': '⭐'
+        };
+
+        function bolumEtiketi(mekan) {
+            const ikon = bolumIkonlari[mekan] || '';
+            const ad = bolumAdlari[mekan] || mekan;
+            return ikon + ' ' + ad;
+        }
+
+        function sureSinifi(dakika) {
+            if (dakika >= 150) {
+                return 'sureCokUzun';
+            }
+            if (dakika >= 90) {
+                return 'sureUzun';
+            }
+            return 'sureNormal';
+        }
+
+        function sureMetni(dakika) {
+            if (dakika < 60) {
+                return dakika + ' dk';
+            }
+
+            const saat = Math.floor(dakika / 60);
+            const kalan = dakika % 60;
+            return saat + 's ' + kalan + 'dk';
+        }
+
+        async function masalariYukle() {
+            const cevap = await fetch('/api/masalar/durum');
+
+            if (!cevap.ok) {
+                toastGoster('Masa durumları yüklenemedi.', false);
+                return;
+            }
+
+            masalar = await cevap.json();
+            masalariCiz();
+        }
+
+        function masalariCiz() {
+            const izgara = document.getElementById('masaIzgara');
+            izgara.innerHTML = '';
+
+            const bolumSecim = document.getElementById('bolumFiltre').value;
+
+            const gosterilecekler = bolumSecim === ''
+                ? masalar
+                : masalar.filter(x => x.mekan === bolumSecim);
+
+            if (gosterilecekler.length === 0) {
+                izgara.innerHTML = '<div class="bosDurumMetni">Bu bölümde masa bulunmuyor.</div>';
+                document.getElementById('doluluk').textContent = '';
+                return;
+            }
+
+            let doluSayisi = 0;
+            let aktifSayisi = 0;
+
+            for (const m of gosterilecekler) {
+                let sinif = 'masaKart ';
+
+                if (!m.aktiflik) {
+                    sinif += 'pasif';
+                } else if (m.dolu) {
+                    sinif += 'dolu';
+                    doluSayisi++;
+
+                    if (m.birlesikMi) {
+                        sinif += m.anaMasaMi ? ' anaMasa' : ' birlesik';
+                    }
+                } else {
+                    sinif += 'bos';
+                }
+
+                if (m.aktiflik) {
+                    aktifSayisi++;
+                }
+
+                if (m.masaNo === seciliMasaNo) {
+                    sinif += ' secili';
+                }
+
+                const kart = document.createElement('div');
+                kart.className = sinif;
+
+                if (m.aktiflik) {
+                    kart.onclick = function () {
+                        masaSec(m.masaNo);
+                    };
+                }
+
+                let ic =
+                    '<div class="masaKartNo">' + m.masaNo + '</div>' +
+                    '<div class="masaKartBolum">' + bolumEtiketi(m.mekan) + '</div>' +
+                    '<div class="masaKartAlt">' + m.kapasite + ' kişilik</div>';
+
+                if (m.dolu) {
+                    if (m.birlesikMi) {
+                        ic += '<div class="birlesikRozet">' +
+                            (m.anaMasaMi ? 'ANA · ' : '') + m.bagliMasalar.length + ' masa</div>';
+                    }
+
+                    ic +=
+                        '<div class="masaKartTutar">' + paraBicim(m.toplamTutar) + '</div>' +
+                        '<div class="masaKartSure ' + sureSinifi(m.gecenDakika) + '">' +
+                        sureMetni(m.gecenDakika) + '</div>';
+                } else if (!m.aktiflik) {
+                    ic += '<div class="masaKartAlt">Pasif</div>';
+                }
+
+                kart.innerHTML = ic;
+                izgara.appendChild(kart);
+            }
+
+            document.getElementById('doluluk').textContent =
+                doluSayisi + ' / ' + aktifSayisi + ' dolu';
+        }
+
+        async function menuyuYukle() {
+            const cevap = await fetch('/api/menu/urunler?sayfaBoyutu=200');
+
+            if (!cevap.ok) {
+                return;
+            }
+
+            const sonuc = await cevap.json();
+            menuUrunleri = sonuc.kayitlar.filter(m => m.aktiflik);
+        }
+
+        async function masaSec(masaNo) {
+            seciliMasaNo = masaNo;
+            masalariCiz();
+            await detayYukle();
+        }
+
+        async function detayYukle() {
+            const alan = document.getElementById('detayAlan');
+            const masa = masalar.find(m => m.masaNo === seciliMasaNo);
+
+            const detayMasaAlani = document.getElementById('detayMasa');
+            if (detayMasaAlani !== null) {
+                detayMasaAlani.textContent = seciliMasaNo || '';
+            }
+
+            if (masa === undefined) {
+                alan.innerHTML = '<div class="bosDurumMetni">Soldan bir masa seçin.</div>';
+                return;
+            }
+
+            if (!masa.dolu) {
+                acikAdisyon = null;
+                acikKalemler = [];
+                document.getElementById('detayBaslik').textContent = 'Adisyon Aç';
+                bosMasaEkraniCiz(masa);
+                return;
+            }
+
+            const cevap = await fetch('/api/adisyon/masa/' + encodeURIComponent(seciliMasaNo));
+
+            if (!cevap.ok) {
+                alan.innerHTML = '<div class="bosDurumMetni">Adisyon bilgisi getirilemedi.</div>';
+                return;
+            }
+
+            const veri = await cevap.json();
+            acikAdisyon = veri.adisyon;
+            acikKalemler = veri.kalemler;
+
+            document.getElementById('detayBaslik').textContent = acikAdisyon.adisyonNo;
+            adisyonEkraniCiz();
+        }
+
+        function bosMasaEkraniCiz(masa) {
+            document.getElementById('detayAlan').innerHTML =
+                '<div class="formSatir" style="margin-bottom:16px;">' +
+                '<div class="formAlan">' +
+                '<label>Kişi Sayısı</label>' +
+                '<input type="number" id="acKisiSayisi" min="1" value="' + Math.min(masa.kapasite, 2) + '" />' +
+                '</div>' +
+                '<div class="formAlan">' +
+                '<label>Rezervasyon No (varsa)</label>' +
+                '<input type="text" id="acRezNo" placeholder="R-12" />' +
+                '</div>' +
+                '<div class="formAlan">' +
+                '<label>Açıklama</label>' +
+                '<input type="text" id="acAciklama" />' +
+                '</div>' +
+                '<button class="btnYesil" onclick="adisyonAc(this)">Adisyon Aç</button>' +
+                '</div>' +
+            '<p style="font-size:13px; color:#95a5a6;">' +
+            masa.masaNo + ' masası boş · <b>' + masa.kapasite + ' kişilik</b>.<br />' +
+            'Grup daha kalabalıksa: önce bu masanın kapasitesi kadar kişiyle adisyon açın, ' +
+            'ardından "+ Masa Ekle" ile masaları birleştirip kişi sayısını güncelleyin.</p>'
+        }
+
+        function adisyonEkraniCiz() {
+            const a = acikAdisyon;
+            const aktifKalemler = acikKalemler.filter(k => !k.iptalEdildi);
+
+            let html =
+                '<div class="adisyonOzet">' +
+                '<div class="ozetHucre ozetTiklanir" onclick="kisiSayisiSor()" title="Kişi sayısını düzenle">' +
+                '<span class="deger">' + a.kisiSayisi + ' <span style="font-size:12px; opacity:0.5;">✎</span></span>' +
+                '<span class="etiket">Kişi / ' + a.toplamKapasite + ' kapasite</span></div>' +
+                '<div class="ozetHucre"><span class="deger">' + sureMetni(a.gecenDakika) + '</span><span class="etiket">Süre</span></div>' +
+                '<div class="ozetHucre"><span class="deger">' + aktifKalemler.length + '</span><span class="etiket">Kalem</span></div>' +
+                '<div class="ozetHucre"><span class="deger">' + paraBicim(a.toplamTutar) + '</span><span class="etiket">Toplam</span></div>' +
+                '</div>';
+            if (a.bagliMasalar && a.bagliMasalar.length > 0) {
+                html += '<div class="masaEtiketler">';
+
+                for (let i = 0; i < a.bagliMasalar.length; i++) {
+                    const mNo = a.bagliMasalar[i];
+                    const anaMi = i === 0;
+
+                    html += '<span class="masaEtiket' + (anaMi ? ' masaEtiketAna' : '') + '">' +
+                        (anaMi ? '★ ' : '') + mNo +
+                        (anaMi ? '' : ' <span class="etiketCikar" onclick="masaCikar(\'' + mNo + '\')" title="Masayı ayır">✕</span>') +
+                        '</span>';
+                }
+
+                html += '<button class="btnKucuk" onclick="masaEkleSor()" style="padding:5px 12px;">+ Masa Ekle</button>';
+                html += '</div>';
+
+                if (a.kisiSayisi > a.toplamKapasite) {
+                    html += '<div class="kapasiteUyari">⚠ ' + a.kisiSayisi + ' kişi için toplam kapasite ' +
+                        a.toplamKapasite + '. Masa eklemeniz önerilir.</div>';
+                }
+            }
+            if (a.musteriAdi) {
+                html += '<p style="font-size:13px; color:#5d6d7e; margin-bottom:14px;">' +
+                    '👤 ' + a.musteriAdi + (a.rezNo ? ' · ' + a.rezNo : '') + '</p>';
+            }
+
+            html += '<div class="panelBaslik" style="font-size:14px;">Sipariş Kalemleri</div>';
+
+            if (acikKalemler.length === 0) {
+                html += '<div class="bosDurumMetni" style="padding:24px;">Henüz sipariş girilmedi.</div>';
+            } else {
+                html += '<div class="kalemListe">';
+
+                for (const k of acikKalemler) {
+                    html +=
+                        '<div class="kalemSatir' + (k.iptalEdildi ? ' kalemIptalli' : '') + '">' +
+                        '<span class="kalemAd">' + k.urunAdi +
+                        (k.aciklama ? '<span class="kalemNot">' + k.aciklama + '</span>' : '') +
+                        '</span>' +
+                        '<span class="kalemAdet">' + k.adet + ' × ' + paraBicim(k.birimFiyat) + '</span>' +
+                        '<span class="kalemTutar">' + paraBicim(k.toplamFiyat) + '</span>' +
+                        (k.iptalEdildi
+                            ? '<span class="rozet rozet-pasif">İptal</span>'
+                            : '<button class="btnMini" onclick="kalemIptal(' + k.kalemId + ')">Sil</button>') +
+                        '</div>';
+                }
+
+                html += '</div>';
+            }
+
+            html +=
+                '<div class="toplamSatir anaToplam"><span>Toplam</span><span>' + paraBicim(a.toplamTutar) + '</span></div>' +
+                '<div class="toplamSatir"><span>Ödenen</span><span>' + paraBicim(a.odenenTutar) + '</span></div>' +
+                '<div class="toplamSatir kalan"><span>Kalan</span><span>' + paraBicim(a.kalanTutar) + '</span></div>';
+
+            html += '<div class="panelBaslik" style="font-size:14px; margin-top:18px;">Ürün Ekle</div>';
+
+            if (menuUrunleri.length === 0) {
+                html += '<div class="bosDurumMetni" style="padding:20px;">Aktif menü ürünü bulunmuyor.</div>';
+            } else {
+                html += '<div class="menuIzgara">';
+
+                for (const m of menuUrunleri) {
+                    html +=
+                        '<div class="menuKart" onclick="kalemEkleSor(\'' + m.menuKodu + '\')">' +
+                        '<span class="menuKartAd">' + m.ad + '</span>' +
+                        '<span class="menuKartFiyat">' + paraBicim(m.satisFiyati) + '</span>' +
+                        '</div>';
+                }
+
+                html += '</div>';
+            }
+
+            html +=
+                '<div style="margin-top:18px; display:flex; gap:8px; flex-wrap:wrap;">' +
+                '<button class="btnYesil" onclick="odemeSor()">💳 Ödeme Al</button>' +
+                '<button onclick="adisyonKapat()"' + (a.kalanTutar > 0 ? ' disabled title="Önce ödemeyi tamamlayın"' : '') + '>Hesabı Kapat</button>' +
+                '</div>';
+
+            document.getElementById('detayAlan').innerHTML = html;
+        }
+
+        async function adisyonAc(buton) {
+            const kisiSayisi = parseInt(document.getElementById('acKisiSayisi').value);
+            const rezNo = document.getElementById('acRezNo').value.trim();
+            const aciklama = document.getElementById('acAciklama').value.trim();
+
+            if (isNaN(kisiSayisi) || kisiSayisi < 1) {
+                toastGoster('Kişi sayısı en az 1 olmalıdır.', false);
+                alanHatali('acKisiSayisi');
+                return;
+            }
+
+            butonuKilitle(buton, 'Açılıyor...');
+            ekraniKilitle('Adisyon açılıyor...');
+
+            const cevap = await fetch('/api/adisyon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    masaNo: seciliMasaNo,
+                    rezNo: rezNo === '' ? null : rezNo,
+                    kisiSayisi: kisiSayisi,
+                    aciklama: aciklama === '' ? null : aciklama
+                })
+            });
+
+            ekraniAc();
+            butonuAc(buton);
+
+            if (cevap.ok) {
+                const adisyon = await cevap.json();
+                toastGoster(adisyon.adisyonNo + ' açıldı.', true);
+                await tumunuYenile();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Adisyon açılamadı.' : hata, false);
+        }
+
+        function kisiSayisiSor() {
+            const arka = document.createElement('div');
+            arka.className = 'popupArka';
+
+            arka.innerHTML =
+                '<div class="popupKutu">' +
+                '<div class="popupBaslik">Kişi Sayısı</div>' +
+                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' +
+                'Masalar: <b>' + acikAdisyon.bagliMasalar.join(' + ') + '</b><br />' +
+                'Toplam kapasite: <b>' + acikAdisyon.toplamKapasite + ' kişi</b></p>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:20px;">' +
+                '<label>Kişi Sayısı</label>' +
+                '<input type="number" id="yeniKisi" min="1" value="' + acikAdisyon.kisiSayisi + '" style="width:100%;" />' +
+                '</div>' +
+                '<div class="onayButonlar">' +
+                '<button class="btnVazgec">Vazgeç</button>' +
+                '<button class="btnOnayla" style="background:#27ae60;">Güncelle</button>' +
+                '</div>' +
+                '</div>';
+
+            document.body.appendChild(arka);
+
+            const alan = arka.querySelector('#yeniKisi');
+            alan.focus();
+            alan.select();
+
+            alan.onkeydown = function (olay) {
+                if (olay.key === 'Enter') {
+                    arka.querySelector('.btnOnayla').click();
+                }
+            };
+
+            arka.querySelector('.btnVazgec').onclick = function () {
+                arka.remove();
+            };
+
+            arka.querySelector('.btnOnayla').onclick = async function () {
+                const kisi = parseInt(alan.value);
+
+                if (isNaN(kisi) || kisi < 1) {
+                    toastGoster('Kişi sayısı en az 1 olmalıdır.', false);
+                    return;
+                }
+
+                arka.remove();
+                await kisiSayisiGonder(kisi);
+            };
+        }
+
+        async function kisiSayisiGonder(kisi) {
+            ekraniKilitle('Güncelleniyor...');
+
+            const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/kisi-sayisi', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ kisiSayisi: kisi })
+            });
+
+            ekraniAc();
+
+            if (cevap.ok) {
+                toastGoster('Kişi sayısı ' + kisi + ' olarak güncellendi.', true);
+                await tumunuYenile();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Güncellenemedi.' : hata, false);
+        }
+
+        function masaEkleSor() {
+            const bosMasalar = masalar.filter(m => m.aktiflik && !m.dolu);
+
+            if (bosMasalar.length === 0) {
+                toastGoster('Birleştirilebilecek boş masa bulunmuyor.', false);
+                return;
+            }
+
+            let secenekler = '';
+
+            for (const m of bosMasalar) {
+                secenekler += '<option value="' + m.masaNo + '">' + m.masaNo + ' — ' +
+                    m.kapasite + ' kişilik, ' + m.mekan + '</option>';
+            }
+
+            const arka = document.createElement('div');
+            arka.className = 'popupArka';
+
+            arka.innerHTML =
+                '<div class="popupKutu">' +
+                '<div class="popupBaslik">Masa Birleştir</div>' +
+                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' +
+                'Mevcut kapasite: <b>' + acikAdisyon.toplamKapasite + ' kişi</b> · ' +
+                'Adisyondaki kişi sayısı: <b>' + acikAdisyon.kisiSayisi + '</b></p>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:20px;">' +
+                '<label>Eklenecek Masa</label>' +
+                '<select id="eklenecekMasa" style="width:100%;">' + secenekler + '</select>' +
+                '</div>' +
+                '<div class="onayButonlar">' +
+                '<button class="btnVazgec">Vazgeç</button>' +
+                '<button class="btnOnayla" style="background:#8e44ad;">Birleştir</button>' +
+                '</div>' +
+                '</div>';
+
+            document.body.appendChild(arka);
+
+            arka.querySelector('.btnVazgec').onclick = function () {
+                arka.remove();
+            };
+
+            arka.querySelector('.btnOnayla').onclick = async function () {
+                const masaNo = arka.querySelector('#eklenecekMasa').value;
+                arka.remove();
+                await masaEkleGonder(masaNo);
+            };
+        }
+
+        async function masaEkleGonder(masaNo) {
+            ekraniKilitle('Masa birleştiriliyor...');
+
+            const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/masa-ekle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ masaNo: masaNo })
+            });
+
+            ekraniAc();
+
+            if (cevap.ok) {
+                const sonuc = await cevap.json();
+                toastGoster('Masalar birleştirildi: ' + sonuc.masalar.join(' + ') +
+                    ' · Kapasite: ' + sonuc.toplamKapasite, true);
+                await tumunuYenile();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Birleştirilemedi.' : hata, false);
+        }
+
+        function masaCikar(masaNo) {
+            onayIste(masaNo + ' masasını bu adisyondan ayırmak istediğinize emin misiniz?', async function () {
+                ekraniKilitle('Masa ayrılıyor...');
+
+                const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/masa/' + encodeURIComponent(masaNo), {
+                    method: 'DELETE'
+                });
+
+                ekraniAc();
+
+                if (cevap.ok) {
+                    toastGoster(masaNo + ' masası ayrıldı.', true);
+                    await tumunuYenile();
+                    return;
+                }
+
+                const hata = await cevap.text();
+                toastGoster(hata.startsWith('{') ? 'Ayrılamadı.' : hata, false);
+            });
+        }
+
+        function kalemEkleSor(menuKodu) {
+            const urun = menuUrunleri.find(m => m.menuKodu === menuKodu);
+
+            if (urun === undefined) {
+                return;
+            }
+
+            const arka = document.createElement('div');
+            arka.className = 'popupArka';
+
+            arka.innerHTML =
+                '<div class="popupKutu">' +
+                '<div class="popupBaslik">' + urun.ad + '</div>' +
+                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' + paraBicim(urun.satisFiyati) + ' / porsiyon</p>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:12px;">' +
+                '<label>Adet</label>' +
+                '<input type="number" id="kalemAdet" min="1" step="1" value="1" style="width:100%;" />' +
+                '</div>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:20px;">' +
+                '<label>Not</label>' +
+                '<input type="text" id="kalemNot" placeholder="Örn: az acılı" style="width:100%;" />' +
+                '</div>' +
+                '<div class="onayButonlar">' +
+                '<button class="btnVazgec">Vazgeç</button>' +
+                '<button class="btnOnayla" style="background:#27ae60;">Ekle</button>' +
+                '</div>' +
+                '</div>';
+
+            document.body.appendChild(arka);
+
+            const adetAlani = arka.querySelector('#kalemAdet');
+            adetAlani.focus();
+            adetAlani.select();
+
+            adetAlani.onkeydown = function (olay) {
+                if (olay.key === 'Enter') {
+                    arka.querySelector('.btnOnayla').click();
+                }
+            };
+
+            arka.querySelector('.btnVazgec').onclick = function () {
+                arka.remove();
+            };
+
+            arka.querySelector('.btnOnayla').onclick = async function () {
+                const adet = parseInt(adetAlani.value);
+                const not = arka.querySelector('#kalemNot').value.trim();
+
+                if (isNaN(adet) || adet < 1) {
+                    toastGoster('Adet en az 1 olmalıdır.', false);
+                    return;
+                }
+
+                arka.remove();
+                await kalemEkle(menuKodu, adet, not);
+            };
+        }
+
+        async function kalemEkle(menuKodu, adet, not) {
+            ekraniKilitle('Sipariş ekleniyor...');
+
+            const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/kalem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    menuKodu: menuKodu,
+                    adet: adet,
+                    aciklama: not === '' ? null : not
+                })
+            });
+
+            ekraniAc();
+
+            if (cevap.ok) {
+                const sonuc = await cevap.json();
+                toastGoster('Sipariş eklendi. Toplam: ' + paraBicim(sonuc.toplamTutar), true);
+                await tumunuYenile();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Sipariş eklenemedi.' : hata, false);
+        }
+
+        function kalemIptal(kalemId) {
+            onayIste('Bu sipariş kalemini iptal etmek istediğinize emin misiniz? Kullanılan malzemeler stoğa geri eklenecek.', async function () {
+                ekraniKilitle('Kalem iptal ediliyor...');
+
+                const cevap = await fetch('/api/adisyon/kalem/' + kalemId, {
+                    method: 'DELETE'
+                });
+
+                ekraniAc();
+
+                if (cevap.ok) {
+                    const sonuc = await cevap.json();
+                    toastGoster('Kalem iptal edildi. Toplam: ' + paraBicim(sonuc.toplamTutar), true);
+                    await tumunuYenile();
+                    return;
+                }
+
+                const hata = await cevap.text();
+                toastGoster(hata.startsWith('{') ? 'İptal edilemedi.' : hata, false);
+            });
+        }
+
+        function odemeSor() {
+            if (acikAdisyon.kalanTutar <= 0) {
+                toastGoster('Bu adisyonun ödemesi tamamlanmış.', false);
+                return;
+            }
+
+            const arka = document.createElement('div');
+            arka.className = 'popupArka';
+
+            arka.innerHTML =
+                '<div class="popupKutu">' +
+                '<div class="popupBaslik">Ödeme Al</div>' +
+                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' +
+                'Kalan tutar: <b>' + paraBicim(acikAdisyon.kalanTutar) + '</b></p>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:12px;">' +
+                '<label>Tutar</label>' +
+                '<input type="number" id="odemeTutar" step="0.01" min="0.01" value="' + acikAdisyon.kalanTutar + '" style="width:100%;" />' +
+                '</div>' +
+                '<div class="formAlan" style="text-align:left; margin-bottom:20px;">' +
+                '<label>Ödeme Tipi</label>' +
+                '<select id="odemeTipi" style="width:100%;">' +
+                '<option value="Nakit">Nakit</option>' +
+                '<option value="KrediKarti">Kredi Kartı</option>' +
+                '<option value="YemekKarti">Yemek Kartı</option>' +
+                '<option value="Diger">Diğer</option>' +
+                '</select>' +
+                '</div>' +
+                '<div class="onayButonlar">' +
+                '<button class="btnVazgec">Vazgeç</button>' +
+                '<button class="btnOnayla" style="background:#27ae60;">Ödemeyi Al</button>' +
+                '</div>' +
+                '</div>';
+
+            document.body.appendChild(arka);
+
+            const tutarAlani = arka.querySelector('#odemeTutar');
+            tutarAlani.focus();
+            tutarAlani.select();
+
+            arka.querySelector('.btnVazgec').onclick = function () {
+                arka.remove();
+            };
+
+            arka.querySelector('.btnOnayla').onclick = async function () {
+                const tutar = parseFloat(tutarAlani.value);
+                const tip = arka.querySelector('#odemeTipi').value;
+
+                if (isNaN(tutar) || tutar <= 0) {
+                    toastGoster('Geçerli bir tutar girin.', false);
+                    return;
+                }
+
+                arka.remove();
+                await odemeGonder(tutar, tip);
+            };
+        }
+
+        async function odemeGonder(tutar, tip) {
+            ekraniKilitle('Ödeme alınıyor...');
+
+            const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/odeme', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tutar: tutar, odemeTipi: tip })
+            });
+
+            ekraniAc();
+
+            if (cevap.ok) {
+                const sonuc = await cevap.json();
+
+                if (sonuc.tamamlandiMi) {
+                    toastGoster('Ödeme tamamlandı. Hesabı kapatabilirsiniz.', true);
+                } else {
+                    toastGoster('Ödeme alındı. Kalan: ' + paraBicim(sonuc.kalanTutar), true);
+                }
+
+                await tumunuYenile();
+                return;
+            }
+
+            const hata = await cevap.text();
+            toastGoster(hata.startsWith('{') ? 'Ödeme alınamadı.' : hata, false);
+        }
+
+        function adisyonKapat() {
+            onayIste(acikAdisyon.adisyonNo + ' kapatılacak ve ' + acikAdisyon.masaNo + ' masası boşalacak. Onaylıyor musunuz?', async function () {
+                ekraniKilitle('Hesap kapatılıyor...');
+
+                const cevap = await fetch('/api/adisyon/' + acikAdisyon.adisyonNo + '/kapat', {
+                    method: 'POST'
+                });
+
+                ekraniAc();
+
+                if (cevap.ok) {
+                    const adisyon = await cevap.json();
+
+                    popupGoster('Hesap Kapatıldı', [
+                        { etiket: 'Adisyon No', deger: adisyon.adisyonNo },
+                        { etiket: 'Masa', deger: adisyon.masaNo },
+                        { etiket: 'Kişi Sayısı', deger: adisyon.kisiSayisi },
+                        { etiket: 'Toplam Tutar', deger: paraBicim(adisyon.toplamTutar) },
+                        { etiket: 'Oturma Süresi', deger: sureMetni(adisyon.gecenDakika) }
+                    ]);
+
+                    seciliMasaNo = null;
+                    await tumunuYenile();
+                    return;
+                }
+
+                const hata = await cevap.text();
+                toastGoster(hata.startsWith('{') ? 'Hesap kapatılamadı.' : hata, false);
+            });
+        }
+
+        async function tumunuYenile() {
+            await masalariYukle();
+            await detayYukle();
+        }
+
+        async function baslat() {
+            await menuyuYukle();
+            await masalariYukle();
+        }
+
+        baslat();
+        setInterval(masalariYukle, 60000);
+    </script>
+</body>
+</html>

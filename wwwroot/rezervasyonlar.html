@@ -8,16 +8,15 @@
 </head>
 <body>
     <div class="ustMenu">
-        <a href="index.html">Ana Sayfa</a>
-        <a href="yeni-rezervasyon.html">Yeni Rezervasyon</a>
-        <a href="rezervasyonlar.html" class="aktif">Rezervasyonlar</a>
-        <a href="masalar.html">Masalar</a>
-        <a href="masa-haritasi.html">Masa Haritası</a>
-        <a href="personeller.html">Personeller</a>
-        <a href="yonetim.html">Yönetim</a>
+       
     </div>
     <h1>Rezervasyon Listesi</h1>
     <div>
+        <div class="haftaGezinme">
+            <button class="haftaBtn" onclick="haftaKaydir(-1)">‹ Önceki Hafta</button>
+            <button class="haftaBtn haftaBtnOrta" onclick="buHafta()">Bu Hafta</button>
+            <button class="haftaBtn" onclick="haftaKaydir(1)">Sonraki Hafta ›</button>
+        </div>
         <label>Başlangıç:</label>
         <input type="date" id="filtreBaslangic" />
 
@@ -50,6 +49,7 @@
                 <th>Tarih</th>
                 <th>Saat</th>
                 <th>Masa</th>
+                <th>Kaynak</th>
                 <th>Durum</th>
                 <th>İşlem</th>
             </tr>
@@ -61,6 +61,22 @@
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
+        let aktifSayfa = 1;
+      
+
+        const kaynakBilgi = {
+            'Telefon': '📞 Telefon',
+            'Web': '🌐 Web',
+            'YuruyerekGelen': '🚶 Yürüyerek',
+            'Uygulama': '📱 Uygulama',
+            'SosyalMedya': '💬 Sosyal Medya',
+            'Diger': 'Diğer'
+        };
+
+        function kaynakEtiketi(kaynak) {
+            return '<span style="font-size:13px;">' + (kaynakBilgi[kaynak] || kaynak) + '</span>';
+        }
+       
         function durumRozeti(durum) {
             const siniflar = {
                 'Beklemede': 'rozet-bekleyen',
@@ -80,7 +96,77 @@
             };
             return '<span class="rozet ' + siniflar[durum] + '">' + yazilar[durum] + '</span>';
         }
-        let aktifSayfa = 1;
+       
+        function tariheCevir(tarih) {
+            const yil = tarih.getFullYear();
+            const ay = String(tarih.getMonth() + 1).padStart(2, '0');
+            const gun = String(tarih.getDate()).padStart(2, '0');
+            return yil + '-' + ay + '-' + gun;
+        }
+
+        function haftaninPazartesi(tarih) {
+            const kopya = new Date(tarih);
+            let gun = kopya.getDay();
+            if (gun === 0) {
+                gun = 7;
+            }
+            kopya.setDate(kopya.getDate() - (gun - 1));
+            return kopya;
+        }
+
+        function haftaAyarla(pazartesi) {
+            const pazar = new Date(pazartesi);
+            pazar.setDate(pazar.getDate() + 6);
+
+            document.getElementById('filtreBaslangic').value = tariheCevir(pazartesi);
+            document.getElementById('filtreBitis').value = tariheCevir(pazar);
+
+            aktifSayfa = 1;
+            rezervasyonlariGetir();
+        }
+
+        function buHafta() {
+            haftaAyarla(haftaninPazartesi(new Date()));
+            haftaEtiketiYaz();
+        }
+
+        function haftaKaydir(yon) {
+            const mevcut = document.getElementById('filtreBaslangic').value;
+
+            let temel;
+            if (mevcut === '') {
+                temel = haftaninPazartesi(new Date());
+            } else {
+                temel = haftaninPazartesi(new Date(mevcut));
+            }
+
+            temel.setDate(temel.getDate() + (yon * 7));
+            haftaAyarla(temel);
+            haftaEtiketiYaz();
+        }
+
+        function haftaEtiketiYaz() {
+            const baslangic = document.getElementById('filtreBaslangic').value;
+            const bitis = document.getElementById('filtreBitis').value;
+            const orta = document.querySelector('.haftaBtnOrta');
+
+            if (baslangic === '' || bitis === '') {
+                orta.textContent = 'Bu Hafta';
+                return;
+            }
+
+            const bas = new Date(baslangic);
+            const bit = new Date(bitis);
+            const buHaftaPzt = tariheCevir(haftaninPazartesi(new Date()));
+
+            if (baslangic === buHaftaPzt) {
+                orta.textContent = 'Bu Hafta';
+            } else {
+                orta.textContent = bas.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) +
+                    ' – ' +
+                    bit.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+            }
+        }
 
         async function rezervasyonlariGetir() {
             const baslangic = document.getElementById('filtreBaslangic').value;
@@ -111,7 +197,7 @@
             tablo.innerHTML = '';
 
             if (sonuc.kayitlar.length === 0) {
-                tablo.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#95a5a6; padding:30px;">Kayıt bulunamadı.</td></tr>';
+                tablo.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#95a5a6; padding:30px;">Kayıt bulunamadı.</td></tr>';
                 document.getElementById('sayfalama').innerHTML = '';
                 return;
             }
@@ -130,6 +216,7 @@
                     '<td>' + tarihMetni + '</td>' +
                     '<td>' + saatMetni + '</td>' +
                     '<td>' + (rez.atananMasaNo || '-') + '</td>' +
+                    '<td>' + kaynakEtiketi(rez.kaynak) + '</td>' +
                     '<td>' + durumRozeti(rez.rezDurum) + '</td>' +
                     '<td><a href="detay.html?rezNo=' + rez.rezNo + '">Detay</a></td>';
                 tablo.appendChild(satir);
@@ -175,7 +262,14 @@
             document.getElementById('filtreDurum').value = '';
             aktifSayfa = 1;
             rezervasyonlariGetir();
+            haftaEtiketiYaz();
         }
+
+
+        function kaynakEtiketi(kaynak) {
+            return '<span style="font-size:13px;">' + (kaynakBilgi[kaynak] || kaynak) + '</span>';
+        }
+
         rezervasyonlariGetir();
     </script>
 </body>

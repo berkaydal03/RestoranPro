@@ -22,7 +22,9 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var komut = new SqlCommand("SELECT PersonelNo, AdSoyad, Gorev, CalismaDurumu FROM Personeller", baglanti);
+                var komut = new SqlCommand(
+    "SELECT PersonelNo, AdSoyad, Gorev, CalismaDurumu, UcretTipi, UcretTutari FROM Personeller",
+    baglanti);
                 var okuyucu = komut.ExecuteReader();
 
                 while (okuyucu.Read())
@@ -32,7 +34,10 @@ namespace RestoranAPI.Depolar
                     personel.AdSoyad = okuyucu.GetString(1);
                     personel.gorev = (Gorev)okuyucu.GetInt32(2);
                     personel.CalismaDurumu = okuyucu.GetBoolean(3);
+                    personel.UcretTipi = (UcretTipi)okuyucu.GetInt32(4);
+                    personel.UcretTutari = okuyucu.GetDecimal(5);
                     personeller.Add(personel);
+                    
                 }
             }
 
@@ -45,7 +50,10 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var komut = new SqlCommand("SELECT PersonelNo, AdSoyad, Gorev, CalismaDurumu FROM Personeller WHERE PersonelNo = @personelNo", baglanti);
+                var komut = new SqlCommand(
+                    "SELECT PersonelNo, AdSoyad, Gorev, CalismaDurumu, UcretTipi, UcretTutari FROM Personeller WHERE PersonelNo = @personelNo",
+                    baglanti);
+
                 komut.Parameters.AddWithValue("@personelNo", personelNo);
 
                 var okuyucu = komut.ExecuteReader();
@@ -57,6 +65,8 @@ namespace RestoranAPI.Depolar
                     personel.AdSoyad = okuyucu.GetString(1);
                     personel.gorev = (Gorev)okuyucu.GetInt32(2);
                     personel.CalismaDurumu = okuyucu.GetBoolean(3);
+                    personel.UcretTipi = (UcretTipi)okuyucu.GetInt32(4);
+                    personel.UcretTutari = okuyucu.GetDecimal(5);
                     return personel;
                 }
             }
@@ -75,7 +85,12 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var komut = new SqlCommand("INSERT INTO Personeller (PersonelNo, AdSoyad, Gorev, CalismaDurumu) VALUES (@personelNo, @adSoyad, @gorev, @calismaDurumu)", baglanti);
+                var komut = new SqlCommand(
+    "INSERT INTO Personeller (PersonelNo, AdSoyad, Gorev, CalismaDurumu, UcretTipi, UcretTutari) VALUES (@personelNo, @adSoyad, @gorev, @calismaDurumu, @ucretTipi, @ucretTutari)",
+    baglanti);
+
+                komut.Parameters.AddWithValue("@ucretTipi", (int)personel.UcretTipi);
+                komut.Parameters.AddWithValue("@ucretTutari", personel.UcretTutari);
                 komut.Parameters.AddWithValue("@personelNo", personel.PersonelNo);
                 komut.Parameters.AddWithValue("@adSoyad", personel.AdSoyad);
                 komut.Parameters.AddWithValue("@gorev", (int)personel.gorev);
@@ -91,11 +106,16 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var komut = new SqlCommand("UPDATE Personeller SET AdSoyad = @adSoyad, Gorev = @gorev, CalismaDurumu = @calismaDurumu WHERE PersonelNo = @personelNo", baglanti);
+                var komut = new SqlCommand(
+    "UPDATE Personeller SET AdSoyad = @adSoyad, Gorev = @gorev, CalismaDurumu = @calismaDurumu, UcretTipi = @ucretTipi, UcretTutari = @ucretTutari WHERE PersonelNo = @personelNo",
+    baglanti);
+
                 komut.Parameters.AddWithValue("@personelNo", personel.PersonelNo);
                 komut.Parameters.AddWithValue("@adSoyad", personel.AdSoyad);
                 komut.Parameters.AddWithValue("@gorev", (int)personel.gorev);
                 komut.Parameters.AddWithValue("@calismaDurumu", personel.CalismaDurumu);
+                komut.Parameters.AddWithValue("@ucretTipi", (int)personel.UcretTipi);
+                komut.Parameters.AddWithValue("@ucretTutari", personel.UcretTutari);
 
                 komut.ExecuteNonQuery();
             }

@@ -102,11 +102,6 @@ namespace RestoranAPI.Controllers
                 return BadRequest("Kişi sayısı 0'dan büyük olmalıdır.");
             }
 
-            if (istek.KisiSayisi > 4)
-            {
-                return BadRequest("Tek rezervasyonda en fazla 4 kişi seçilebilir.");
-            }
-
             if (istek.RezZaman < DateTime.Now)
             {
                 return BadRequest("Geçmiş bir tarihe rezervasyon oluşturulamaz.");
@@ -115,7 +110,8 @@ namespace RestoranAPI.Controllers
             try
             {
                 Rezervasyon yeniRez = rezServisi.RezervasyonOlustur(
-    istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman, istek.OzelNot, istek.SecilenMasaNo);
+    istek.AdSoyad, istek.TelNo, istek.KisiSayisi, istek.RezZaman,
+    istek.OzelNot, istek.SecilenMasaNo, istek.Kaynak);
 
                 if (yeniRez == null)
                 {
@@ -123,8 +119,9 @@ namespace RestoranAPI.Controllers
                 }
 
                 audit.Yaz("Ekleme", "Rezervasyon", yeniRez.RezNo,
-                    yeniRez.AdSoyad + " adına " + yeniRez.KisiSayisi + " kişilik, " +
-                    yeniRez.RezZaman.ToString("dd.MM.yyyy HH:mm") + " saatinde, masa: " + yeniRez.AtananMasaNo);
+     yeniRez.AdSoyad + " adına " + yeniRez.KisiSayisi + " kişilik, " +
+     yeniRez.RezZaman.ToString("dd.MM.yyyy HH:mm") + " saatinde, masa: " + yeniRez.AtananMasaNo +
+     " · Kaynak: " + yeniRez.Kaynak);
 
                 return Ok(yeniRez);
             }
