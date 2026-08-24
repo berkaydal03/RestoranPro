@@ -75,6 +75,30 @@ services:
       start_period: 40s
     restart: unless-stopped
 
+  # ---------------------------------------------------------------------------
+  #  Gecelik otomatik yedek
+  #  Ayrı bir servis olarak çalışır; böylece kurulumun yapıldığı makine Windows
+  #  da olsa Linux da olsa aynı şekilde işler (host tarafında zamanlanmış görev
+  #  ayarlamaya gerek kalmaz).
+  # ---------------------------------------------------------------------------
+  yedekleyici:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/bin/bash", "/betikler/otomatik-yedek.sh"]
+    environment:
+      MSSQL_SA_PASSWORD: ${SA_SIFRE:?".env dosyasinda SA_SIFRE tanimli olmali"}
+      YEDEK_SAATI: ${YEDEK_SAATI:-04}
+      SAKLANACAK_ADET: ${SAKLANACAK_ADET:-14}
+      # Kurulumda hemen bir yedek alır: "yedekleme çalışıyor mu" sorusu aylar
+      # sonra değil ilk gün cevaplanır.
+      ILK_YEDEK_HEMEN: ${ILK_YEDEK_HEMEN:-true}
+    volumes:
+      - yedekler:/yedekler
+      - ./betikler:/betikler:ro
+    depends_on:
+      veritabani:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   sqlveri:
   gunlukler:
