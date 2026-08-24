@@ -184,11 +184,47 @@ Riskli bir işlemden önce (toplu fiyat güncellemesi, dönem kapanışı) elle 
 bash betikler/yedek-al.sh
 ```
 
-### ⚠️ Yedekler aynı bilgisayarda duruyor
+### Dış kopya (makine dışına)
 
-Bilgisayar çalınır, yanar ya da diski bozulursa **yedekler de gider**.
-Gerçek koruma için yedek dosyalarının düzenli olarak başka bir yere
-(harici disk, bulut) kopyalanması gerekir. Bu henüz otomatik değil.
+Her yedek, alındıktan sonra **ikinci bir yere** de kopyalanır. Nereye
+kopyalanacağı `.env` dosyasındaki `YEDEK_HEDEF` ile belirlenir:
+
+```
+YEDEK_HEDEF=D:/RestoranYedek                      (harici disk)
+YEDEK_HEDEF=/c/Users/KULLANICI/Google Drive/Yedek    (bulut istemcisi klasörü)
+YEDEK_HEDEF=/mnt/nas/restoran                     (ağ sürücüsü, Linux)
+```
+
+> **En pratik yöntem:** Makineye Google Drive ya da Dropbox masaüstü
+> uygulamasını kur, `YEDEK_HEDEF` değerini o programın senkronize ettiği
+> klasöre ayarla. Yedekler her gece kendiliğinden buluta çıkar; ayrıca bir
+> şifre veya anahtar ayarlaman gerekmez.
+
+**Bu ayar önemlidir.** Varsayılan değer (`./yedek-kopya`) aynı makinededir ve
+disk bozulduğunda / makine kaybolduğunda hiçbir işe yaramaz.
+
+Çalıştığını şuradan görürsün:
+
+```bash
+docker compose logs yedekleyici | grep "Dış kopya"
+```
+
+Beklenen: `Dış kopya alındı: /yedek-kopya/RestoranDB-....bak (6.1M)`
+
+Eğer `UYARI: Dış kopya ...` görüyorsan hedef klasör bağlı değil demektir —
+yedekler yalnızca bu makinede duruyor.
+
+### Makine tamamen kaybolduysa
+
+Yeni makineye sistemi kur, buluttaki/harici diskteki `.bak` dosyasını
+`YEDEK_HEDEF` klasörüne koy ve geri yükle:
+
+```bash
+bash betikler/yedek-geri-yukle.sh RestoranDB-20260824-205739.bak
+```
+
+Betik dosyayı hem yerel yedeklerde hem dış kopyada arar; yerel klasör boş olsa
+bile dış kopyadan geri yükler. Bu senaryo test edildi.
 
 ---
 
@@ -242,8 +278,6 @@ kurulmalı ya da sistem bir sunucuda barındırılmalı.
 
 **Otomatik uyarı yok.** Sistem gece çökerse kimse haber vermez; ertesi gün
 müşteri arayınca öğrenilir.
-
-**Yedekler dışarı kopyalanmıyor.** Bölüm 4'teki uyarıya bakın.
 
 **https yok.** Sistem şu an şifrelenmemiş bağlantı kullanıyor. Aynı yerel ağda
 çalışıyorsa kabul edilebilir, ama internete açılacaksa önce sertifika ve ters

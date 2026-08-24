@@ -50,10 +50,68 @@ yedek_al() {
         | xargs -r rm -f
 
     yaz "Yedek tamam. Saklanan yedek sayısı: $(ls -1 /yedekler/${VERITABANI}-*.bak 2>/dev/null | wc -l)"
+
+    disari_kopyala "$dosya"
+
+    return 0
+}
+
+# Yedeği makinenin dışına kopyalar.
+#
+# Yedeğin aynı makinede durması, disk bozulması / hırsızlık / yangın
+# durumunda hiçbir işe yaramaz. Hedef klasör bir harici diske, ağ sürücüsüne
+# ya da bulut istemcisinin (Google Drive, Dropbox) senkronize klasörüne
+# bağlanmalıdır.
+#
+# Kopyalama başarısız olursa yedek yine de alınmış sayılır; ama uyarı
+# gözden kaçmayacak biçimde yazılır.
+disari_kopyala() {
+    local kaynak="$1"
+    local hedef="/yedek-kopya"
+
+    if [ ! -d "$hedef" ]; then
+        yaz "UYARI: Dış kopya klasörü bağlı değil. Yedek YALNIZCA bu makinede."
+        return 1
+    fi
+
+    if [ ! -w "$hedef" ]; then
+        yaz "UYARI: Dış kopya klasörüne yazılamıyor (izin yok). Yedek YALNIZCA bu makinede."
+        return 1
+    fi
+
+    if ! cp "$kaynak" "$hedef/" 2>/dev/null; then
+        yaz "UYARI: Dış kopya alınamadı. Yedek YALNIZCA bu makinede."
+        return 1
+    fi
+
+    # Kopyanın gerçekten yazıldığı ve boyutunun tuttuğu doğrulanır; yarım
+    # kopyalanmış bir dosyayı "kopyaladım" saymak, hiç kopyalamamaktan kötü.
+    local ad boyut_kaynak boyut_hedef
+    ad="$(basename "$kaynak")"
+    boyut_kaynak="$(stat -c %s "$kaynak" 2>/dev/null || echo 0)"
+    boyut_hedef="$(stat -c %s "$hedef/$ad" 2>/dev/null || echo 0)"
+
+    if [ "$boyut_kaynak" != "$boyut_hedef" ] || [ "$boyut_kaynak" = "0" ]; then
+        yaz "UYARI: Dış kopya eksik yazılmış (${boyut_hedef}/${boyut_kaynak} bayt)."
+        return 1
+    fi
+
+    # Dış kopyada da eskiler temizlenir.
+    ls -1t "$hedef"/${VERITABANI}-*.bak 2>/dev/null \
+        | tail -n +$((SAKLANACAK + 1)) \
+        | xargs -r rm -f
+
+    yaz "Dış kopya alındı: ${hedef}/${ad} ($(du -h "$hedef/$ad" | cut -f1))"
     return 0
 }
 
 yaz "Başlatıldı. Günlük yedek saati: ${SAAT}:00, saklanacak yedek: ${SAKLANACAK}"
+
+if [ -d /yedek-kopya ] && [ -w /yedek-kopya ]; then
+    yaz "Dış kopya klasörü bağlı ve yazılabilir."
+else
+    yaz "UYARI: Dış kopya klasörü kullanılamıyor — yedekler yalnızca bu makinede tutulacak."
+fi
 
 # Veritabanının hazır olmasını bekle.
 for i in $(seq 1 60); do

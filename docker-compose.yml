@@ -26,6 +26,9 @@ services:
       - sqlveri:/var/opt/mssql
       # Yedekler ayrı bir birimde: veri birimi bozulsa bile yedekler durur.
       - yedekler:/yedekler
+      # Dış kopya klasörü salt-okunur bağlanır: felaket sonrası kurulumda
+      # doğrudan buradaki dosyadan geri yükleme yapılabilsin.
+      - ${YEDEK_HEDEF:-./yedek-kopya}:/yedek-kopya:ro
     healthcheck:
       # Uygulama, SQL Server gerçekten sorgu kabul edene kadar başlatılmaz.
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
@@ -94,6 +97,11 @@ services:
     volumes:
       - yedekler:/yedekler
       - ./betikler:/betikler:ro
+      # Yedeklerin MAKİNE DIŞINA kopyalandığı yer. .env içindeki YEDEK_HEDEF
+      # ile belirlenir; harici disk, ağ sürücüsü ya da bulut istemcisinin
+      # (Google Drive, Dropbox) senkronize klasörü gösterilmelidir.
+      # Varsayılan değer aynı makinededir ve GERÇEK KORUMA SAĞLAMAZ.
+      - ${YEDEK_HEDEF:-./yedek-kopya}:/yedek-kopya
     depends_on:
       veritabani:
         condition: service_healthy
