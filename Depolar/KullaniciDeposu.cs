@@ -107,6 +107,27 @@ namespace RestoranAPI.Depolar
             return liste;
         }
 
+        /// <summary>
+        /// Kullanicinin sifre ozetini gunceller. Sifre degistirme akisinin yani
+        /// sira, eski bicimdeki ozetlerin basarili girisin ardindan sessizce
+        /// yukseltilmesi icin de kullanilir.
+        /// </summary>
+        public void SifreOzetiGuncelle(string kullaniciAdi, string yeniOzet)
+        {
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand(
+                    "UPDATE Kullanicilar SET SifreHash = @ozet WHERE KullaniciAdi = @ad", baglanti);
+
+                komut.Parameters.AddWithValue("@ad", kullaniciAdi);
+                komut.Parameters.AddWithValue("@ozet", yeniOzet);
+
+                komut.ExecuteNonQuery();
+            }
+        }
+
         public void DurumDegistir(string kullaniciAdi, bool aktiflik)
         {
             using (var baglanti = new SqlConnection(baglantiMetni))

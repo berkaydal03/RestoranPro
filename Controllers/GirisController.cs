@@ -23,6 +23,7 @@ namespace RestoranAPI.Controllers
         }
 
         [HttpPost]
+        [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("giris")]
         public IActionResult GirisYap(GirisIstek istek)
         {
             if (string.IsNullOrWhiteSpace(istek.KullaniciAdi) || string.IsNullOrWhiteSpace(istek.Sifre))
@@ -40,6 +41,19 @@ namespace RestoranAPI.Controllers
             if (!kullanici.Aktiflik)
             {
                 return Unauthorized("Bu kullanıcı hesabı pasif durumdadır.");
+            }
+
+            // Şifre eski tuzsuz SHA-256 biçimindeyse, doğru şifreyle giriş
+            // yapıldığı bu anda düz metne erişimimiz var — özeti sessizce
+            // PBKDF2'ye yükseltmek için tek fırsat bu. Kullanıcı fark etmez,
+            // kimsenin şifresini sıfırlaması gerekmez.
+            if (SifreAraci.YukseltilmeliMi(kullanici.SifreHash))
+            {
+                kullaniciDeposu.SifreOzetiGuncelle(
+                    kullanici.KullaniciAdi, SifreAraci.Hashle(istek.Sifre));
+
+                audit.Yaz("Guncelleme", "Kullanici", kullanici.KullaniciAdi,
+                    "Şifre özeti PBKDF2'ye yükseltildi.");
             }
 
             HttpContext.Session.SetInt32("KullaniciId", kullanici.KullaniciId);

@@ -64,11 +64,54 @@ builder.Services.AddOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.Ke
         ayarlar.XmlRepository = saglayici
             .GetRequiredService<Microsoft.AspNetCore.DataProtection.Repositories.IXmlRepository>();
     });
+// Giriş ucuna hız sınırı. Şifre özeti artık PBKDF2 olduğu için tek tek deneme
+// zaten pahalı, ama bu saldırganın deneme SAYISINI da sınırlar.
+// NOT: Ters vekil arkasında RemoteIpAddress vekilin adresi olur; Faz 3'te
+// ForwardedHeaders eklendiğinde gerçek istemci adresine göre bölümlenecek.
+builder.Services.AddRateLimiter(ayarlar =>
+{
+    ayarlar.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    ayarlar.AddPolicy("giris", baglam =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: baglam.Connection.RemoteIpAddress?.ToString() ?? "bilinmeyen",
+            factory: _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(5)
+            }));
+});
+
+// CSRF korumasi. SameSite=Strict cerezi zaten buyuk olcude koruyor; token
+// bundan bagimsiz ikinci katman. İstemci token'ı çerezden okuyup başlıkta
+// gönderir (bkz. wwwroot/guvenlik.js).
+builder.Services.AddAntiforgery(ayarlar =>
+{
+    ayarlar.HeaderName = "X-CSRF-TOKEN";
+    // __Host- öneki kullanılmıyor: tarayıcı o öneki Secure bayrağı olmadan
+    // reddeder, uygulama ise şu an HTTP dinliyor. TLS geldiğinde (Faz 3)
+    // önek eklenebilir.
+    ayarlar.Cookie.Name = "Csrf";
+    ayarlar.Cookie.SameSite = SameSiteMode.Strict;
+    ayarlar.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+
 builder.Services.AddSession(ayarlar =>
 {
     ayarlar.IdleTimeout = TimeSpan.FromHours(8);
     ayarlar.Cookie.HttpOnly = true;
     ayarlar.Cookie.IsEssential = true;
+
+    // CSRF'e karşı ilk ve en ucuz savunma. Strict, çerezin başka bir siteden
+    // gelen isteklere hiç eklenmemesini sağlar; kötü niyetli bir sayfa
+    // kullanıcının oturumuyla POST atamaz. Uygulama tek köken üzerinden
+    // çalıştığı için (arayüz ve API aynı sunucuda) yan etkisi yok.
+    ayarlar.Cookie.SameSite = SameSiteMode.Strict;
+
+    // SameAsRequest: istek HTTPS ise çerez Secure işaretlenir, HTTP ise
+    // işaretlenmez. Always yapılamaz çünkü konteyner şu an HTTP dinliyor;
+    // TLS ters vekille geldiğinde (Faz 3) Always'e çevrilecek.
+    ayarlar.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 var app = builder.Build();
 
@@ -89,19 +132,32 @@ RestoranAPI.Altyapi.IlkYoneticiKurulumu.Uygula(
     app.Services.GetRequiredService<RestoranAPI.Depolar.KullaniciDeposu>(),
     app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("IlkYoneticiKurulumu"));
 
-app.UseSwagger();
-app.UseSwaggerUI();
-
-// Configure the HTTP request pipeline.
+// Swagger tüm API yüzeyini kimlik doğrulaması olmadan gezilebilir kılar.
+// Üretimde açık bırakmak, saldırgana uç haritasını hazır sunmak demektir.
 if (app.Environment.IsDevelopment())
 {
+    app.UseSwagger();
+    app.UseSwaggerUI();
     app.MapOpenApi();
 }
+
 app.UseMiddleware<RestoranAPI.Altyapi.HataYakalayici>();
-app.UseSession();
+
+// HTTPS yönlendirmesi mümkün olan en erken noktada olmalı: oturum çerezi
+// işlendikten sonra yönlendirmek, çerezin bir kez HTTP üzerinden gidip
+// gelmesine yol açar.
 app.UseHttpsRedirection();
+
 app.UseDefaultFiles();
+
+// Statik dosyalardan ÖNCE olmalı: UseStaticFiles eşleşen dosyayı sunup zinciri
+// kısa devre yapar, sonrasına konsaydı sayfa yüklenirken token çerezi hiç
+// kurulmazdı.
+app.UseMiddleware<RestoranAPI.Altyapi.CsrfKorumasi>();
+
 app.UseStaticFiles();
+app.UseSession();
+app.UseRateLimiter();
 
 app.UseAuthorization();
 
