@@ -65,6 +65,7 @@
 
 
     <div id="haritaAlani">Yükleniyor...</div>
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -106,7 +107,7 @@
 
                     htmlKodu +=
                         '<div class="masa-karti ' + durumSinifi + '">' +
-                        '<div class="masa-no">' + masa.masaNo + '</div>' +
+                        '<div class="masa-no">' + guvenli(masa.masaNo) + '</div>' +
                         '<div class="masa-detay">Kapasite: ' + masa.kapasite + ' Kişilik</div>' +
                         '<div style="margin-top: 8px;"><span class="rozet ' + (masa.aktiflik ? 'rozet-aktif' : 'rozet-pasif') + '">' + durumMetin + '</span></div>' +
                         '</div>';

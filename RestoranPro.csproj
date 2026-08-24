@@ -8,10 +8,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Content Remove="wwwroot\masa-haritası.html" />
-  </ItemGroup>
-
   <!-- Göç betikleri assembly içine gömülür: tek çıktı dosyası hem uygulamayı
        hem şema sürümünü taşır, ikisi birbirinden ayrışamaz. -->
   <ItemGroup>

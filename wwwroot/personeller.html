@@ -127,6 +127,7 @@
    
     
     
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -145,14 +146,14 @@
             for (const personel of personeller) {
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + personel.personelNo + '</td>' +
-                    '<td>' + personel.adSoyad + '</td>' +
-                '<td>' + personel.gorev + '</td>' +
+                    '<td>' + guvenli(personel.personelNo) + '</td>' +
+                    '<td>' + guvenli(personel.adSoyad) + '</td>' +
+                '<td>' + guvenli(personel.gorev) + '</td>' +
                 '<td>' + ucretBicim(personel.ucretTipi, personel.ucretTutari) + '</td>' +
                     '<td>' + (personel.calismaDurumu
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
-                    '<td><button onclick="formaDoldur(\'' + personel.personelNo + '\')">Düzenle</button></td>';
+                    '<td><button onclick="formaDoldur(\'' + guvenliJs(personel.personelNo) + '\')">Düzenle</button></td>';
                 tablo.appendChild(satir);
             }
         }

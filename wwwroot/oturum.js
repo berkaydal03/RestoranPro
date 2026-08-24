@@ -154,8 +154,8 @@ function menuyuOlustur() {
 
     html +=
         '<div class="kullaniciKutusu">' +
-        '<span class="kullaniciAd">' + aktifKullanici.adSoyad + '</span>' +
-        '<span class="kullaniciRol">' + aktifKullanici.rol + '</span>' +
+        '<span class="kullaniciAd">' + guvenli(aktifKullanici.adSoyad) + '</span>' +
+        '<span class="kullaniciRol">' + guvenli(aktifKullanici.rol) + '</span>' +
         '<button class="cikisButon" onclick="cikisYap()">Çıkış</button>' +
         '</div>';
 

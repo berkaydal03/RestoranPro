@@ -420,6 +420,7 @@
         </div>
     </div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -541,7 +542,7 @@
                 }
 
                 let ic =
-                    '<div class="masaKartNo">' + m.masaNo + '</div>' +
+                    '<div class="masaKartNo">' + guvenli(m.masaNo) + '</div>' +
                     '<div class="masaKartBolum">' + bolumEtiketi(m.mekan) + '</div>' +
                     '<div class="masaKartAlt">' + m.kapasite + ' kişilik</div>';
 
@@ -680,7 +681,7 @@
             }
             if (a.musteriAdi) {
                 html += '<p style="font-size:13px; color:#5d6d7e; margin-bottom:14px;">' +
-                    '<span class="ikon ikon-kisi"></span> ' + a.musteriAdi + (a.rezNo ? ' · ' + a.rezNo : '') + '</p>';
+                    '<span class="ikon ikon-kisi"></span> ' + guvenli(a.musteriAdi) + (a.rezNo ? ' · ' + guvenli(a.rezNo) : '') + '</p>';
             }
 
             html += '<div class="panelBaslik" style="font-size:14px;">Sipariş Kalemleri</div>';
@@ -693,8 +694,8 @@
                 for (const k of acikKalemler) {
                     html +=
                         '<div class="kalemSatir' + (k.iptalEdildi ? ' kalemIptalli' : '') + '">' +
-                        '<span class="kalemAd">' + k.urunAdi +
-                        (k.aciklama ? '<span class="kalemNot">' + k.aciklama + '</span>' : '') +
+                        '<span class="kalemAd">' + guvenli(k.urunAdi) +
+                        (k.aciklama ? '<span class="kalemNot">' + guvenli(k.aciklama) + '</span>' : '') +
                         '</span>' +
                         '<span class="kalemAdet">' + k.adet + ' × ' + paraBicim(k.birimFiyat) + '</span>' +
                         '<span class="kalemTutar">' + paraBicim(k.toplamFiyat) + '</span>' +
@@ -721,8 +722,8 @@
 
                 for (const m of menuUrunleri) {
                     html +=
-                        '<div class="menuKart" onclick="kalemEkleSor(\'' + m.menuKodu + '\')">' +
-                        '<span class="menuKartAd">' + m.ad + '</span>' +
+                        '<div class="menuKart" onclick="kalemEkleSor(\'' + guvenliJs(m.menuKodu) + '\')">' +
+                        '<span class="menuKartAd">' + guvenli(m.ad) + '</span>' +
                         '<span class="menuKartFiyat">' + paraBicim(m.satisFiyati) + '</span>' +
                         '</div>';
                 }
@@ -859,7 +860,7 @@
             let secenekler = '';
 
             for (const m of bosMasalar) {
-                secenekler += '<option value="' + m.masaNo + '">' + m.masaNo + ' — ' +
+                secenekler += '<option value="' + guvenli(m.masaNo) + '">' + guvenli(m.masaNo) + ' — ' +
                     m.kapasite + ' kişilik, ' + m.mekan + '</option>';
             }
 
@@ -951,7 +952,7 @@
 
             arka.innerHTML =
                 '<div class="popupKutu">' +
-                '<div class="popupBaslik">' + urun.ad + '</div>' +
+                '<div class="popupBaslik">' + guvenli(urun.ad) + '</div>' +
                 '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' + paraBicim(urun.satisFiyati) + ' / porsiyon</p>' +
                 '<div class="formAlan" style="text-align:left; margin-bottom:12px;">' +
                 '<label>Adet</label>' +

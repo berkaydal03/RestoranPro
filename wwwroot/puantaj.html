@@ -138,6 +138,7 @@
     <h3 class="ozet-baslik" style="margin-top: 28px;"><span class="ikon ikon-gecmis"></span> Bordro Aktarım Geçmişi</h3>
     <div id="aktarimGecmisi"></div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -231,8 +232,8 @@
 
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left; font-weight:600;">' + k.adSoyad + '</td>' +
-                    '<td style="font-size:13px;">' + k.gorev + '</td>' +
+                    '<td style="text-align:left; font-weight:600;">' + guvenli(k.adSoyad) + '</td>' +
+                    '<td style="font-size:13px;">' + guvenli(k.gorev) + '</td>' +
                     '<td style="font-size:13px;">' + (k.planlananVardiya && k.planlananVardiya !== 'Seçiniz' ? k.planlananVardiya : '-') + '</td>' +
                     '<td class="saatHucre">' + saatBicim(k.girisZamani) + gecKalma + '</td>' +
                     '<td class="saatHucre">' + saatBicim(k.cikisZamani) + '</td>' +
@@ -241,12 +242,12 @@
                     '<td><span class="durumRozet ' + sinif + '">' + k.durum + '</span></td>' +
                     '<td><div class="islemBtnler">' +
                     (k.girisZamani === null
-                        ? '<button class="btnKucuk btnGiris" onclick="girisYap(\'' + k.personelNo + '\')">Giriş</button>'
+                        ? '<button class="btnKucuk btnGiris" onclick="girisYap(\'' + guvenliJs(k.personelNo) + '\')">Giriş</button>'
                         : '') +
                     (k.girisZamani !== null && k.cikisZamani === null
-                        ? '<button class="btnKucuk btnCikis" onclick="cikisYap(\'' + k.personelNo + '\')">Çıkış</button>'
+                        ? '<button class="btnKucuk btnCikis" onclick="cikisYap(\'' + guvenliJs(k.personelNo) + '\')">Çıkış</button>'
                         : '') +
-                    '<button class="btnKucuk btnDuzenle" onclick="elleDuzenle(\'' + k.personelNo + '\', \'' + k.adSoyad + '\', \'' + tarih + '\', \'' +
+                    '<button class="btnKucuk btnDuzenle" onclick="elleDuzenle(\'' + guvenliJs(k.personelNo) + '\', \'' + guvenliJs(k.adSoyad) + '\', \'' + tarih + '\', \'' +
                     (k.girisZamani ? saatBicim(k.girisZamani) : '') + '\', \'' +
                     (k.cikisZamani ? saatBicim(k.cikisZamani) : '') + '\')">Düzenle</button>' +
                     '</div></td>' +
@@ -312,7 +313,7 @@
             arka.innerHTML =
                 '<div class="popupKutu">' +
                 '<div class="popupBaslik">Puantaj Düzenle</div>' +
-                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' + adSoyad + ' · ' + tarih + '</p>' +
+                '<p style="font-size:14px; color:#5d6d7e; margin-bottom:16px;">' + guvenli(adSoyad) + ' · ' + tarih + '</p>' +
                 '<div class="formAlan" style="text-align:left; margin-bottom:12px;">' +
                 '<label>Giriş Saati</label>' +
                 '<input type="time" id="duzenleGiris" value="' + (giris === '-' ? '' : giris) + '" style="width:100%;" />' +
@@ -452,8 +453,8 @@
             for (const s of veri.satirlar) {
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left; font-weight:600;">' + s.adSoyad + '</td>' +
-                    '<td style="font-size:13px;">' + s.gorev + '</td>' +
+                    '<td style="text-align:left; font-weight:600;">' + guvenli(s.adSoyad) + '</td>' +
+                    '<td style="font-size:13px;">' + guvenli(s.gorev) + '</td>' +
                     '<td>' + s.calisilanGun + '</td>' +
                     '<td>' + s.toplamSaat + ' sa</td>' +
                     '<td>' + s.planlananSaat + ' sa</td>' +
@@ -548,12 +549,12 @@
 
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left; font-weight:600;">' + s.adSoyad +
+                    '<td style="text-align:left; font-weight:600;">' + guvenli(s.adSoyad) +
                     (dusukDevam
                         ? '<br /><span style="font-size:11px; color:#c0392b;"><span class="ikon ikon-uyari"></span> Düşük devam: ' + s.calisilanGun + ' gün</span>'
                         : '') +
                     '</td>' +
-                    '<td style="font-size:13px;">' + s.gorev + '</td>' +
+                    '<td style="font-size:13px;">' + guvenli(s.gorev) + '</td>' +
                     '<td>' + paraBicim(s.ucretTutari) + ' <span style="font-size:11px; color:#7f8c8d;">' +
                     (aylik ? '/ay' : '/gün') + '</span></td>' +
                     (aylik ? '' : '<td style="font-size:13px; color:#7f8c8d;">' + paraBicim(s.gunlukKarsilik) + '</td>') +
@@ -658,7 +659,7 @@
                         'Bu dönem için daha önce <b>' + bilgi.ucretTipi + '</b> bordro aktarımı yapılmış:<br /><br />' +
                         '<b>Tarih:</b> ' + bilgi.oncekiTarih + '<br />' +
                         '<b>Tutar:</b> ' + paraBicim(bilgi.oncekiTutar) + '<br />' +
-                        '<b>Aktaran:</b> ' + bilgi.oncekiKullanici + '<br /><br />' +
+                        '<b>Aktaran:</b> ' + guvenli(bilgi.oncekiKullanici) + '<br /><br />' +
                         'Tekrar aktarırsanız <b>ikinci bir gider kaydı</b> oluşur ve toplam gider iki katına çıkar. ' +
                         'Yalnızca düzeltme amaçlıysa devam edin.',
                         function () {
@@ -715,7 +716,7 @@
                     '<td>' + a.personelSayisi + '</td>' +
                     '<td style="font-size:13px;">' + zaman.toLocaleDateString('tr-TR') + ' ' +
                     zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</td>' +
-                    '<td>' + a.kullanici + '</td>' +
+                    '<td>' + guvenli(a.kullanici) + '</td>' +
                     '</tr>';
             }
 

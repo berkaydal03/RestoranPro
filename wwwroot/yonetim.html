@@ -59,6 +59,7 @@
     <h3 class="ozet-baslik" style="margin-top: 32px;"><span class="ikon ikon-para"></span> Menü Kârlılık Analizi</h3>
     <div id="maliyetAlan"></div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -338,7 +339,7 @@
             for (const s of veri.satirlar) {
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left;">' + s.ad + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(s.ad) + '</td>' +
                     '<td>' + s.kategori + '</td>' +
                     '<td>' + paraBicim(s.satisFiyati) + '</td>' +
                     '<td>' + paraBicim(s.maliyet) + '</td>' +

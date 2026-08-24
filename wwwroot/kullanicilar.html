@@ -64,6 +64,7 @@
         </p>
     </div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -82,13 +83,13 @@
             for (const k of kullanicilar) {
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + k.kullaniciAdi + '</td>' +
-                    '<td>' + k.adSoyad + '</td>' +
+                    '<td>' + guvenli(k.kullaniciAdi) + '</td>' +
+                    '<td>' + guvenli(k.adSoyad) + '</td>' +
                     '<td><span class="rozet rozet-geldi">' + k.rol + '</span></td>' +
                     '<td>' + (k.aktiflik
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
-                    '<td><button onclick="durumDegistir(\'' + k.kullaniciAdi + '\', ' + !k.aktiflik + ')">' +
+                    '<td><button onclick="durumDegistir(\'' + guvenliJs(k.kullaniciAdi) + '\', ' + !k.aktiflik + ')">' +
                         (k.aktiflik ? 'Pasife Al' : 'Aktife Al') + '</button></td>';
                 tablo.appendChild(satir);
             }

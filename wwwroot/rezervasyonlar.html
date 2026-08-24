@@ -58,6 +58,7 @@
         </tbody>
     </table>
     <div class="sayfalama" id="sayfalama"></div>
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -211,16 +212,16 @@
 
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + rez.rezNo + '</td>' +
-                    '<td>' + rez.adSoyad + '</td>' +
-                    '<td>' + rez.telNo + '</td>' +
+                    '<td>' + guvenli(rez.rezNo) + '</td>' +
+                    '<td>' + guvenli(rez.adSoyad) + '</td>' +
+                    '<td>' + guvenli(rez.telNo) + '</td>' +
                     '<td>' + rez.kisiSayisi + '</td>' +
                     '<td>' + tarihMetni + '</td>' +
                     '<td>' + saatMetni + '</td>' +
                     '<td>' + (rez.atananMasaNo || '-') + '</td>' +
                     '<td>' + kaynakEtiketi(rez.kaynak) + '</td>' +
                     '<td>' + durumRozeti(rez.rezDurum) + '</td>' +
-                    '<td><a href="detay.html?rezNo=' + rez.rezNo + '">Detay</a></td>';
+                    '<td><a href="detay.html?rezNo=' + guvenliUrl(rez.rezNo) + '">Detay</a></td>';
                 tablo.appendChild(satir);
             }
 

@@ -86,6 +86,7 @@
 
     <div class="sayfalama" id="sayfalama"></div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -121,7 +122,7 @@
             let html = '<option value="">Tüm ürünler</option>';
 
             for (const u of sonuc.kayitlar) {
-                html += '<option value="' + u.urunKodu + '">' + u.urunAdi + ' (' + u.urunKodu + ')</option>';
+                html += '<option value="' + guvenli(u.urunKodu) + '">' + guvenli(u.urunAdi) + ' (' + guvenli(u.urunKodu) + ')</option>';
             }
 
             document.getElementById('filtreUrun').innerHTML = html;
@@ -175,8 +176,8 @@
                         '<span style="font-size:12px; color:#95a5a6;">' +
                         zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) +
                         '</span></td>' +
-                    '<td style="text-align:left;">' + h.urunAdi + '</td>' +
-                    '<td><span class="rozet ' + bilgi.sinif + '">' + bilgi.ad + '</span></td>' +
+                    '<td style="text-align:left;">' + guvenli(h.urunAdi) + '</td>' +
+                    '<td><span class="rozet ' + bilgi.sinif + '">' + guvenli(bilgi.ad) + '</span></td>' +
                     '<td>' + sayiBicim(h.miktar) + '</td>' +
                     '<td class="degisimHucre">' +
                         sayiBicim(h.oncekiMiktar) + ' → ' + sayiBicim(h.sonrakiMiktar) +

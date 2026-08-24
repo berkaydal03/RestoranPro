@@ -254,6 +254,7 @@
 
         <div id="planSonuc"></div>
     </div>
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -343,8 +344,8 @@
 
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + m.menuKodu + '</td>' +
-                    '<td style="text-align:left;">' + m.ad + '</td>' +
+                    '<td>' + guvenli(m.menuKodu) + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(m.ad) + '</td>' +
                     '<td>' + (kategoriAdlari[m.kategori] || m.kategori) + '</td>' +
                     '<td>' + paraBicim(m.satisFiyati) + '</td>' +
                     '<td>' + (receteVar ? paraBicim(m.maliyet) : '-') + '</td>' +
@@ -361,8 +362,8 @@
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
                     '<td><div class="hareketBtnler">' +
-                    '<button class="btnKucuk" onclick="receteAc(\'' + m.menuKodu + '\')">Reçete</button>' +
-                    '<button class="btnKucuk btnDuzenle" onclick="formaDoldur(\'' + m.menuKodu + '\')">Düzenle</button>' +
+                    '<button class="btnKucuk" onclick="receteAc(\'' + guvenliJs(m.menuKodu) + '\')">Reçete</button>' +
+                    '<button class="btnKucuk btnDuzenle" onclick="formaDoldur(\'' + guvenliJs(m.menuKodu) + '\')">Düzenle</button>' +
                     '</div></td>';
 
                 tablo.appendChild(satir);
@@ -619,7 +620,7 @@
 
             for (const u of stokUrunleri) {
                 const secili = u.urunKodu === seciliKod ? ' selected' : '';
-                secenekler += '<option value="' + u.urunKodu + '" data-birim="' + u.birim + '"' + secili + '>' +
+                secenekler += '<option value="' + guvenli(u.urunKodu) + '" data-birim="' + u.birim + '"' + secili + '>' +
                     u.urunAdi + ' (' + u.urunKodu + ')</option>';
             }
 
@@ -763,7 +764,7 @@
             let secenekler = '<option value="">Ürün seçin</option>';
 
             for (const m of receteliMenuler) {
-                secenekler += '<option value="' + m.menuKodu + '">' + m.ad + ' (' + m.menuKodu + ')</option>';
+                secenekler += '<option value="' + guvenli(m.menuKodu) + '">' + guvenli(m.ad) + ' (' + guvenli(m.menuKodu) + ')</option>';
             }
 
             const satir = document.createElement('div');
@@ -861,7 +862,7 @@
 
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left;">' + s.urunAdi + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(s.urunAdi) + '</td>' +
                     '<td>' + sayiBicim(s.gerekliMiktar) + ' ' + birim + '</td>' +
                     '<td>' + sayiBicim(s.mevcutMiktar) + ' ' + birim + '</td>' +
                     '<td' + (s.eksikMiktar > 0 ? ' style="color:#c0392b; font-weight:700;"' : '') + '>' +

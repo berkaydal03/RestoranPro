@@ -25,12 +25,12 @@ function popupGoster(baslik, satirlar) {
 
     let icerikMetni = '';
     for (const satir of satirlar) {
-        icerikMetni = icerikMetni + '<p><b>' + satir.etiket + ':</b> ' + satir.deger + '</p>';
+        icerikMetni = icerikMetni + '<p><b>' + guvenli(satir.etiket) + ':</b> ' + guvenli(satir.deger) + '</p>';
     }
 
     arka.innerHTML =
         '<div class="popupKutu">' +
-        '<div class="popupBaslik">' + baslik + '</div>' +
+        '<div class="popupBaslik">' + guvenli(baslik) + '</div>' +
         '<div class="popupIcerik">' + icerikMetni + '</div>' +
         '<button class="popupKapat">Tamam</button>' +
         '</div>';
@@ -58,7 +58,7 @@ function onayIste(mesaj, tamamFonksiyonu) {
     arka.innerHTML =
         '<div class="popupKutu">' +
         '<div class="popupBaslik onayBaslik">Onay Gerekiyor</div>' +
-        '<p class="onayMesaj">' + mesaj + '</p>' +
+        '<p class="onayMesaj">' + guvenli(mesaj) + '</p>' +
         '<div class="onayButonlar">' +
         '<button class="btnVazgec">Vazgeç</button>' +
         '<button class="btnOnayla">Evet, Devam Et</button>' +
@@ -95,8 +95,8 @@ function uyariPopup(baslik, mesaj, tamamFonksiyonu) {
     arka.innerHTML =
         '<div class="popupKutu">' +
         '<div class="uyariIkon"><span class="ikon ikon-uyari"></span></div>' +
-        '<div class="popupBaslik onayBaslik">' + baslik + '</div>' +
-        '<p class="onayMesaj">' + mesaj + '</p>' +
+        '<div class="popupBaslik onayBaslik">' + guvenli(baslik) + '</div>' +
+        '<p class="onayMesaj">' + guvenli(mesaj) + '</p>' +
         '<button class="popupKapat">Tamam</button>' +
         '</div>';
 
@@ -120,7 +120,7 @@ function ekraniKilitle(mesaj) {
     katman.innerHTML =
         '<div class="yukleniyorKutu">' +
         '<div class="donen"></div>' +
-        '<span>' + (mesaj || 'İşleniyor...') + '</span>' +
+        '<span>' + guvenli(mesaj || 'İşleniyor...') + '</span>' +
         '</div>';
 
     document.body.appendChild(katman);
@@ -139,7 +139,7 @@ function uyariPopupOnayli(baslik, mesajHtml, devamFonksiyonu) {
     arka.innerHTML =
         '<div class="popupKutu" style="max-width:480px;">' +
         '<div class="uyariIkon"><span class="ikon ikon-uyari"></span></div>' +
-        '<div class="popupBaslik onayBaslik">' + baslik + '</div>' +
+        '<div class="popupBaslik onayBaslik">' + guvenli(baslik) + '</div>' +
         '<p class="onayMesaj" style="text-align:left;">' + mesajHtml + '</p>' +
         '<div class="onayButonlar">' +
         '<button class="btnVazgec">Vazgeç</button>' +

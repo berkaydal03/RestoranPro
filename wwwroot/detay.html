@@ -38,6 +38,7 @@
     <h3>İptal</h3>
     <button id="iptalButonu" onclick="rezervasyonIptal()">Rezervasyonu İptal Et</button>
     <p id="sonuc"></p>
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -57,9 +58,9 @@
 
 
             document.getElementById('bilgiler').innerHTML =
-                '<p><b>Rezervasyon No:</b> ' + rez.rezNo + '</p>' +
-                '<p><b>Ad Soyad:</b> ' + rez.adSoyad + '</p>' +
-                '<p><b>Telefon:</b> ' + rez.telNo + '</p>' +
+                '<p><b>Rezervasyon No:</b> ' + guvenli(rez.rezNo) + '</p>' +
+                '<p><b>Ad Soyad:</b> ' + guvenli(rez.adSoyad) + '</p>' +
+                '<p><b>Telefon:</b> ' + guvenli(rez.telNo) + '</p>' +
                 '<p><b>Kişi Sayısı:</b> ' + rez.kisiSayisi + '</p>' +
                 '<p><b>Tarih:</b> ' + zaman.toLocaleDateString('tr-TR') + '</p>' +
                 '<p><b>Saat:</b> ' + zaman.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + '</p>' +

@@ -56,6 +56,7 @@
     </div>
 
     <p id="sonuc" style="text-align: center;"></p>
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -91,7 +92,7 @@
             let html = '<option value="">Otomatik ata (en uygun masa)</option>';
 
             for (const masa of masalar) {
-                html += '<option value="' + masa.masaNo + '">' +
+                html += '<option value="' + guvenli(masa.masaNo) + '">' +
                     masa.masaNo + ' — ' + masa.kapasite + ' kişilik, ' + masa.mekan +
                     '</option>';
             }

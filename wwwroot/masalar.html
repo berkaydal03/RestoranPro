@@ -94,6 +94,7 @@
         </div>
     </div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -123,13 +124,13 @@
             for (const masa of masalar) {
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + masa.masaNo + '</td>' +
+                    '<td>' + guvenli(masa.masaNo) + '</td>' +
                     '<td>' + masa.kapasite + '</td>' +
                     '<td>' + masa.mekan + '</td>' +
                     '<td>' + (masa.aktiflik
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
-                    '<td><button onclick="formaDoldur(\'' + masa.masaNo + '\')">Düzenle</button></td>';
+                    '<td><button onclick="formaDoldur(\'' + guvenliJs(masa.masaNo) + '\')">Düzenle</button></td>';
                 tablo.appendChild(satir);
             }
         }

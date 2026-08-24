@@ -332,6 +332,7 @@
         </div>
     </div>
 
+    <script src="guvenlik.js"></script>
     <script src="toast.js"></script>
     <script src="oturum.js"></script>
     <script>
@@ -473,7 +474,7 @@
 
                 html +=
                     '<tr>' +
-                    '<td style="text-align:left;">' + s.urunAdi + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(s.urunAdi) + '</td>' +
                     '<td>' + Number(s.kisiBasiTuketim).toLocaleString('tr-TR', { maximumFractionDigits: 4 }) + ' ' + birim + '</td>' +
                     '<td>' + sayiBicim(s.gerekliMiktar) + ' ' + birim + '</td>' +
                     '<td>' + sayiBicim(s.mevcutMiktar) + ' ' + birim + '</td>' +
@@ -528,7 +529,7 @@
 
             let html = '<option value="">Seçilmedi</option>';
             for (const t of tedarikciler) {
-                html += '<option value="' + t.tedarikciId + '">' + t.ad + '</option>';
+                html += '<option value="' + t.tedarikciId + '">' + guvenli(t.ad) + '</option>';
             }
 
             const yeniAlan = document.getElementById('yeniTedarikci');
@@ -571,7 +572,7 @@
 
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td style="text-align:left;">' + t.ad + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(t.ad) + '</td>' +
                     '<td>' + (t.telefon || '-') + '</td>' +
                     '<td>' + urunSayisi + '</td>';
 
@@ -661,8 +662,8 @@
 
                 const satir = document.createElement('tr');
                 satir.innerHTML =
-                    '<td>' + u.urunKodu + '</td>' +
-                    '<td style="text-align:left;">' + u.urunAdi + '</td>' +
+                    '<td>' + guvenli(u.urunKodu) + '</td>' +
+                    '<td style="text-align:left;">' + guvenli(u.urunAdi) + '</td>' +
                     '<td>' + (kategoriAdlari[u.kategori] || u.kategori) + '</td>' +
                     '<td class="miktarHucre ' + (kritikMi ? 'miktarKritik' : 'miktarNormal') + '">' +
                     sayiBicim(u.mevcutMiktar) + ' ' + birim +
@@ -675,11 +676,11 @@
                         ? '<span class="rozet rozet-aktif">Aktif</span>'
                         : '<span class="rozet rozet-pasif">Pasif</span>') + '</td>' +
                     '<td><div class="hareketBtnler">' +
-                    '<button class="btnKucuk btnGiris" onclick="hareketSor(\'' + u.urunKodu + '\', \'Giris\')" title="Stok girişi">+ Giriş</button>' +
-                    '<button class="btnKucuk btnCikis" onclick="hareketSor(\'' + u.urunKodu + '\', \'Cikis\')" title="Kullanım çıkışı">− Çıkış</button>' +
-                    '<button class="btnKucuk btnZayi" onclick="hareketSor(\'' + u.urunKodu + '\', \'Zayi\')" title="Bozulma, kırılma, tarih geçmesi">Zayi</button>' +
-                    '<button class="btnKucuk btnSayim" onclick="hareketSor(\'' + u.urunKodu + '\', \'Sayim\')" title="Fiziksel sayım düzeltmesi">Sayım</button>' +
-                    '<button class="btnKucuk btnDuzenle" onclick="formaDoldur(\'' + u.urunKodu + '\')">Düzenle</button>' +
+                    '<button class="btnKucuk btnGiris" onclick="hareketSor(\'' + guvenliJs(u.urunKodu) + '\', \'Giris\')" title="Stok girişi">+ Giriş</button>' +
+                    '<button class="btnKucuk btnCikis" onclick="hareketSor(\'' + guvenliJs(u.urunKodu) + '\', \'Cikis\')" title="Kullanım çıkışı">− Çıkış</button>' +
+                    '<button class="btnKucuk btnZayi" onclick="hareketSor(\'' + guvenliJs(u.urunKodu) + '\', \'Zayi\')" title="Bozulma, kırılma, tarih geçmesi">Zayi</button>' +
+                    '<button class="btnKucuk btnSayim" onclick="hareketSor(\'' + guvenliJs(u.urunKodu) + '\', \'Sayim\')" title="Fiziksel sayım düzeltmesi">Sayım</button>' +
+                    '<button class="btnKucuk btnDuzenle" onclick="formaDoldur(\'' + guvenliJs(u.urunKodu) + '\')">Düzenle</button>' +
                     '</div></td>';
 
                 tablo.appendChild(satir);
@@ -771,7 +772,7 @@
             arka.innerHTML =
                 '<div class="popupKutu">' +
                 '<div class="popupBaslik" style="color:' + bilgi.renk + ';">' + bilgi.baslik + '</div>' +
-                '<p style="font-size:14px; font-weight:600; color:#2c3e50; margin-bottom:6px;">' + urunKodu + birimYazi + '</p>' +
+                '<p style="font-size:14px; font-weight:600; color:#2c3e50; margin-bottom:6px;">' + guvenli(urunKodu) + birimYazi + '</p>' +
                 '<p style="font-size:13px; color:#7f8c8d; margin-bottom:18px;">' + bilgi.aciklama +
                 (tamsayi ? ' Bu ürün adetli takip edildiği için tam sayı giriniz.' : '') + '</p>' +
                 '<div class="formAlan" style="text-align:left; margin-bottom:12px;">' +
