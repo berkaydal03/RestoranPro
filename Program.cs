@@ -164,6 +164,13 @@ builder.Services.AddSession(ayarlar =>
 });
 var app = builder.Build();
 
+// Sürüm açılışta kayda geçer: destek sırasında "hangi sürüm çalışıyor"
+// sorusu, müşteriye sormadan kayıtlardan cevaplanabilsin.
+app.Services.GetRequiredService<ILoggerFactory>()
+    .CreateLogger("Uygulama")
+    .LogInformation("Restoran Yönetim Sistemi sürüm {Surum} başlatılıyor.",
+        typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "bilinmiyor");
+
 // Şema göçü, herhangi bir istek karşılanmadan önce uygulanır. Başarısız olursa
 // istisna fırlatır ve uygulama açılmaz — yarım şemayla çalışmak, sessizce yanlış
 // veri üretme riski taşır. Kapatmak için: "Veritabani:GocuOtomatikUygula": false

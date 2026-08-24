@@ -17,11 +17,14 @@ WORKDIR /kaynak
 # sürece Docker restore katmanını önbellekten kullanır; kod değişikliğinde
 # paketler yeniden indirilmez.
 COPY RestoranPro.csproj .
-RUN dotnet restore
+RUN dotnet restore RestoranPro.csproj
 
 # Kaynak kodun tamamı bu adımda gelir.
 COPY . .
-RUN dotnet publish -c Release -o /uygulama --no-restore
+# Proje açıkça belirtilir. Aksi halde çözüm dosyası (.sln) seçilir ve o da
+# test projesine referans verir; test klasörü ise imaja alınmadığı için
+# derleme "proje bulunamadı" diye kırılır.
+RUN dotnet publish RestoranPro.csproj -c Release -o /uygulama --no-restore
 
 
 # -----------------------------------------------------------------------------

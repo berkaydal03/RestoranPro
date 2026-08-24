@@ -1,0 +1,58 @@
+name: Derle ve test et
+
+# Her gönderimde ve her birleştirme isteğinde çalışır. Amaç: bozuk bir kodun
+# fark edilmeden ana dala girmesini engellemek.
+on:
+  push:
+    branches: [ URUN, master ]
+  pull_request:
+    branches: [ URUN, master ]
+
+jobs:
+  derle-test:
+    runs-on: ubuntu-latest
+
+    services:
+      # Para hesapları doğrudan SQL içinde yapıldığı için testlerin gerçek bir
+      # SQL Server'a ihtiyacı var. Sahte nesnelerle test etmek gerçek davranışı
+      # ölçmezdi.
+      veritabani:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "CalismaAkisi!2026"
+          MSSQL_PID: Express
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'CalismaAkisi!2026' -C -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 30s
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: .NET kurulumu
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Paketleri indir
+        run: dotnet restore
+
+      - name: Derle
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Testleri çalıştır
+        env:
+          # Testler bu adreste geçici bir veritabanı oluşturup göçleri
+          # uygular, bitince siler.
+          TEST_BAGLANTI: "Server=localhost,1433;User Id=sa;Password=CalismaAkisi!2026;TrustServerCertificate=True;"
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: Konteyner imajı derlenebiliyor mu
+        # Uygulama derlenip testleri geçse bile imaj bozuk olabilir; dağıtımın
+        # kırıldığını müşteriye kurarken değil burada öğrenmek gerekir.
+        run: docker build -t restoranpro:dogrulama .

@@ -6,7 +6,21 @@
     <RootNamespace>RestoranAPI</RootNamespace>
     <AssemblyName>RestoranPro</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Sürüm, açılışta günlüğe yazılır. Müşteri desteğinde ilk sorulacak şey
+         "hangi sürüm çalışıyor" olduğu için bu bilgi kayıtlarda bulunmalı. -->
+    <Version>1.0.0</Version>
   </PropertyGroup>
+
+  <!-- Test projesi bu klasörün altında duruyor. .NET varsayılan olarak alt
+       klasörlerdeki tüm .cs dosyalarını derlemeye dahil ettiği için açıkça
+       dışlanmalı; aksi halde test dosyaları uygulamanın içinde derlenir. -->
+  <ItemGroup>
+    <Compile Remove="Testler/**" />
+    <Content Remove="Testler/**" />
+    <None Remove="Testler/**" />
+    <EmbeddedResource Remove="Testler/**" />
+  </ItemGroup>
 
   <!-- Göç betikleri assembly içine gömülür: tek çıktı dosyası hem uygulamayı
        hem şema sürümünü taşır, ikisi birbirinden ayrışamaz. -->
