@@ -9,9 +9,9 @@ namespace RestoranAPI.Depolar
     {
         private string baglantiMetni;
 
-        public PuantajDeposu(IConfiguration config)
+        public PuantajDeposu(RestoranAPI.Altyapi.VeritabaniAyarlari ayarlar)
         {
-            baglantiMetni = config.GetConnectionString("RestoranDB");
+            baglantiMetni = ayarlar.BaglantiMetni;
         }
 
         private DateTime HaftaninPazartesi(DateTime tarih)

@@ -12,9 +12,17 @@
     <Content Remove="wwwroot\masa-haritası.html" />
   </ItemGroup>
 
+  <!-- Göç betikleri assembly içine gömülür: tek çıktı dosyası hem uygulamayı
+       hem şema sürümünü taşır, ikisi birbirinden ayrışamaz. -->
   <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="dbup-sqlserver" Version="7.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.18" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="9.0.11" />
     <PackageReference Include="Microsoft.Playwright" Version="1.62.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
   </ItemGroup>

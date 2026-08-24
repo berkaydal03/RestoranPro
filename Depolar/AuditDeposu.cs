@@ -9,9 +9,9 @@ namespace RestoranAPI.Depolar
     {
         private string baglantiMetni;
 
-        public AuditDeposu(IConfiguration config)
+        public AuditDeposu(RestoranAPI.Altyapi.VeritabaniAyarlari ayarlar)
         {
-            baglantiMetni = config.GetConnectionString("RestoranDB");
+            baglantiMetni = ayarlar.BaglantiMetni;
         }
 
         public void Ekle(AuditKayit kayit)

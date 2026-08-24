@@ -9,9 +9,9 @@ namespace RestoranAPI.Depolar
     {
         private string baglantiMetni;
 
-        public MasaDeposu(IConfiguration config)
+        public MasaDeposu(RestoranAPI.Altyapi.VeritabaniAyarlari ayarlar)
         {
-            baglantiMetni = config.GetConnectionString("RestoranDB");
+            baglantiMetni = ayarlar.BaglantiMetni;
         }
 
         public List<Masa> TumunuGetir()

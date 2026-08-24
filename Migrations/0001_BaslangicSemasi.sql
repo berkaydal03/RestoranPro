@@ -1,30 +1,20 @@
-﻿/* ============================================================================
-   RESTORAN YÖNETİM SİSTEMİ — VERİTABANI KURULUM BETİĞİ
-   ----------------------------------------------------------------------------
-   Bu betik sıfırdan kurulum yapar. Sırayla şunları oluşturur:
-     1. Veritabanı
-     2. Tablolar (bağımlılık sırasına göre)
-     3. İndeksler
-     4. Tetikleyici (rezervasyon çakışma kontrolü)
-     5. Saklı yordam (rezervasyon arşivleme)
-     6. Başlangıç verisi (opsiyonel — en altta, yorum içinde)
-
-   Kullanım: SSMS'te yeni sorgu penceresi açıp bu dosyanın tamamını çalıştırın.
-   ============================================================================ */
-
-
 /* ============================================================================
-   1. VERİTABANI
+   0001 — BAŞLANGIÇ ŞEMASI
+   ----------------------------------------------------------------------------
+   Sistemin temel şeması: tablolar, indeksler, tetikleyici, saklı yordam.
+
+   DİKKAT — BU DOSYA DONDURULMUŞTUR. Bir kez uygulandıktan sonra içeriği
+   DEĞİŞTİRİLMEZ. DbUp uygulanan betikleri SchemaVersions tablosunda ada göre
+   izler; dosyayı sonradan düzenlersen mevcut kurulumlarda o değişiklik ASLA
+   çalışmaz ve veritabanları birbirinden sessizce ayrışır.
+
+   Şema değişikliği için yeni numaralı bir betik ekle (0003, 0004, ...).
+
+   NOT: Veritabanının kendisi DbUp'ın EnsureDatabase adımıyla oluşturulur;
+   bu yüzden burada CREATE DATABASE / USE ifadesi yoktur.
    ============================================================================ */
 
-IF NOT EXISTS (SELECT 1 FROM sys.databases WHERE name = 'RestoranDB')
-BEGIN
-    CREATE DATABASE RestoranDB;
-END
-GO
 
-USE RestoranDB;
-GO
 
 
 /* ============================================================================

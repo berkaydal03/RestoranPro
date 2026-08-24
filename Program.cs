@@ -1,8 +1,14 @@
-﻿using RestoranAPI.Depolar;
+﻿using Microsoft.AspNetCore.DataProtection;
+using RestoranAPI.Depolar;
 using RestoranAPI.Servisler;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Bağlantı bilgisi burada, daha hiçbir servis kurulmadan doğrulanır. Eksikse
+// uygulama açılmaz ve ne yapılması gerektiğini söyleyen bir hata verir.
+var veritabaniAyarlari = new RestoranAPI.Altyapi.VeritabaniAyarlari(builder.Configuration);
+builder.Services.AddSingleton(veritabaniAyarlari);
 
 // Add services to the container.
 
@@ -32,7 +38,32 @@ builder.Services.AddSingleton<MenuKesifServisi>();
 builder.Services.AddSingleton<MenuIceAktarimServisi>();
 builder.Services.AddSingleton<MenuKazimaServisi>();
 builder.Services.AddSwaggerGen();
-builder.Services.AddDistributedMemoryCache();
+// Oturum verisi süreç belleğinde değil veritabanında tutulur. Bellekte tutulduğu
+// sürece uygulama her yeniden başladığında tüm oturumlar siliniyordu.
+builder.Services.AddDistributedSqlServerCache(ayarlar =>
+{
+    ayarlar.ConnectionString = veritabaniAyarlari.BaglantiMetni;
+    ayarlar.SchemaName = "dbo";
+    ayarlar.TableName = "OturumOnbellegi";
+});
+
+// Oturum çerezlerini şifreleyen anahtarlar da veritabanına yazılır. Varsayılan
+// davranışta konteyner dosya sistemine yazılıyor ve konteynerle birlikte yok
+// oluyorlardı; sonuç, her güncellemede herkesin oturumdan düşmesiydi.
+builder.Services.AddSingleton<Microsoft.AspNetCore.DataProtection.Repositories.IXmlRepository,
+    RestoranAPI.Altyapi.SqlXmlDeposu>();
+
+builder.Services.AddDataProtection()
+    // Uygulama adı anahtar halkasının kimliğidir; değişirse eski çerezler
+    // çözülemez. Bu yüzden sabitlenir.
+    .SetApplicationName("RestoranPro");
+
+builder.Services.AddOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>()
+    .Configure<IServiceProvider>((ayarlar, saglayici) =>
+    {
+        ayarlar.XmlRepository = saglayici
+            .GetRequiredService<Microsoft.AspNetCore.DataProtection.Repositories.IXmlRepository>();
+    });
 builder.Services.AddSession(ayarlar =>
 {
     ayarlar.IdleTimeout = TimeSpan.FromHours(8);
@@ -40,6 +71,24 @@ builder.Services.AddSession(ayarlar =>
     ayarlar.Cookie.IsEssential = true;
 });
 var app = builder.Build();
+
+// Şema göçü, herhangi bir istek karşılanmadan önce uygulanır. Başarısız olursa
+// istisna fırlatır ve uygulama açılmaz — yarım şemayla çalışmak, sessizce yanlış
+// veri üretme riski taşır. Kapatmak için: "Veritabani:GocuOtomatikUygula": false
+if (app.Configuration.GetValue("Veritabani:GocuOtomatikUygula", true))
+{
+    RestoranAPI.Altyapi.VeritabaniGocu.Uygula(
+        veritabaniAyarlari.BaglantiMetni,
+        app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("VeritabaniGocu"));
+}
+
+// Göçten SONRA çalışmalı: Kullanicilar tablosunun var olması gerekiyor.
+// Yalnızca tablo boşsa iş yapar, mevcut kurulumlarda sessizce geçer.
+RestoranAPI.Altyapi.IlkYoneticiKurulumu.Uygula(
+    app.Configuration,
+    app.Services.GetRequiredService<RestoranAPI.Depolar.KullaniciDeposu>(),
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("IlkYoneticiKurulumu"));
+
 app.UseSwagger();
 app.UseSwaggerUI();
 

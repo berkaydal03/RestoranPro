@@ -7,9 +7,9 @@ namespace RestoranAPI.Depolar
     {
         private string baglantiMetni;
 
-        public KullaniciDeposu(IConfiguration config)
+        public KullaniciDeposu(RestoranAPI.Altyapi.VeritabaniAyarlari ayarlar)
         {
-            baglantiMetni = config.GetConnectionString("RestoranDB");
+            baglantiMetni = ayarlar.BaglantiMetni;
         }
 
         public Kullanici AdlaBul(string kullaniciAdi)
@@ -39,6 +39,23 @@ namespace RestoranAPI.Depolar
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Sistemde hic kullanici olup olmadigini soyler. Yalnizca acilistaki
+        /// ilk yonetici kurulumu icin kullanilir; tum kayitlari cekmeye gerek
+        /// olmadigindan COUNT ile sinanir.
+        /// </summary>
+        public bool HicKullaniciVarMi()
+        {
+            using (var baglanti = new SqlConnection(baglantiMetni))
+            {
+                baglanti.Open();
+
+                var komut = new SqlCommand("SELECT COUNT(*) FROM Kullanicilar", baglanti);
+
+                return (int)komut.ExecuteScalar() > 0;
+            }
         }
 
         public void Ekle(Kullanici kullanici)

@@ -1,26 +1,21 @@
 /* ============================================================================
-   GÖÇ — BORDRO ÜCRET TİPİ AYRIMI
+   0002 — BORDRO ÜCRET TİPİ AYRIMI
+   ----------------------------------------------------------------------------
+   1. Saatlik ücret tipi kaldırıldı. Artık yalnızca iki tip var:
+      1 = Günlük, 2 = Aylık. Eski 0 (Saatlik) kayıtları günlüğe çevrilir.
 
-   Değişiklikler
-     1. Saatlik ücret tipi kaldırıldı. Artık yalnızca iki tip var:
-            1 = Günlük, 2 = Aylık
-        Eski 0 (Saatlik) kayıtları günlüğe çevrilir.
-
-     2. BordroAktarimlari tablosuna UcretTipi kolonu eklendi. Günlük ve aylık
-        bordro ayrı ayrı gidere aktarıldığı için mükerrer aktarım kontrolü de
-        ücret tipi bazında yapılır; aynı dönemin günlük bordrosunun aktarılmış
-        olması aylık bordroyu engellemez.
-
-   Betik tekrar çalıştırılabilir.
+   2. BordroAktarimlari tablosuna UcretTipi kolonu eklendi. Günlük ve aylık
+      bordro ayrı ayrı gidere aktarıldığı için mükerrer aktarım kontrolü de
+      ücret tipi bazında yapılır.
 
    NOT: Bu göçten önce yapılmış aktarımlar günlük + aylık personeli tek kalemde
-   içeriyordu. Ayrıştırılamadıkları için "Günlük" olarak işaretlenirler. Eski
-   bir dönemi tipine göre yeniden aktarmak isterseniz önce ilgili gider kaydını
-   ve aktarım satırını iptal etmeniz gerekir.
+   içeriyordu; ayrıştırılamadıkları için "Günlük" olarak işaretlenirler.
+
+   Bu betiğin içeriği 0001'de de mevcuttur (şema dosyasına geri işlenmişti).
+   Sıfırdan kurulumlarda tüm adımlar no-op olarak geçer; yalnızca 0001 öncesi
+   kurulmuş veritabanlarında gerçek iş yapar. Guard'lar bu yüzden korunmuştur.
    ============================================================================ */
 
-USE RestoranDB;
-GO
 
 SET NOCOUNT ON;
 GO
@@ -68,27 +63,3 @@ GO
 
 CREATE INDEX IX_Bordro_Donem
     ON BordroAktarimlari (Baslangic, Bitis, UcretTipi, IptalEdildi);
-GO
-
-
-/* ---------------------------------------------------------------------------
-   3. KONTROL
-   --------------------------------------------------------------------------- */
-
-SELECT
-    CASE UcretTipi WHEN 1 THEN N'Günlük' WHEN 2 THEN N'Aylık' ELSE N'GEÇERSİZ' END AS UcretTipi,
-    COUNT(*) AS PersonelSayisi
-FROM Personeller
-GROUP BY UcretTipi;
-
-SELECT
-    AktarimId,
-    Baslangic,
-    Bitis,
-    CASE UcretTipi WHEN 1 THEN N'Günlük' WHEN 2 THEN N'Aylık' ELSE N'GEÇERSİZ' END AS UcretTipi,
-    Tutar,
-    PersonelSayisi
-FROM BordroAktarimlari
-WHERE IptalEdildi = 0
-ORDER BY AktarimZamani DESC;
-GO
