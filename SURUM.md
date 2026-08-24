@@ -40,6 +40,11 @@ makinesinde çalışıyordu; müşteriye kurulabilir değildi.
 
 ### İşletme
 
+- HTTPS: ters vekil ile şifreli bağlantı. Gerçek alan adında sertifika
+  otomatik alınıp yenileniyor; yerel kurulumda kendi sertifikası üretiliyor.
+  HTTP istekleri HTTPS'e yönlendiriliyor. Uygulama artık dışarıya doğrudan
+  açık değil, yalnızca vekil üzerinden erişiliyor.
+
 - `/saglik` ucu: uygulamanın veritabanına gerçekten erişip erişemediğini sınar.
 - Kayıtlar dosyaya yazılıyor, 30 gün saklanıyor, konteyner silinse de kalıyor.
 - Her gece 04:00'te otomatik yedek; alınan yedeğin okunabilirliği doğrulanıyor.
@@ -57,6 +62,6 @@ makinesinde çalışıyordu; müşteriye kurulabilir değildi.
 
 - Uzaktan izleme yok; komutlar sistemin kurulu olduğu makinede çalışır.
 - Otomatik uyarı yok; sistem çökerse kimse haber vermiyor.
-- HTTPS kurulmadı. Ayar hazır (`Guvenlik:VekilArkasinda`), sertifika ve ters
-  vekil kurulumu gerekiyor.
+- Alan adı olmayan kurulumlarda tarayıcı sertifika uyarısı verir; kök
+  sertifikanın cihazlara kurulması gerekir (bkz. ISLETME.md 4b).
 - ÖKC (yazarkasa) entegrasyonu ve KVKK süreçleri tamamlanmadı.

@@ -1,0 +1,45 @@
+# =============================================================================
+#  TERS VEKİL — HTTPS SONLANDIRMA
+# =============================================================================
+#  Uygulamanın önünde durur, şifreli bağlantıyı burada çözer ve isteği iç ağdan
+#  uygulamaya iletir.
+#
+#  Adres .env dosyasındaki SITE_ADRES ile belirlenir ve DAVRANIŞI DEĞİŞTİRİR:
+#
+#    SITE_ADRES=kafeadi.com     → Sertifika Let's Encrypt'ten otomatik alınır
+#                                  ve otomatik yenilenir. Tarayıcı uyarı vermez.
+#                                  80 ve 443 portlarının internete açık olması
+#                                  ve alan adının bu makineye yönlenmesi şart.
+#
+#    SITE_ADRES=localhost       → Caddy kendi ürettiği sertifikayı kullanır.
+#                                  Yerel ağdaki kurulumlar için. Tarayıcı
+#                                  "güvenli değil" uyarısı verir; bunu
+#                                  kaldırmak için Caddy'nin kök sertifikasının
+#                                  kullanılan cihazlara kurulması gerekir.
+# =============================================================================
+
+{$SITE_ADRES:localhost} {
+	# Yanıtları sıkıştırır; tablo sayfaları büyük olduğu için gözle görülür fark eder.
+	encode gzip
+
+	# Uygulama compose ağında "uygulama" adıyla erişilebilir. Caddy istekleri
+	# iletirken X-Forwarded-For ve X-Forwarded-Proto başlıklarını kendisi
+	# ekler; uygulama da Guvenlik:VekilArkasinda açıkken bunları okur.
+	reverse_proxy uygulama:8080
+
+	# Tarayıcıya "bu siteye bir daha yalnızca HTTPS ile bağlan" der. Ortadaki
+	# bir saldırganın bağlantıyı HTTP'ye düşürmesini engeller.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/erisim.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}

@@ -59,6 +59,7 @@ Beklenen çıktı — üç satırın da **`healthy`** olması:
 ```
 SERVICE       STATUS
 uygulama      Up 5 minutes (healthy)
+vekil         Up 5 minutes
 veritabani    Up 9 minutes (healthy)
 yedekleyici   Up 9 minutes
 ```
@@ -85,7 +86,7 @@ docker compose ps
 ### Adım 2 — Veritabanına ulaşabiliyor mu?
 
 ```bash
-curl http://localhost:8080/saglik
+curl -k https://localhost/saglik
 ```
 
 - **`Healthy`** → Program sağlam. Sorun büyük ihtimalle kullanıcıda, tarayıcıda
@@ -228,6 +229,55 @@ bile dış kopyadan geri yükler. Bu senaryo test edildi.
 
 ---
 
+## 4b. HTTPS ve adres
+
+Sisteme **https://** ile girilir. `http://` yazılırsa otomatik olarak https'e
+yönlendirilir.
+
+Adres `.env` dosyasındaki `SITE_ADRES` ile belirlenir ve iki farklı davranış
+üretir:
+
+### Gerçek alan adı varsa
+
+```
+SITE_ADRES=kafeadi.com
+```
+
+Sertifika otomatik alınır ve otomatik yenilenir; tarayıcı hiçbir uyarı vermez.
+Şartlar: alan adının bu makineye yönlendirilmiş olması, ve 80 ile 443
+portlarının internete açık olması.
+
+### Yerel ağ kurulumu (alan adı yok)
+
+```
+SITE_ADRES=localhost
+```
+
+Sistem kendi sertifikasını üretir. Bağlantı yine şifrelidir, ancak sertifikayı
+tanıyan bir kurum olmadığı için **tarayıcı "güvenli değil" uyarısı verir.**
+
+Bu uyarı normaldir; "Gelişmiş → Yine de devam et" ile geçilir. Kalıcı olarak
+kaldırmak için sistemin ürettiği kök sertifikanın kullanılan cihazlara
+(tabletler, kasa bilgisayarı) kurulması gerekir:
+
+```bash
+docker compose cp vekil:/data/caddy/pki/authorities/local/root.crt ./kok-sertifika.crt
+```
+
+Çıkan dosya her cihaza "güvenilen kök sertifika" olarak eklenir. Bunu kurulum
+sırasında bir kez yapman yeterli.
+
+### Sertifika sorunları
+
+```bash
+docker compose logs vekil | tail -20
+```
+
+Gerçek alan adı kullanıyorsan ve sertifika alınamıyorsa, en sık sebepler:
+alan adı bu makineye yönlenmiyor, ya da 80/443 portları kapalı.
+
+---
+
 ## 5. Yılda bir: yedek tatbikatı
 
 Yedeğin gerçekten işe yaradığını, ihtiyacın olduğu gün değil **önceden**
@@ -251,7 +301,7 @@ Kayboldu ise geri yükleme gerçekten çalışıyor demektir.
 | Ne yapmak istiyorsun | Komut |
 |---|---|
 | Durum kontrolü | `docker compose ps` |
-| Sağlık kontrolü | `curl http://localhost:8080/saglik` |
+| Sağlık kontrolü | `curl -k https://localhost/saglik` |
 | Yeniden başlat | `docker compose restart` |
 | Sistemi durdur | `docker compose down` |
 | Sistemi başlat | `docker compose up -d` |
@@ -279,6 +329,5 @@ kurulmalı ya da sistem bir sunucuda barındırılmalı.
 **Otomatik uyarı yok.** Sistem gece çökerse kimse haber vermez; ertesi gün
 müşteri arayınca öğrenilir.
 
-**https yok.** Sistem şu an şifrelenmemiş bağlantı kullanıyor. Aynı yerel ağda
-çalışıyorsa kabul edilebilir, ama internete açılacaksa önce sertifika ve ters
-vekil kurulmalı (`Guvenlik:VekilArkasinda` ayarı bunun için hazır).
+**Yerel kurulumda sertifika uyarısı.** Alan adı olmayan kurulumlarda tarayıcı
+"güvenli değil" der. Bölüm 4b'deki kök sertifika kurulumu bunu çözer.

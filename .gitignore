@@ -371,3 +371,6 @@ yedek-kopya/
 # Test projesi ciktilari
 Testler/bin/
 Testler/obj/
+
+# Cikarilan kok sertifika (cihazlara kurulmak uzere)
+kok-sertifika*.crt

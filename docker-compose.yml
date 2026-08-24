@@ -47,6 +47,10 @@ services:
 
       ASPNETCORE_ENVIRONMENT: Production
 
+      # Çerezler Secure işaretlensin ve hız sınırı gerçek istemci adresine
+      # göre uygulansın diye.
+      Guvenlik__VekilArkasinda: "true"
+
       # İlk yönetici hesabı. YALNIZCA kullanıcı tablosu boşken kullanılır;
       # sonraki açılışlarda bu adım kendiliğinden atlanır. Bu değerler olmadan
       # yeni bir kuruluma giriş yapmak mümkün değildir.
@@ -64,8 +68,12 @@ services:
       Gunluk__Klasor: "/gunlukler"
     volumes:
       - gunlukler:/gunlukler
-    ports:
-      - "8080:8080"
+    # DİKKAT: Uygulama artık dışarıya doğrudan açılmıyor. Yalnızca ters vekil
+    # üzerinden erişilir. Bu bir tercih değil GEREKLİLİK: uygulama vekilden
+    # gelen X-Forwarded-For başlığına güveniyor, doğrudan erişilebilir olsaydı
+    # saldırgan o başlığı uydurup hız sınırını atlatabilirdi.
+    expose:
+      - "8080"
     depends_on:
       veritabani:
         condition: service_healthy
@@ -76,6 +84,29 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  #  Ters vekil — HTTPS sonlandırma
+  #  Sertifika yönetimi Caddy'ye bırakıldı: gerçek alan adında Let's Encrypt'ten
+  #  otomatik alıp yeniliyor, yerel kurulumda kendi sertifikasını üretiyor.
+  # ---------------------------------------------------------------------------
+  vekil:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADRES: ${SITE_ADRES:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Alınan sertifikalar kalıcı olmalı; aksi halde her yeniden başlatmada
+      # yeniden istenir ve Let's Encrypt hız sınırına takılır.
+      - caddyveri:/data
+      - caddyayar:/config
+      - caddygunluk:/var/log/caddy
+    depends_on:
+      - uygulama
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
@@ -109,5 +140,8 @@ services:
 
 volumes:
   sqlveri:
+  caddyveri:
+  caddyayar:
+  caddygunluk:
   gunlukler:
   yedekler:
