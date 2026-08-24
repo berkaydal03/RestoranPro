@@ -25,6 +25,22 @@ cd /c/Kurulum/RestoranPro
 > adres çubuğundaki yolu kopyalayabilirsin; `C:\Klasor\Alt` yerine
 > `/c/Klasor/Alt` biçiminde yazılır (ters bölü değil düz bölü).
 
+**Daha kolay yolu:** Windows Gezgini'nde proje klasörünü aç, boş bir yere sağ
+tıkla, **"Open Git Bash here"** seçeneğine bas. Pencere zaten doğru klasörde
+açılır, `cd` yazmana gerek kalmaz.
+
+### Komut satırından nerede olduğunu anlama
+
+Git Bash penceresinde, yazdığın yerin solundaki metin bulunduğun klasörü söyler:
+
+```
+kullanici@PC MINGW64 ~                             ← ev klasörü, komutlar ÇALIŞMAZ
+kullanici@PC MINGW64 /c/.../RestoranPro (URUN)     ← doğru yer
+```
+
+`~` işareti "ev klasörü" demektir. Orada `docker compose` komutları çalışmaz,
+çünkü sistemin ayar dosyası proje klasöründedir.
+
 ### Linux sunucuda
 
 Terminal aç ve projenin klasörüne gir:
@@ -298,6 +314,9 @@ Kayboldu ise geri yükleme gerçekten çalışıyor demektir.
 
 ## 6. Sık kullanılanlar
 
+> Bütün komutlar **proje klasöründe** çalıştırılır (bkz. Bölüm 0). Yanlış
+> klasördeysen `no configuration file provided` hatası alırsın.
+
 | Ne yapmak istiyorsun | Komut |
 |---|---|
 | Durum kontrolü | `docker compose ps` |
@@ -315,6 +334,53 @@ Kayboldu ise geri yükleme gerçekten çalışıyor demektir.
 
 > Tek istisna: `docker compose down -v`. Buradaki `-v` **bütün veriyi ve
 > yedekleri kalıcı olarak siler.** Bu komutu müşteri kurulumunda asla kullanma.
+
+---
+
+## 6b. Sık karşılaşılan hatalar
+
+### `no configuration file provided: not found`
+
+**Sebep:** Yanlış klasördesin. En sık yapılan hata bu.
+
+**Çözüm:** Önce proje klasörüne gir, sonra komutu tekrarla:
+
+```bash
+cd /c/Kurulum/RestoranPro
+```
+
+Bölüm 0'daki "Open Git Bash here" yöntemiyle bu hatayı hiç almazsın.
+
+---
+
+### `port is already allocated` / `address already in use`
+
+**Sebep:** 80, 443 ya da 1433 portunu başka bir program tutuyor. Genelde IIS,
+Skype ya da başka bir web sunucusu.
+
+**Çözüm:** Portu tutan programı kapat, ya da sistemi zaten çalışıyorken tekrar
+başlatmaya çalışmadığından emin ol:
+
+```bash
+docker compose ps
+```
+
+---
+
+### Tarayıcı "güvenli değil" diyor
+
+**Sebep:** Alan adı olmayan kurulumlarda normaldir; bağlantı yine şifrelidir.
+
+**Çözüm:** Bölüm 4b'deki kök sertifika kurulumu.
+
+---
+
+### `Cannot connect to the Docker daemon`
+
+**Sebep:** Docker Desktop çalışmıyor.
+
+**Çözüm:** Docker Desktop'ı başlat, simgesi yeşile dönene kadar bekle, sonra
+komutu tekrarla.
 
 ---
 
