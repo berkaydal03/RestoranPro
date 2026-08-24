@@ -1,9 +1,27 @@
-﻿using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.DataProtection;
+using Serilog;
 using RestoranAPI.Depolar;
 using RestoranAPI.Servisler;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Kayıtlar hem ekrana hem dosyaya yazılır. Yalnızca ekrana yazılsaydı konteyner
+// yeniden yaratıldığında geçmiş kaybolurdu; müşteride "dün akşam ne oldu?"
+// sorusunu cevaplayamazdık. Dosyalar günlük olarak ayrılır ve 30 gün saklanır.
+builder.Host.UseSerilog((baglam, ayarlar) =>
+{
+    ayarlar
+        .ReadFrom.Configuration(baglam.Configuration)
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.File(
+            path: Path.Combine(
+                baglam.Configuration["Gunluk:Klasor"] ?? "gunlukler", "restoran-.log"),
+            rollingInterval: Serilog.RollingInterval.Day,
+            retainedFileCountLimit: 30,
+            shared: true);
+});
 
 // Bağlantı bilgisi burada, daha hiçbir servis kurulmadan doğrulanır. Eksikse
 // uygulama açılmaz ve ne yapılması gerektiğini söyleyen bir hata verir.
@@ -64,10 +82,37 @@ builder.Services.AddOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.Ke
         ayarlar.XmlRepository = saglayici
             .GetRequiredService<Microsoft.AspNetCore.DataProtection.Repositories.IXmlRepository>();
     });
+// TLS'i önündeki bir ters vekil (nginx/Caddy) sonlandırıyorsa true yapılır.
+// Bu durumda uygulama HTTP görür ama istemci aslında HTTPS kullanıyordur.
+// Etkisi: çerezler Secure işaretlenir ve hız sınırı vekilin adresi yerine
+// gerçek istemci adresine göre bölümlenir.
+bool vekilArkasinda = builder.Configuration.GetValue("Guvenlik:VekilArkasinda", false);
+
+if (vekilArkasinda)
+{
+    builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(ayarlar =>
+    {
+        ayarlar.ForwardedHeaders =
+            Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor |
+            Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+
+        // Vekil, uygulamayla aynı Docker ağında ve adresi önceden bilinmiyor.
+        // Bu ayar YALNIZCA uygulama dışarıdan doğrudan erişilemezken güvenlidir;
+        // aksi halde saldırgan X-Forwarded-For başlığını uydurabilir.
+        ayarlar.KnownNetworks.Clear();
+        ayarlar.KnownProxies.Clear();
+    });
+}
+
+// Sağlık kontrolü: dışarıdan "bu uygulama iş görebiliyor mu" sorusuna cevap.
+builder.Services.AddHealthChecks()
+    .AddCheck<RestoranAPI.Altyapi.VeritabaniSaglikKontrolu>("veritabani");
+
 // Giriş ucuna hız sınırı. Şifre özeti artık PBKDF2 olduğu için tek tek deneme
 // zaten pahalı, ama bu saldırganın deneme SAYISINI da sınırlar.
-// NOT: Ters vekil arkasında RemoteIpAddress vekilin adresi olur; Faz 3'te
-// ForwardedHeaders eklendiğinde gerçek istemci adresine göre bölümlenecek.
+// NOT: Ters vekil arkasında RemoteIpAddress vekilin adresi olurdu; bu yüzden
+// Guvenlik:VekilArkasinda açıkken ForwardedHeaders devreye girer ve bölümleme
+// gerçek istemci adresine göre yapılır.
 builder.Services.AddRateLimiter(ayarlar =>
 {
     ayarlar.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -93,7 +138,9 @@ builder.Services.AddAntiforgery(ayarlar =>
     // önek eklenebilir.
     ayarlar.Cookie.Name = "Csrf";
     ayarlar.Cookie.SameSite = SameSiteMode.Strict;
-    ayarlar.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    ayarlar.Cookie.SecurePolicy = vekilArkasinda
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
 });
 
 builder.Services.AddSession(ayarlar =>
@@ -108,10 +155,12 @@ builder.Services.AddSession(ayarlar =>
     // çalıştığı için (arayüz ve API aynı sunucuda) yan etkisi yok.
     ayarlar.Cookie.SameSite = SameSiteMode.Strict;
 
-    // SameAsRequest: istek HTTPS ise çerez Secure işaretlenir, HTTP ise
-    // işaretlenmez. Always yapılamaz çünkü konteyner şu an HTTP dinliyor;
-    // TLS ters vekille geldiğinde (Faz 3) Always'e çevrilecek.
-    ayarlar.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    // Ters vekil arkasındaysa çerez her zaman Secure işaretlenir; değilse
+    // isteğin kendisine bakılır (HTTP kurulumda Secure çerez hiç gönderilmez
+    // ve giriş tamamen bozulurdu).
+    ayarlar.Cookie.SecurePolicy = vekilArkasinda
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
 });
 var app = builder.Build();
 
@@ -141,12 +190,28 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+// Vekilin ilettiği başlıklar, diğer her şeyden ÖNCE işlenmeli: sonraki
+// katmanlar isteğin şemasını ve istemci adresini doğru görsün.
+if (vekilArkasinda)
+{
+    app.UseForwardedHeaders();
+}
+
 app.UseMiddleware<RestoranAPI.Altyapi.HataYakalayici>();
 
 // HTTPS yönlendirmesi mümkün olan en erken noktada olmalı: oturum çerezi
 // işlendikten sonra yönlendirmek, çerezin bir kez HTTP üzerinden gidip
 // gelmesine yol açar.
-app.UseHttpsRedirection();
+//
+// Yalnızca yönlendirmenin anlamlı olduğu durumlarda devreye girer. Sade HTTP
+// dinleyen bir konteynerde hedef port bilinmediği için zaten çalışamaz, ama
+// her açılışta uyarı basardı; beklenen bir uyarıyı sürekli görmek operatörü
+// uyarıları görmezden gelmeye alıştırır. Vekil arkasındayken istek şeması
+// zaten https görüneceği için yönlendirme kendiliğinden devre dışı kalır.
+if (vekilArkasinda || app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseDefaultFiles();
 
@@ -160,6 +225,11 @@ app.UseSession();
 app.UseRateLimiter();
 
 app.UseAuthorization();
+
+// Sağlık ucu kasıtlı olarak oturum istemez: konteyner denetleyicisi ve izleme
+// araçları buraya kimlik doğrulamadan erişebilmeli. Dışarıya ayrıntı sızdırmaz,
+// yalnızca "Healthy" / "Unhealthy" döner.
+app.MapHealthChecks("/saglik");
 
 app.MapControllers();
 

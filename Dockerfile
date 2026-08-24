@@ -30,7 +30,20 @@ RUN dotnet publish -c Release -o /uygulama --no-restore
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS calisma
 WORKDIR /uygulama
 
+# Sağlık kontrolünün /saglik ucunu çağırabilmesi için gerekli. Temel imajda
+# curl bulunmuyor. Kullanıcı değişiminden ÖNCE kurulmalı; sonrasında root
+# yetkisi kalmaz. Paket listesi aynı katmanda siliniyor ki imajda yer kaplamasın.
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=derleme /uygulama .
+
+# Kayıt klasörü. Uygulama root olmayan kullanıcıyla çalıştığı için klasörün
+# sahipliği ona verilir; aksi halde dosya açamaz. Boş bir adlandırılmış birim
+# buraya bağlandığında Docker mevcut klasörün sahipliğini korur.
+RUN mkdir -p /gunlukler && chown -R $APP_UID:$APP_UID /gunlukler
 
 # .NET 8+ imajları root olmayan bir kullanıcı (app) ile gelir. Uygulamayı root
 # olarak çalıştırmamak, konteyner içinde bir açık istismar edilse bile saldırının

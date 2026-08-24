@@ -24,6 +24,8 @@ services:
       # Adlandırılmış birim: konteyner silinse de veri kalır.
       # Yedekleme bu birimin üzerinden yapılır (Faz 3).
       - sqlveri:/var/opt/mssql
+      # Yedekler ayrı bir birimde: veri birimi bozulsa bile yedekler durur.
+      - yedekler:/yedekler
     healthcheck:
       # Uygulama, SQL Server gerçekten sorgu kabul edene kadar başlatılmaz.
       test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
@@ -53,12 +55,27 @@ services:
       # kurulu değil (yaklaşık 1 GB yer kaplardı), bu yüzden kapalı. Gerekirse
       # mcr.microsoft.com/playwright/dotnet imajına geçilmelidir.
       MenuIceAktarim__Etkin: "false"
+
+      # Kayıt dosyaları kalıcı birimde tutulur; konteyner yeniden yaratılsa da
+      # geçmiş kaybolmaz.
+      Gunluk__Klasor: "/gunlukler"
+    volumes:
+      - gunlukler:/gunlukler
     ports:
       - "8080:8080"
     depends_on:
       veritabani:
         condition: service_healthy
+    healthcheck:
+      # Sadece "süreç ayakta mı" değil, veritabanına erişebiliyor mu da sınanır.
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/saglik || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
     restart: unless-stopped
 
 volumes:
   sqlveri:
+  gunlukler:
+  yedekler:
