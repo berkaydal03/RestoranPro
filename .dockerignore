@@ -1,0 +1,36 @@
+# Derleme baglamini kucuk ve temiz tutar. Buradaki her satir hem imaj boyutunu
+# hem de derleme suresini dogrudan etkiler.
+
+# --- Derleme ciktilari (imaj icinde yeniden uretilir) ---
+bin/
+obj/
+**/bin/
+**/obj/
+
+# --- Gelistirme ortami artiklari ---
+.vs/
+.vscode/
+.idea/
+*.user
+
+# --- Kaynak kontrolu ---
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# --- SIRLAR: imaja ASLA girmemeli ---
+# Uretimde baglanti bilgisi ortam degiskeninden gelir.
+appsettings.Development.json
+.env
+
+# --- Kazima ciktilari (ekran goruntuleri, ham JSON) ---
+iceaktarim/
+
+# --- Docker dosyalarinin kendisi ---
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# --- Belgeler ---
+*.md

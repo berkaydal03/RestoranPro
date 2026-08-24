@@ -364,3 +364,5 @@ FodyWeavers.xsd
 appsettings.Development.json
 iceaktarim/
 kesif/
+# Docker ortam degiskenleri - SIR ICERIR, depoya gitmemeli
+.env
