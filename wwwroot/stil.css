@@ -493,43 +493,12 @@ ul {
     box-shadow: 0 0 15px rgba(241, 196, 15, 0.4); 
 }
 
-.kutu::before {
-    font-size: 48px;
-    line-height: 1;
-    display: block;
-    margin-bottom: 12px;
-}
 
-.kutu-yeni::before {
-    content: "📝";
-}
 
-.kutu-liste::before {
-    content: "📋";
-}
 
-.kutu-masa::before {
-    content: "🪑";
-}
 
-.kutu-harita::before {
-    content: "🗺️";
-}
 
-.kutu-personel::before {
-    content: "👥";
-}
 
-.kutu-yonetim::before {
-    content: "📊";
-}
-
-.kutu-program::before {
-    content: "📅";
-}
-.kutu-kullanici::before {
-    content: "🔐";
-}
 
 .form {
     background: #fff;
@@ -600,7 +569,7 @@ button:disabled {
 
     .aramaKutusu input {
         width: 100%;
-        padding: 12px 16px 12px 42px;
+        padding: 12px 16px;
         border: 2px solid #dfe4e8;
         border-radius: 8px;
         font-size: 15px;
@@ -613,16 +582,6 @@ button:disabled {
             border-color: #2980b9;
             box-shadow: 0 0 0 3px rgba(41,128,185,0.12);
         }
-
-    .aramaKutusu::before {
-        content: "🔍";
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 16px;
-        pointer-events: none;
-    }
 
 .onayBaslik {
     color: #c0392b;
@@ -697,6 +656,9 @@ button:disabled {
 
 .girisLogo {
     font-size: 52px;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1;
     margin-bottom: 8px;
 }
 
@@ -1051,15 +1013,6 @@ select:disabled {
         transform: rotate(360deg);
     }
 }
-.kutu-stok::before {
-    content: "📦";
-}
-.kutu-hareket::before {
-    content: "📋";
-}
-.kutu-menu::before {
-    content: "📖";
-}
 .marjHucre {
     font-weight: 700;
 }
@@ -1084,9 +1037,6 @@ select:disabled {
     font-size: 14px;
     margin-top: 14px;
 }
-.kutu-kasiyer::before {
-    content: "💳";
-}
 .rozet-tamam {
     background: #eef2f7;
     color: #566573;
@@ -1099,9 +1049,6 @@ select:disabled {
     .btnSil:hover {
         background: #96281b;
     }
-.kutu-gider::before {
-    content: "🧾";
-}
 .menuGrup .menuAcilir {
     transition: opacity 0.12s, visibility 0.12s;
     transition-delay: 0.2s;
@@ -1111,6 +1058,305 @@ select:disabled {
     display: block;
     transition-delay: 0s;
 }
-.kutu-puantaj::before {
-    content: "⏱️";
+
+/* ============================================================
+   IKON SETI
+
+   Tek renkli, cizgi tabanli SVG ikonlar. Dis bir ikon kutuphanesine
+   veya ek dosya istegine ihtiyac duyulmasin diye data-URI olarak
+   burada tutulur ve mask-image ile boyanir:
+
+     - Renk currentColor'dan gelir, bulundugu metnin rengini alir.
+     - Boyut em cinsindendir, yazi boyutuyla birlikte olceklenir.
+
+   Kullanim:  <span class="ikon ikon-takvim"></span>
+   ============================================================ */
+
+.ikon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+    background-color: currentColor;
+    flex-shrink: 0;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+            mask-position: center;
+    -webkit-mask-size: contain;
+            mask-size: contain;
+}
+
+.ikon-aktar {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2012h14'/%3E%3Cpath%20d='M13%207l5%205-5%205'/%3E%3Cpath%20d='M21%204v16'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2012h14'/%3E%3Cpath%20d='M13%207l5%205-5%205'/%3E%3Cpath%20d='M21%204v16'/%3E%3C/svg%3E");
+}
+
+.ikon-anahtar {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='8'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%2012h9M18%2012v4M15%2012v3'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='8'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%2012h9M18%2012v4M15%2012v3'/%3E%3C/svg%3E");
+}
+
+.ikon-arama {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='11'%20cy='11'%20r='7'/%3E%3Cpath%20d='M16%2016l5%205'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='11'%20cy='11'%20r='7'/%3E%3Cpath%20d='M16%2016l5%205'/%3E%3C/svg%3E");
+}
+
+.ikon-ay {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2014.5A8.5%208.5%200%20019.5%204a8.5%208.5%200%201010.5%2010.5z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2014.5A8.5%208.5%200%20019.5%204a8.5%208.5%200%201010.5%2010.5z'/%3E%3C/svg%3E");
+}
+
+.ikon-ayar {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M19%205l-2%202M7%2017l-2%202'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Cpath%20d='M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M19%205l-2%202M7%2017l-2%202'/%3E%3C/svg%3E");
+}
+
+.ikon-bulut {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7.5%2019a4.5%204.5%200%2001-.5-9%206%206%200%200111.4-1A4%204%200%200117%2019z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7.5%2019a4.5%204.5%200%2001-.5-9%206%206%200%200111.4-1A4%204%200%200117%2019z'/%3E%3C/svg%3E");
+}
+
+.ikon-duyuru {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2010v4l13%205V5z'/%3E%3Cpath%20d='M18%209.5a3%203%200%20010%205'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2010v4l13%205V5z'/%3E%3Cpath%20d='M18%209.5a3%203%200%20010%205'/%3E%3C/svg%3E");
+}
+
+.ikon-el {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%2011V4.5a1.5%201.5%200%20013%200V11'/%3E%3Cpath%20d='M12%2011V3.5a1.5%201.5%200%20013%200V11'/%3E%3Cpath%20d='M15%2011V5.5a1.5%201.5%200%20013%200V14a7%207%200%2001-7%207%207%207%200%2001-7-7v-2a1.5%201.5%200%20013%200'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%2011V4.5a1.5%201.5%200%20013%200V11'/%3E%3Cpath%20d='M12%2011V3.5a1.5%201.5%200%20013%200V11'/%3E%3Cpath%20d='M15%2011V5.5a1.5%201.5%200%20013%200V14a7%207%200%2001-7%207%207%207%200%2001-7-7v-2a1.5%201.5%200%20013%200'/%3E%3C/svg%3E");
+}
+
+.ikon-ev {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2011l9-7%209%207'/%3E%3Cpath%20d='M5%2010v10h14V10'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2011l9-7%209%207'/%3E%3Cpath%20d='M5%2010v10h14V10'/%3E%3C/svg%3E");
+}
+
+.ikon-fis {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%203h12v18l-3-2-3%202-3-2-3%202z'/%3E%3Cpath%20d='M9%208h6M9%2012h6'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%203h12v18l-3-2-3%202-3-2-3%202z'/%3E%3Cpath%20d='M9%208h6M9%2012h6'/%3E%3C/svg%3E");
+}
+
+.ikon-gecmis {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2012a8%208%200%20102.5-5.8'/%3E%3Cpath%20d='M4%204v4h4'/%3E%3Cpath%20d='M12%208v4.5l3%201.5'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2012a8%208%200%20102.5-5.8'/%3E%3Cpath%20d='M4%204v4h4'/%3E%3Cpath%20d='M12%208v4.5l3%201.5'/%3E%3C/svg%3E");
+}
+
+.ikon-grafik {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2020V11M10%2020V4M16%2020v-6M21%2020H3'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2020V11M10%2020V4M16%2020v-6M21%2020H3'/%3E%3C/svg%3E");
+}
+
+.ikon-gunes {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5L19%2019M19%205l-1.5%201.5M6.5%2017.5L5%2019'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='4'/%3E%3Cpath%20d='M12%202v2M12%2020v2M2%2012h2M20%2012h2M5%205l1.5%201.5M17.5%2017.5L19%2019M19%205l-1.5%201.5M6.5%2017.5L5%2019'/%3E%3C/svg%3E");
+}
+
+.ikon-harita {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%204L3%207v14l6-3%206%203%206-3V4l-6%203z'/%3E%3Cpath%20d='M9%204v14M15%207v14'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%204L3%207v14l6-3%206%203%206-3V4l-6%203z'/%3E%3Cpath%20d='M9%204v14M15%207v14'/%3E%3C/svg%3E");
+}
+
+.ikon-hesap {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='2'%20width='14'%20height='20'%20rx='2'/%3E%3Cpath%20d='M8%206h8'/%3E%3Cpath%20d='M8.5%2011h.01M12%2011h.01M15.5%2011h.01M8.5%2015h.01M12%2015h.01M15.5%2015h.01M8.5%2019h7'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='2'%20width='14'%20height='20'%20rx='2'/%3E%3Cpath%20d='M8%206h8'/%3E%3Cpath%20d='M8.5%2011h.01M12%2011h.01M15.5%2011h.01M8.5%2015h.01M12%2015h.01M15.5%2015h.01M8.5%2019h7'/%3E%3C/svg%3E");
+}
+
+.ikon-kalem {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2020h4L19%209l-4-4L4%2016z'/%3E%3Cpath%20d='M14%205l4%204'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2020h4L19%209l-4-4L4%2016z'/%3E%3Cpath%20d='M14%205l4%204'/%3E%3C/svg%3E");
+}
+
+.ikon-kamyon {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M2%206h11v11H2z'/%3E%3Cpath%20d='M13%2010h4l3.5%203.5V17H13z'/%3E%3Ccircle%20cx='6.5'%20cy='19'%20r='2'/%3E%3Ccircle%20cx='17'%20cy='19'%20r='2'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M2%206h11v11H2z'/%3E%3Cpath%20d='M13%2010h4l3.5%203.5V17H13z'/%3E%3Ccircle%20cx='6.5'%20cy='19'%20r='2'/%3E%3Ccircle%20cx='17'%20cy='19'%20r='2'/%3E%3C/svg%3E");
+}
+
+.ikon-kapat {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%206l12%2012M18%206L6%2018'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%206l12%2012M18%206L6%2018'/%3E%3C/svg%3E");
+}
+
+.ikon-kart {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='6'%20width='20'%20height='13'%20rx='2'/%3E%3Cpath%20d='M2%2010h20'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='6'%20width='20'%20height='13'%20rx='2'/%3E%3Cpath%20d='M2%2010h20'/%3E%3C/svg%3E");
+}
+
+.ikon-kasa {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='8'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%208V6a2%202%200%20012-2h6a2%202%200%20012%202v2'/%3E%3Cpath%20d='M9%2014h6'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='8'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%208V6a2%202%200%20012-2h6a2%202%200%20012%202v2'/%3E%3Cpath%20d='M9%2014h6'/%3E%3C/svg%3E");
+}
+
+.ikon-kaydet {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h12l4%204v12H4z'/%3E%3Cpath%20d='M8%204v6h7V4'/%3E%3Cpath%20d='M8%2014h8v6H8z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h12l4%204v12H4z'/%3E%3Cpath%20d='M8%204v6h7V4'/%3E%3Cpath%20d='M8%2014h8v6H8z'/%3E%3C/svg%3E");
+}
+
+.ikon-kilit {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='2'/%3E%3Cpath%20d='M8%2010V7a4%204%200%20018%200v3'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='5'%20y='10'%20width='14'%20height='11'%20rx='2'/%3E%3Cpath%20d='M8%2010V7a4%204%200%20018%200v3'/%3E%3C/svg%3E");
+}
+
+.ikon-kisi {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='8'%20r='4'/%3E%3Cpath%20d='M4%2021v-1a6%206%200%20016-6h4a6%206%200%20016%206v1'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='8'%20r='4'/%3E%3Cpath%20d='M4%2021v-1a6%206%200%20016-6h4a6%206%200%20016%206v1'/%3E%3C/svg%3E");
+}
+
+.ikon-kisiler {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='9'%20cy='8'%20r='3'/%3E%3Cpath%20d='M2%2020v-1a5%205%200%20015-5h4a5%205%200%20015%205v1'/%3E%3Cpath%20d='M16%205.5a3%203%200%20010%205.4'/%3E%3Cpath%20d='M18%2014h1a4%204%200%20014%204v2'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='9'%20cy='8'%20r='3'/%3E%3Cpath%20d='M2%2020v-1a5%205%200%20015-5h4a5%205%200%20015%205v1'/%3E%3Cpath%20d='M16%205.5a3%203%200%20010%205.4'/%3E%3Cpath%20d='M18%2014h1a4%204%200%20014%204v2'/%3E%3C/svg%3E");
+}
+
+.ikon-kitap {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h6a2%202%200%20012%202v14a2%202%200%2000-2-2H4z'/%3E%3Cpath%20d='M20%204h-6a2%202%200%2000-2%202v14a2%202%200%20012-2h6z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h6a2%202%200%20012%202v14a2%202%200%2000-2-2H4z'/%3E%3Cpath%20d='M20%204h-6a2%202%200%2000-2%202v14a2%202%200%20012-2h6z'/%3E%3C/svg%3E");
+}
+
+.ikon-kure {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M3%2012h18'/%3E%3Cpath%20d='M12%203a14%2014%200%20010%2018a14%2014%200%20010-18z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M3%2012h18'/%3E%3Cpath%20d='M12%203a14%2014%200%20010%2018a14%2014%200%20010-18z'/%3E%3C/svg%3E");
+}
+
+.ikon-kutu {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%207l9-4%209%204v10l-9%204-9-4z'/%3E%3Cpath%20d='M3%207l9%204%209-4M12%2011v10'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%207l9-4%209%204v10l-9%204-9-4z'/%3E%3Cpath%20d='M3%207l9%204%209-4M12%2011v10'/%3E%3C/svg%3E");
+}
+
+.ikon-liste {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M8%206h13M8%2012h13M8%2018h13'/%3E%3Cpath%20d='M3.5%206h.01M3.5%2012h.01M3.5%2018h.01'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M8%206h13M8%2012h13M8%2018h13'/%3E%3Cpath%20d='M3.5%206h.01M3.5%2012h.01M3.5%2018h.01'/%3E%3C/svg%3E");
+}
+
+.ikon-mobil {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='7'%20y='2'%20width='10'%20height='20'%20rx='2'/%3E%3Cpath%20d='M10.5%2018.5h3'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='7'%20y='2'%20width='10'%20height='20'%20rx='2'/%3E%3Cpath%20d='M10.5%2018.5h3'/%3E%3C/svg%3E");
+}
+
+.ikon-onay {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2012.5l5%205L20%206.5'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2012.5l5%205L20%206.5'/%3E%3C/svg%3E");
+}
+
+.ikon-para {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='6'%20width='18'%20height='13'%20rx='2'/%3E%3Cpath%20d='M16%2012.5h3'/%3E%3Cpath%20d='M3%2010h18'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='6'%20width='18'%20height='13'%20rx='2'/%3E%3Cpath%20d='M16%2012.5h3'/%3E%3Cpath%20d='M3%2010h18'/%3E%3C/svg%3E");
+}
+
+.ikon-restoran {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/svg%3E");
+}
+
+.ikon-saat {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M12%207v5l3%202'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M12%207v5l3%202'/%3E%3C/svg%3E");
+}
+
+.ikon-sandalye {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%204v9h12V4'/%3E%3Cpath%20d='M4%2013h16'/%3E%3Cpath%20d='M7%2013v7M17%2013v7'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%204v9h12V4'/%3E%3Cpath%20d='M4%2013h16'/%3E%3Cpath%20d='M7%2013v7M17%2013v7'/%3E%3C/svg%3E");
+}
+
+.ikon-sepet {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3.5%209h17l-2%2011h-13z'/%3E%3Cpath%20d='M9%209l3-6%203%206'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3.5%209h17l-2%2011h-13z'/%3E%3Cpath%20d='M9%209l3-6%203%206'/%3E%3C/svg%3E");
+}
+
+.ikon-sohbet {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h16v11H9l-5%204z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%204h16v11H9l-5%204z'/%3E%3C/svg%3E");
+}
+
+.ikon-takvim {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='5'%20width='18'%20height='16'%20rx='2'/%3E%3Cpath%20d='M3%2010h18M8%203v4M16%203v4'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='5'%20width='18'%20height='16'%20rx='2'/%3E%3Cpath%20d='M3%2010h18M8%203v4M16%203v4'/%3E%3C/svg%3E");
+}
+
+.ikon-telefon {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%203h4l2%205-2.5%201.8a12%2012%200%20004.7%204.7L16%2012l5%202v4a2%202%200%2001-2%202A16%2016%200%20014%205a2%202%200%20012-2z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%203h4l2%205-2.5%201.8a12%2012%200%20004.7%204.7L16%2012l5%202v4a2%202%200%2001-2%202A16%2016%200%20014%205a2%202%200%20012-2z'/%3E%3C/svg%3E");
+}
+
+.ikon-tencere {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2010h16v3a6%206%200%2001-6%206h-4a6%206%200%2001-6-6z'/%3E%3Cpath%20d='M2%2010h20'/%3E%3Cpath%20d='M9%207V5M15%207V5'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2010h16v3a6%206%200%2001-6%206h-4a6%206%200%2001-6-6z'/%3E%3Cpath%20d='M2%2010h20'/%3E%3Cpath%20d='M9%207V5M15%207V5'/%3E%3C/svg%3E");
+}
+
+.ikon-trend {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2017l6-6%204%204%208-8'/%3E%3Cpath%20d='M15%207h6v6'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2017l6-6%204%204%208-8'/%3E%3Cpath%20d='M15%207h6v6'/%3E%3C/svg%3E");
+}
+
+.ikon-uyari {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203L2%2020h20z'/%3E%3Cpath%20d='M12%209v5M12%2017h.01'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203L2%2020h20z'/%3E%3Cpath%20d='M12%209v5M12%2017h.01'/%3E%3C/svg%3E");
+}
+
+.ikon-yaya {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='13'%20cy='4'%20r='2'/%3E%3Cpath%20d='M13%207l-3%205%203%203%201%206'/%3E%3Cpath%20d='M10%2012L7%2021'/%3E%3Cpath%20d='M13%209l4%202'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='13'%20cy='4'%20r='2'/%3E%3Cpath%20d='M13%207l-3%205%203%203%201%206'/%3E%3Cpath%20d='M10%2012L7%2021'/%3E%3Cpath%20d='M13%209l4%202'/%3E%3C/svg%3E");
+}
+
+.ikon-yenile {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2012a8%208%200%2011-2.5-5.8'/%3E%3Cpath%20d='M20%204v4h-4'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2012a8%208%200%2011-2.5-5.8'/%3E%3Cpath%20d='M20%204v4h-4'/%3E%3C/svg%3E");
+}
+
+.ikon-yildiz {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203l2.8%205.9%206.2.8-4.6%204.4%201.2%206.4L12%2017.4%206.4%2020.5l1.2-6.4L3%209.7l6.2-.8z'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203l2.8%205.9%206.2.8-4.6%204.4%201.2%206.4L12%2017.4%206.4%2020.5l1.2-6.4L3%209.7l6.2-.8z'/%3E%3C/svg%3E");
+}
+
+.ikon-zar {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='3'%20width='18'%20height='18'%20rx='3'/%3E%3Cpath%20d='M8%208h.01M16%208h.01M12%2012h.01M8%2016h.01M16%2016h.01'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='3'%20width='18'%20height='18'%20rx='3'/%3E%3Cpath%20d='M8%208h.01M16%208h.01M12%2012h.01M8%2016h.01M16%2016h.01'/%3E%3C/svg%3E");
+}
+
+/* --- Ikon yerlesimleri -------------------------------------------------- */
+
+/* Ana sayfa kutularindaki buyuk ikon. .ikon 1em oldugundan boyut font-size
+   ile, rengi de color ile verilir. */
+.kutuIkon {
+    font-size: 40px;
+    color: #2980b9;
+}
+
+/* Arama kutusunun icindeki buyutec. Input'un sol bosluğu ikon icin ayrilir. */
+.aramaKutusu input {
+    padding-left: 42px;
+}
+
+.aramaKutusu::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    background-color: #7f8c8d;
+    pointer-events: none;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+            mask-position: center;
+    -webkit-mask-size: contain;
+            mask-size: contain;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='11'%20cy='11'%20r='7'/%3E%3Cpath%20d='M16%2016l5%205'/%3E%3C/svg%3E");
+                mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23000'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='11'%20cy='11'%20r='7'/%3E%3Cpath%20d='M16%2016l5%205'/%3E%3C/svg%3E");
+}
+
+/* Baslik ve buton icindeki ikonlar yaziyla ayni hizada dursun. */
+h1 .ikon,
+h3 .ikon,
+button .ikon,
+.panelBaslik .ikon {
+    margin-right: 8px;
+}
+
+/* Metinle birlikte kullanilan kucuk durum ikonlari. */
+.ikonMetin {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }

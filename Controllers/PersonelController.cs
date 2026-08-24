@@ -154,8 +154,6 @@ namespace RestoranAPI.Controllers
 
             programDeposu.HaftayiKaydet(hafta, istek.Satirlar);
 
-            programDeposu.HaftayiKaydet(hafta, istek.Satirlar);
-
             audit.Yaz("Guncelleme", "HaftalikProgram", hafta.ToString("dd.MM.yyyy"),
                 istek.Satirlar.Count + " personel için haftalık program kaydedildi.");
 

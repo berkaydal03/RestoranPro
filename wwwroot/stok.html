@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Stok Yönetimi</title>
     <link rel="stylesheet" href="stil.css" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%232c3e50'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/g%3E%3C/svg%3E" />
     <style>
         .stokKartlar {
             display: grid;
@@ -127,7 +127,7 @@
 
     <div id="kritikAlan"></div>
     <div class="form" style="margin-bottom: 24px;">
-        <h3>📈 Malzeme İhtiyacı Tahmini</h3>
+        <h3><span class="ikon ikon-trend"></span> Malzeme İhtiyacı Tahmini</h3>
         <div class="formSatir">
             <div class="formAlan">
                 <label>Başlangıç</label>
@@ -304,7 +304,7 @@
         </p>
     </div>
             
-    <h3 style="margin-top: 32px; padding-bottom: 10px; border-bottom: 2px solid #ecf0f1;">🚚 Tedarikçiler</h3>
+    <h3 style="margin-top: 32px; padding-bottom: 10px; border-bottom: 2px solid #ecf0f1;"><span class="ikon ikon-kamyon"></span> Tedarikçiler</h3>
 
     <table>
         <thead>
@@ -390,15 +390,6 @@
         function sayiBicim(deger) {
             return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
         }
-       
-
-        function tamSayiMi(birim) {
-            return tamSayiBirimler.includes(birim);
-        }
-
-        function birimAdim(birim) {
-            return tamSayiMi(birim) ? '1' : '0.01';
-        }
 
         function paraBicim(deger) {
             return Number(deger).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
@@ -450,7 +441,7 @@
             }
 
             const sonuc = await cevap.json();
-            mevcutUrunler = sonuc.kayitlar;
+
             if (!sonuc.yeterliVeriVar) {
                 alan.innerHTML = '<div class="tahminUyari">' + sonuc.mesaj + '</div>';
                 return;
@@ -521,7 +512,7 @@
 
             alan.innerHTML =
                 '<div class="kritikUyari">' +
-                '<b>⚠ ' + liste.length + ' ürün kritik seviyede veya altında</b>' +
+                '<b><span class="ikon ikon-uyari"></span> ' + liste.length + ' ürün kritik seviyede veya altında</b>' +
                 adlar +
                 '</div>';
         }
@@ -653,6 +644,8 @@
             }
 
             const sonuc = await cevap.json();
+            mevcutUrunler = sonuc.kayitlar;
+
             const tablo = document.getElementById('urunTablosu');
             tablo.innerHTML = '';
 
@@ -673,7 +666,7 @@
                     '<td>' + (kategoriAdlari[u.kategori] || u.kategori) + '</td>' +
                     '<td class="miktarHucre ' + (kritikMi ? 'miktarKritik' : 'miktarNormal') + '">' +
                     sayiBicim(u.mevcutMiktar) + ' ' + birim +
-                    (kritikMi ? ' ⚠' : '') +
+                    (kritikMi ? ' (kritik)' : '') +
                     '</td>' +
                     '<td>' + sayiBicim(u.kritikSeviye) + ' ' + birim + '</td>' +
                     '<td>' + (u.birimFiyat === null ? '-' : paraBicim(u.birimFiyat)) + '</td>' +
@@ -852,7 +845,7 @@
                 toastGoster(mesaj, true);
 
                 if (sonuc.kritikAltinda) {
-                    toastGoster('⚠ ' + sonuc.urunAdi + ' kritik seviyenin altında.', false);
+                    toastGoster(sonuc.urunAdi + ' kritik seviyenin altında.', false);
                 }
 
                 urunleriGetir();

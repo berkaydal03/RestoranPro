@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Puantaj</title>
     <link rel="stylesheet" href="stil.css" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%232c3e50'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/g%3E%3C/svg%3E" />
     <style>
         .durumRozet {
             display: inline-block;
@@ -111,7 +111,7 @@
 
     <div id="listeAlan"></div>
 
-    <h3 class="ozet-baslik" style="margin-top: 32px;">📋 Dönem Raporu</h3>
+    <h3 class="ozet-baslik" style="margin-top: 32px;"><span class="ikon ikon-liste"></span> Dönem Raporu</h3>
 
     <div class="form" style="margin-bottom: 16px;">
         <div class="formSatir">
@@ -132,10 +132,10 @@
 
     <div id="raporAlan"></div>
 
-    <h3 class="ozet-baslik" style="margin-top: 32px;">💰 Bordro Hesabı</h3>
+    <h3 class="ozet-baslik" style="margin-top: 32px;"><span class="ikon ikon-para"></span> Bordro Hesabı</h3>
     <div id="bordroAlan"></div>
 
-    <h3 class="ozet-baslik" style="margin-top: 28px;">📜 Bordro Aktarım Geçmişi</h3>
+    <h3 class="ozet-baslik" style="margin-top: 28px;"><span class="ikon ikon-gecmis"></span> Bordro Aktarım Geçmişi</h3>
     <div id="aktarimGecmisi"></div>
 
     <script src="toast.js"></script>
@@ -505,7 +505,7 @@
 
             html +=
                 '<div class="bordroUyari" style="margin-top:18px;">' +
-                '⚠ Her grup, her dönem için yalnızca <u>bir kez</u> aktarılmalıdır. ' +
+                '<span class="ikon ikon-uyari"></span> Her grup, her dönem için yalnızca <u>bir kez</u> aktarılmalıdır. ' +
                 'Aynı grubun tekrar aktarılması giderin mükerrer kaydedilmesine ve kâr/zarar raporunun hatalı çıkmasına yol açar. ' +
                 'Günlük ve aylık aktarımlar birbirinden bağımsızdır; ikisini de ayrı ayrı aktarmanız gerekir.' +
                 '</div>';
@@ -520,7 +520,9 @@
          */
         function bordroBolumu(tip, grup, bitis) {
             const aylik = tip === 'Aylık';
-            const baslik = aylik ? '🗓️ Aylık Ücretli Personel' : '📆 Günlük Ücretli Personel';
+            const baslik = aylik
+                ? '<span class="ikon ikon-takvim"></span> Aylık Ücretli Personel'
+                : '<span class="ikon ikon-saat"></span> Günlük Ücretli Personel';
 
             let html =
                 '<h4 style="margin:22px 0 10px; font-size:15px; color:#2c3e50;">' + baslik +
@@ -548,7 +550,7 @@
                     '<tr>' +
                     '<td style="text-align:left; font-weight:600;">' + s.adSoyad +
                     (dusukDevam
-                        ? '<br /><span style="font-size:11px; color:#c0392b;">⚠ Düşük devam: ' + s.calisilanGun + ' gün</span>'
+                        ? '<br /><span style="font-size:11px; color:#c0392b;"><span class="ikon ikon-uyari"></span> Düşük devam: ' + s.calisilanGun + ' gün</span>'
                         : '') +
                     '</td>' +
                     '<td style="font-size:13px;">' + s.gorev + '</td>' +
@@ -577,7 +579,7 @@
                 if (bitisTarihi.getDate() !== ayinSonGunu.getDate()) {
                     html +=
                         '<div class="tahminUyari" style="margin-top:12px;">' +
-                        '⚠ Seçili dönem ayın tamamını kapsamıyor. Aylık bordro, tam ay aralığıyla ' +
+                        '<span class="ikon ikon-uyari"></span> Seçili dönem ayın tamamını kapsamıyor. Aylık bordro, tam ay aralığıyla ' +
                         '(ör. 01–31) bir kez aktarılmalıdır.' +
                         '</div>';
                 }
@@ -593,7 +595,7 @@
                 '<div style="margin-top:14px;">' +
                 '<button class="btnYesil" onclick="bordroyuGidereAktar(this, &quot;' +
                 (aylik ? 'Aylik' : 'Gunluk') + '&quot;)">' +
-                '💸 ' + tip + ' Bordroyu Gidere Aktar</button>' +
+                '<span class="ikon ikon-aktar"></span> ' + tip + ' Bordroyu Gidere Aktar</button>' +
                 '<span style="font-size:13px; color:#95a5a6; margin-left:12px;">' +
                 paraBicim(grup.toplamHakEdis) + ', Personel kategorisinde ayrı bir gider olarak kaydedilir.</span>' +
                 '</div>';
@@ -612,11 +614,12 @@
                 });
         }
 
-        async function aktarimGonder(baslangic, bitis, ucretTipi, zorla, buton) {
+        async function aktarimGonder(baslangic, bitis, ucretTipi, zorla, buton, donemZorla) {
             butonuKilitle(buton, 'Aktarılıyor...');
 
             const cevap = await fetch('/api/puantaj/bordro-gider-aktar?baslangic=' + baslangic +
-                '&bitis=' + bitis + '&ucretTipi=' + ucretTipi + '&zorla=' + zorla, {
+                '&bitis=' + bitis + '&ucretTipi=' + ucretTipi + '&zorla=' + zorla +
+                '&donemZorla=' + (donemZorla === true), {
                 method: 'POST'
             });
 
@@ -633,6 +636,22 @@
             if (cevap.status === 409) {
                 const bilgi = await cevap.json();
 
+                // Dönem tam ay değil: tutar yanıltıcı olacağı için önce uyarılır.
+                if (bilgi.eksikDonem) {
+                    uyariPopupOnayli(
+                        'Eksik Dönem Uyarısı',
+                        bilgi.mesaj + '<br /><br />' +
+                        '<b>Seçili dönem:</b> ' + bilgi.baslangic + ' – ' + bilgi.bitis + '<br />' +
+                        '<b>Önerilen:</b> ' + bilgi.onerilenBaslangic + ' – ' + bilgi.onerilenBitis + '<br /><br />' +
+                        'Aylık hak ediş dönem başına <b>tam maaş</b> olarak hesaplanır; kısmî bir aralık seçseniz de ' +
+                        'tutar değişmez. Yine de devam ederseniz bu tutar gider olarak kaydedilir.',
+                        function () {
+                            aktarimGonder(baslangic, bitis, ucretTipi, false, buton, true);
+                        }
+                    );
+                    return;
+                }
+
                 if (bilgi.tekrarEdilebilir) {
                     uyariPopupOnayli(
                         'Mükerrer Aktarım Uyarısı',
@@ -643,7 +662,7 @@
                         'Tekrar aktarırsanız <b>ikinci bir gider kaydı</b> oluşur ve toplam gider iki katına çıkar. ' +
                         'Yalnızca düzeltme amaçlıysa devam edin.',
                         function () {
-                            aktarimGonder(baslangic, bitis, ucretTipi, true, buton);
+                            aktarimGonder(baslangic, bitis, ucretTipi, true, buton, donemZorla);
                         }
                     );
                     return;

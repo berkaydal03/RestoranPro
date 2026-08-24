@@ -13,11 +13,13 @@ namespace RestoranAPI.Controllers
 
         private KullaniciDeposu kullaniciDeposu;
         private AuditServisi audit;
+        private IWebHostEnvironment ortam;
 
-        public GirisController(KullaniciDeposu gelenDepo, AuditServisi gelenAudit)
+        public GirisController(KullaniciDeposu gelenDepo, AuditServisi gelenAudit, IWebHostEnvironment gelenOrtam)
         {
             kullaniciDeposu = gelenDepo;
             audit = gelenAudit;
+            ortam = gelenOrtam;
         }
 
         [HttpPost]
@@ -78,9 +80,19 @@ namespace RestoranAPI.Controllers
             HttpContext.Session.Clear();
             return Ok("Çıkış yapıldı.");
         }
+        /// <summary>
+        /// Ilk kurulumda dort rol icin baslangic kullanicilarini olusturur.
+        /// Sabit sifreler kullandigi ve oturum aramadigi icin yalnizca
+        /// Development ortaminda calisir; uretimde uc hic yokmus gibi 404 doner.
+        /// </summary>
         [HttpPost("kurulum")]
         public IActionResult BaslangicKullanicilari()
         {
+            if (!ortam.IsDevelopment())
+            {
+                return NotFound();
+            }
+
             if (kullaniciDeposu.AdlaBul("admin") != null)
             {
                 return BadRequest("Kullanıcılar zaten oluşturulmuş.");

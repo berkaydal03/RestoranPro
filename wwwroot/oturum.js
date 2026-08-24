@@ -4,50 +4,50 @@ const menuYapisi = [
     {
         etiket: 'Ana Sayfa',
         sayfa: 'index',
-        ikon: '🏠'
+        ikon: 'ev'
     },
     {
         etiket: 'Operasyon',
-        ikon: '🍽️',
+        ikon: 'restoran',
         altlar: [
-            { etiket: 'Kasiyer Ekranı', sayfa: 'kasiyer', ikon: '💳' },
-            { etiket: 'Yeni Rezervasyon', sayfa: 'yeni-rezervasyon', ikon: '📝' },
-            { etiket: 'Rezervasyonlar', sayfa: 'rezervasyonlar', ikon: '📋' },
-            { etiket: 'Masa Haritası', sayfa: 'masa-haritasi', ikon: '🗺️' }
+            { etiket: 'Kasiyer Ekranı', sayfa: 'kasiyer', ikon: 'kart' },
+            { etiket: 'Yeni Rezervasyon', sayfa: 'yeni-rezervasyon', ikon: 'kalem' },
+            { etiket: 'Rezervasyonlar', sayfa: 'rezervasyonlar', ikon: 'liste' },
+            { etiket: 'Masa Haritası', sayfa: 'masa-haritasi', ikon: 'harita' }
         ]
     },
     {
         etiket: 'Tanımlar',
-        ikon: '⚙️',
+        ikon: 'ayar',
         altlar: [
-            { etiket: 'Masalar', sayfa: 'masalar', ikon: '🪑' },
-            { etiket: 'Menü', sayfa: 'menu', ikon: '📖' },
-            { etiket: 'Stok', sayfa: 'stok', ikon: '📦' },
-            { etiket: 'Stok Hareketleri', sayfa: 'stok-hareketleri', ikon: '📊' }
+            { etiket: 'Masalar', sayfa: 'masalar', ikon: 'sandalye' },
+            { etiket: 'Menü', sayfa: 'menu', ikon: 'kitap' },
+            { etiket: 'Stok', sayfa: 'stok', ikon: 'kutu' },
+            { etiket: 'Stok Hareketleri', sayfa: 'stok-hareketleri', ikon: 'gecmis' }
         ]
     },
     {
         etiket: 'Personel',
-        ikon: '👥',
+        ikon: 'kisiler',
         altlar: [
-            { etiket: 'Personeller', sayfa: 'personeller', ikon: '👤' },
-            { etiket: 'Haftalık Program', sayfa: 'haftalik-program', ikon: '📅' },
-            { etiket: 'Puantaj', sayfa: 'puantaj', ikon: '⏱️' }
+            { etiket: 'Personeller', sayfa: 'personeller', ikon: 'kisiler' },
+            { etiket: 'Haftalık Program', sayfa: 'haftalik-program', ikon: 'takvim' },
+            { etiket: 'Puantaj', sayfa: 'puantaj', ikon: 'saat' }
         ]
     },
     {
         etiket: 'Finans',
-        ikon: '💰',
+        ikon: 'para',
         altlar: [
-            { etiket: 'Giderler', sayfa: 'giderler', ikon: '🧾' },
-            { etiket: 'Yönetim Raporları', sayfa: 'yonetim', ikon: '📈' }
+            { etiket: 'Giderler', sayfa: 'giderler', ikon: 'fis' },
+            { etiket: 'Yönetim Raporları', sayfa: 'yonetim', ikon: 'grafik' }
         ]
     },
     {
         etiket: 'Sistem',
-        ikon: '🔐',
+        ikon: 'kilit',
         altlar: [
-            { etiket: 'Kullanıcılar', sayfa: 'kullanicilar', ikon: '🔑' }
+            { etiket: 'Kullanıcılar', sayfa: 'kullanicilar', ikon: 'anahtar' }
         ]
     }
 ];
@@ -95,6 +95,15 @@ function buSayfa() {
     return window.location.pathname.split('/').pop().replace('.html', '');
 }
 
+/* Ikon adini stil.css'teki SVG ikon sinifina cevirir. Ad yoksa bosluk uretir. */
+function ikonEtiketi(ad) {
+    if (!ad) {
+        return '';
+    }
+
+    return '<span class="ikon ikon-' + ad + '"></span> ';
+}
+
 function menuyuOlustur() {
     const kap = document.querySelector('.ustMenu');
 
@@ -115,7 +124,7 @@ function menuyuOlustur() {
 
             const aktifMi = aktifSayfa === oge.sayfa ? ' aktif' : '';
             html += '<a href="' + oge.sayfa + '.html" class="menuLink' + aktifMi + '">' +
-                oge.ikon + ' ' + oge.etiket + '</a>';
+                ikonEtiketi(oge.ikon) + oge.etiket + '</a>';
             continue;
         }
 
@@ -129,13 +138,13 @@ function menuyuOlustur() {
 
         html += '<div class="menuGrup">';
         html += '<button class="menuLink menuGrupBaslik' + grupAktif + '">' +
-            oge.ikon + ' ' + oge.etiket + ' <span class="menuOk">▾</span></button>';
+            ikonEtiketi(oge.ikon) + oge.etiket + ' <span class="menuOk">▾</span></button>';
         html += '<div class="menuAcilir">';
 
         for (const alt of gorunurAltlar) {
             const altAktif = aktifSayfa === alt.sayfa ? ' aktif' : '';
             html += '<a href="' + alt.sayfa + '.html" class="menuAltLink' + altAktif + '">' +
-                alt.ikon + ' ' + alt.etiket + '</a>';
+                ikonEtiketi(alt.ikon) + alt.etiket + '</a>';
         }
 
         html += '</div></div>';

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Yeni Rezervasyon</title>
     <link rel="stylesheet" href="stil.css" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%232c3e50'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/g%3E%3C/svg%3E" />
 </head>
 <body>
     <div class="ustMenu">
@@ -31,11 +31,11 @@
         <input type="text" id="ozelNot" style="width: 100%; padding: 8px; margin-top: 5px;" /><br /><br />
         <label>Rezervasyon Kaynağı:</label><br />
         <select id="kaynak" style="width:100%; padding:8px; margin-bottom:20px;">
-            <option value="Telefon">📞 Telefon</option>
-            <option value="YuruyerekGelen">🚶 Yürüyerek Gelen</option>
-            <option value="Web">🌐 Web Sitesi</option>
-            <option value="Uygulama">📱 Uygulama</option>
-            <option value="SosyalMedya">💬 Sosyal Medya</option>
+            <option value="Telefon">Telefon</option>
+            <option value="YuruyerekGelen">Yürüyerek Gelen</option>
+            <option value="Web">Web Sitesi</option>
+            <option value="Uygulama">Uygulama</option>
+            <option value="SosyalMedya">Sosyal Medya</option>
             <option value="Diger">Diğer</option>
         </select>
         <label>Uygun Masalar:</label><br />
@@ -119,36 +119,6 @@
             }
 
             document.getElementById('alternatifListe').innerHTML = html;
-            document.getElementById('alternatifKutu').style.display = 'block';
-        }
-
-        function saatSec(zaman) {
-            document.getElementById('rezZaman').value = zaman.substring(0, 16);
-            uygunMasalariGetir();
-            toastGoster('Saat güncellendi.', true);
-        }
-
-        async function alternatifleriGetir(kisiSayisi, zaman) {
-            const cevap = await fetch('/api/masalar/alternatif-saatler?zaman=' + zaman + '&kisiSayisi=' + kisiSayisi + '&adet=4');
-
-            if (!cevap.ok) {
-                return;
-            }
-
-            const saatler = await cevap.json();
-
-            if (saatler.length === 0) {
-                return;
-            }
-
-            const liste = document.getElementById('alternatifListe');
-            let html = '';
-
-            for (const s of saatler) {
-                html += '<button class="altSaatBtn" onclick="saatSec(\'' + s.zaman + '\')">' + s.gosterim + '</button>';
-            }
-
-            liste.innerHTML = html;
             document.getElementById('alternatifKutu').style.display = 'block';
         }
 

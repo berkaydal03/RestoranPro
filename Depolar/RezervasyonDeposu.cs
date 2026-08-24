@@ -39,24 +39,6 @@ namespace RestoranAPI.Depolar
             return rez;
         }
 
-        public List<Rezervasyon> TumunuGetir()
-        {
-            var liste = new List<Rezervasyon>();
-
-            using (var baglanti = new SqlConnection(baglantiMetni))
-            {
-                baglanti.Open();
-                var komut = new SqlCommand(SorguMetni() + " ORDER BY r.RezervasyonId", baglanti);
-                var okuyucu = komut.ExecuteReader();
-
-                while (okuyucu.Read())
-                {
-                    liste.Add(SatirdanOku(okuyucu));
-                }
-            }
-
-            return liste;
-        }
         public (List<Rezervasyon> Kayitlar, int ToplamAdet) SayfaliGetir(DateTime? baslangic, DateTime? bitis, Durum? durum, int sayfa, int sayfaBoyutu)
         {
             var liste = new List<Rezervasyon>();
@@ -87,8 +69,15 @@ namespace RestoranAPI.Depolar
                 ParametreEkle(sayimKomut, baslangic, bitis, durum);
                 toplam = (int)sayimKomut.ExecuteScalar();
 
+                // Yaklaşan rezervasyonlar önce (bugünden itibaren en yakından uzağa),
+                // geçmiş olanlar onların altında en yeniden eskiye. Son olarak kimliğe
+                // göre sıralanır; OFFSET/FETCH ile sayfalama yaparken sıra kararlı olmalı.
                 string sorgu = SorguMetni() + nerede + @"
-            ORDER BY r.RezervasyonId
+            ORDER BY
+                CASE WHEN r.RezZaman >= CAST(GETDATE() AS DATE) THEN 0 ELSE 1 END,
+                CASE WHEN r.RezZaman >= CAST(GETDATE() AS DATE) THEN r.RezZaman END ASC,
+                r.RezZaman DESC,
+                r.RezervasyonId
             OFFSET @atlanacak ROWS
             FETCH NEXT @boyut ROWS ONLY";
 
@@ -532,9 +521,6 @@ namespace RestoranAPI.Depolar
             }
         }
 
-        public void Guncelle()
-        {
-        }
 
         private int MusteriBulVeyaEkle(SqlConnection baglanti, SqlTransaction islem, string adSoyad, string telNo)
         {

@@ -26,18 +26,6 @@ namespace RestoranAPI.Controllers
         }
 
    
-        [HttpGet("uygun-masalar")]
-        public IActionResult UygunMasalar(int kisiSayisi, DateTime tarih)
-        {
-            if (kisiSayisi <= 0 || kisiSayisi > 4)
-            {
-                return BadRequest("Kişi sayısı maksimum 4 kişi olarak belirtilebilir.");
-            }
-
-            var masalar = rezServisi.UygunMasalariGetir(kisiSayisi, tarih);
-            return Ok(masalar);
-        }
-
         
         [HttpGet]
         [YetkiKontrol("Admin", "Kasiyer", "Muhasebe")]
@@ -78,7 +66,6 @@ namespace RestoranAPI.Controllers
             return Ok(rez);
         }
 
-        [HttpPost]
         [HttpPost]
         public IActionResult RezervasyonOlustur(RezervasyonIstek istek)
         {
@@ -218,6 +205,23 @@ namespace RestoranAPI.Controllers
             Rezervasyon rez = rezervasyonDeposu.NumaraylaBul(rezNo);
 
             if (rez == null) return NotFound("Bu numarada bir rezervasyon bulunamadı.");
+
+            if (!Enum.IsDefined(typeof(Durum), istek.YeniDurum))
+            {
+                return BadRequest("Geçersiz rezervasyon durumu.");
+            }
+
+            if (rez.RezDurum == Durum.IptalEdildi || rez.RezDurum == Durum.Tamamlandi)
+            {
+                return BadRequest("Tamamlanmış veya iptal edilmiş rezervasyonların durumu değiştirilemez.");
+            }
+
+            // İptal, masayı da serbest bırakması gerektiği için ayrı uçtan yapılır.
+            if (istek.YeniDurum == Durum.IptalEdildi)
+            {
+                return BadRequest("İptal için rezervasyon iptal ucunu kullanın.");
+            }
+
             var eskiDurum = rez.RezDurum;
             rez.RezDurum = istek.YeniDurum;
             rezervasyonDeposu.RezervasyonGuncelle(rez);

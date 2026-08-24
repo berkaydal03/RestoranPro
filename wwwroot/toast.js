@@ -94,7 +94,7 @@ function uyariPopup(baslik, mesaj, tamamFonksiyonu) {
 
     arka.innerHTML =
         '<div class="popupKutu">' +
-        '<div class="uyariIkon">⛔</div>' +
+        '<div class="uyariIkon"><span class="ikon ikon-uyari"></span></div>' +
         '<div class="popupBaslik onayBaslik">' + baslik + '</div>' +
         '<p class="onayMesaj">' + mesaj + '</p>' +
         '<button class="popupKapat">Tamam</button>' +
@@ -138,7 +138,7 @@ function uyariPopupOnayli(baslik, mesajHtml, devamFonksiyonu) {
 
     arka.innerHTML =
         '<div class="popupKutu" style="max-width:480px;">' +
-        '<div class="uyariIkon">⚠️</div>' +
+        '<div class="uyariIkon"><span class="ikon ikon-uyari"></span></div>' +
         '<div class="popupBaslik onayBaslik">' + baslik + '</div>' +
         '<p class="onayMesaj" style="text-align:left;">' + mesajHtml + '</p>' +
         '<div class="onayButonlar">' +

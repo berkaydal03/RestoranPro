@@ -230,10 +230,6 @@ namespace RestoranAPI.Depolar
             return alternatifler;
         }
 
-        public void Guncelle()
-        {
-         
-        }
         public bool GelecekRezervasyonuVarMi(string masaNo)
         {
             using (var baglanti = new SqlConnection(baglantiMetni))

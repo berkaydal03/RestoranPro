@@ -473,8 +473,11 @@ Frontend backend ile aynı projede, `wwwroot` klasöründe barındırılır. Ayr
 ### 5. İlk kullanıcılar
 
 İlk çalıştırmada Swagger üzerinden `POST /api/giris/kurulum` ucunu bir kez çağırarak
-dört rol için başlangıç kullanıcılarını oluşturun. **Bu uç kurulumdan sonra kaldırılmalı
-veya devre dışı bırakılmalıdır.**
+dört rol için başlangıç kullanıcılarını oluşturun.
+
+Bu uç sabit şifreler kullandığı ve oturum aramadığı için **yalnızca Development
+ortamında çalışır**; başka bir ortamda `404` döner. Üretime çıkarken ayrıca bir şey
+yapmanız gerekmez, ancak oluşturulan varsayılan şifreleri ilk girişte değiştirin.
 
 Sonraki kullanıcılar Kullanıcı Yönetimi ekranından oluşturulur.
 
@@ -638,9 +641,13 @@ Bir kaynağın verisini kullanmadan önce ilgili sitenin kullanım şartlarını
 
 ## Bilinen Eksikler ve Geliştirme Alanları
 
-- **Personel ihtiyacı kuralları iki yerde farklı.** Yönetim raporu 20 müşteri/garson,
-  haftalık program 10 müşteri/garson üzerinden hesaplıyor. Tek bir merkezi kural setine
-  indirilmelidir.
+- **Personel ihtiyacı iki farklı kural setiyle hesaplanır.** Bu bir tutarsızlık değil,
+  ölçek farkıdır: yönetim raporu seçilen tarih aralığının *toplam* müşterisi üzerinden
+  kaba bir tahmin verir (20 müşteri/garson), haftalık program ise *tek bir vardiyanın*
+  kadrosunu kurar (10 müşteri/garson, ayrıca vardiya başına asgari kadro ve 50 müşteri
+  üstünde artan karşılama/kasa). İki sayıyı eşitlemek yanlış olur. Yine de program
+  tarafındaki katsayılar hâlâ frontend'e gömülüdür; ileride backend'den okunmaları
+  gerekir.
 - **Maliyet güncel fiyatla hesaplanıyor.** Satılan ürünün malzeme maliyeti, geçmişteki
   değil bugünkü malzeme fiyatlarıyla hesaplanır. Tam doğruluk için satış anındaki
   porsiyon maliyetinin adisyon kalemine yazılması gerekir.

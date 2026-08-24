@@ -1,4 +1,4 @@
-using RestoranAPI.Depolar;
+﻿using RestoranAPI.Depolar;
 using RestoranAPI.Servisler;
 
 
@@ -16,7 +16,6 @@ builder.Services.AddOpenApi();
 builder.Services.AddSingleton<MasaDeposu>();
 builder.Services.AddSingleton<RezervasyonDeposu>();
 builder.Services.AddSingleton<PersonelDeposu>();
-builder.Services.AddSingleton<MasaAtamaBotu>();
 builder.Services.AddSingleton<PersonelHesaplamaBotu>();
 builder.Services.AddSingleton<RezervasyonServisi>();
 builder.Services.AddSingleton<KullaniciDeposu>();

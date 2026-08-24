@@ -15,13 +15,11 @@ namespace RestoranAPI.Controllers
         private AuditServisi audit;
         private MasaDeposu masaDeposu;
         private RezervasyonDeposu rezervasyonDeposu;
-        private MasaAtamaBotu masaAtama;
 
-        public MasaController(MasaDeposu gelenDepo, RezervasyonDeposu gelenRezDepo, MasaAtamaBotu gelenAtama, AuditServisi gelenAudit)
+        public MasaController(MasaDeposu gelenDepo, RezervasyonDeposu gelenRezDepo, AuditServisi gelenAudit)
         {
             masaDeposu = gelenDepo;
             rezervasyonDeposu = gelenRezDepo;
-            masaAtama = gelenAtama;
             audit = gelenAudit;
         }
 

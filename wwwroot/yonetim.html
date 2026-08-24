@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <title>Yönetim Ekranı</title>
     <link rel="stylesheet" href="stil.css" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Crect%20width='24'%20height='24'%20rx='5'%20fill='%232c3e50'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M7%203v7a2%202%200%20004%200V3'/%3E%3Cpath%20d='M9%2010v11'/%3E%3Cpath%20d='M16%203c-1.4%200-2.2%201.8-2.2%204S14.6%2011%2016%2011s2.2-1.8%202.2-4S17.4%203%2016%203z'/%3E%3Cpath%20d='M16%2011v10'/%3E%3C/g%3E%3C/svg%3E" />
 </head>
 <body>
     <div class="ustMenu">
@@ -41,7 +41,7 @@
         <hr />
         <div id="grafikIptal" style="color: #95a5a6; font-style: italic;">Henüz veri görüntülenmiyor. Lütfen tarih aralığı seçip "Göster" butonuna tıklayın.</div>
     </div>
-    <h3 class="ozet-baslik" style="margin-top: 32px;">📊 Kâr / Zarar Analizi</h3>
+    <h3 class="ozet-baslik" style="margin-top: 32px;"><span class="ikon ikon-grafik"></span> Kâr / Zarar Analizi</h3>
 
     <div style="margin: 14px 0;">
         <button class="haftaBtn" onclick="donemSec('bugun')">Bugün</button>
@@ -51,12 +51,12 @@
     </div>
 
     <div id="karZararAlan"></div>
-    <h3 class="ozet-baslik" style="margin-top: 28px;">📣 Rezervasyon Kaynakları</h3>
+    <h3 class="ozet-baslik" style="margin-top: 28px;"><span class="ikon ikon-duyuru"></span> Rezervasyon Kaynakları</h3>
     <div id="kaynakAlan"></div>
 
-    <h3 class="ozet-baslik" style="margin-top: 28px;">📈 Günlük Ciro Trendi</h3>
+    <h3 class="ozet-baslik" style="margin-top: 28px;"><span class="ikon ikon-trend"></span> Günlük Ciro Trendi</h3>
     <div id="ciroTrendAlan"></div>
-    <h3 class="ozet-baslik" style="margin-top: 32px;">💰 Menü Kârlılık Analizi</h3>
+    <h3 class="ozet-baslik" style="margin-top: 32px;"><span class="ikon ikon-para"></span> Menü Kârlılık Analizi</h3>
     <div id="maliyetAlan"></div>
 
     <script src="toast.js"></script>
@@ -377,11 +377,11 @@
             }
 
             const kaynakAdlari = {
-                'Telefon': '📞 Telefon',
-                'Web': '🌐 Web Sitesi',
-                'YuruyerekGelen': '🚶 Yürüyerek Gelen',
-                'Uygulama': '📱 Uygulama',
-                'SosyalMedya': '💬 Sosyal Medya',
+                'Telefon': '<span class="ikon ikon-telefon"></span> Telefon',
+                'Web': '<span class="ikon ikon-kure"></span> Web Sitesi',
+                'YuruyerekGelen': '<span class="ikon ikon-yaya"></span> Yürüyerek Gelen',
+                'Uygulama': '<span class="ikon ikon-mobil"></span> Uygulama',
+                'SosyalMedya': '<span class="ikon ikon-sohbet"></span> Sosyal Medya',
                 'Diger': 'Diğer'
             };
 

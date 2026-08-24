@@ -10,21 +10,12 @@ namespace RestoranAPI.Servisler
     {
         private RezervasyonDeposu rezervasyonDeposu;
         private MasaDeposu masaDeposu;
-        private MasaAtamaBotu masaAtama;
 
-        public RezervasyonServisi(MasaDeposu gelenMasaDeposu, RezervasyonDeposu gelenRezervasyonDeposu, MasaAtamaBotu gelenMasaAtama)
+        public RezervasyonServisi(MasaDeposu gelenMasaDeposu, RezervasyonDeposu gelenRezervasyonDeposu)
         {
             masaDeposu = gelenMasaDeposu;
             rezervasyonDeposu = gelenRezervasyonDeposu;
-            masaAtama = gelenMasaAtama;
         }
-
-        
-        public List<Masa> UygunMasalariGetir(int kisiSayisi, DateTime rezZaman)
-        {
-            return masaAtama.UygunOlanMasalariGetir(masaDeposu.TumunuGetir(), rezervasyonDeposu.TumunuGetir(), kisiSayisi, rezZaman);
-        }
-
 
         public Rezervasyon RezervasyonOlustur(string adSoyad, string telNo, int kisiSayisi,DateTime rezZaman, string ozelNot, string secilenMasaNo, RezervasyonKaynagi kaynak)
         {

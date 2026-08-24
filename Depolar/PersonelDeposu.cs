@@ -121,8 +121,5 @@ namespace RestoranAPI.Depolar
             }
         }
 
-        public void Guncelle()
-        {
-        }
     }
 }

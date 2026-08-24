@@ -308,6 +308,25 @@ namespace RestoranAPI.Controllers
             public decimal HakEdis { get; set; }
         }
 
+        /// <summary>
+        /// Aralık, başladığı ayın ilk gününden aynı ayın son gününe kadar
+        /// tam bir ayı kapsıyor mu?
+        /// </summary>
+        private bool TamAyAraligiMi(DateTime baslangic, DateTime bitis)
+        {
+            if (baslangic.Year != bitis.Year || baslangic.Month != bitis.Month)
+            {
+                return false;
+            }
+
+            if (baslangic.Day != 1)
+            {
+                return false;
+            }
+
+            return bitis.Day == DateTime.DaysInMonth(bitis.Year, bitis.Month);
+        }
+
         private BordroGrubuSonucu BordroGrubu(DateTime baslangic, DateTime bitis, UcretTipi ucretTipi)
         {
             var liste = puantajDeposu.BordroHesapla(baslangic, bitis, ucretTipi);
@@ -345,7 +364,7 @@ namespace RestoranAPI.Controllers
         /// </summary>
         [HttpPost("bordro-gider-aktar")]
         [YetkiKontrol("Admin", "Muhasebe")]
-        public IActionResult BordroGiderAktar([FromServices] GiderDeposu giderDeposu, DateTime baslangic, DateTime bitis, UcretTipi ucretTipi, bool zorla = false)
+        public IActionResult BordroGiderAktar([FromServices] GiderDeposu giderDeposu, DateTime baslangic, DateTime bitis, UcretTipi ucretTipi, bool zorla = false, bool donemZorla = false)
         {
             if (baslangic == default || bitis == default || baslangic.Year < 2000 || bitis.Year < 2000)
             {
@@ -363,6 +382,25 @@ namespace RestoranAPI.Controllers
             }
 
             string tipAdi = ucretTipi == UcretTipi.Aylik ? "Aylık" : "Günlük";
+
+            // Aylık hak ediş dönem başına tam maaş olduğu için kısmî bir aralık
+            // seçilirse tutar yanıltıcı olur. Mükerrer aktarımda olduğu gibi
+            // uyarılır, kullanıcı onaylarsa zorla geçilebilir.
+            if (ucretTipi == UcretTipi.Aylik && !TamAyAraligiMi(baslangic, bitis) && !donemZorla)
+            {
+                return Conflict(new
+                {
+                    mesaj = "Seçili dönem ayın tamamını kapsamıyor. Aylık bordro tam ay aralığıyla aktarılmalıdır.",
+                    ucretTipi = tipAdi,
+                    baslangic = baslangic.ToString("dd.MM.yyyy"),
+                    bitis = bitis.ToString("dd.MM.yyyy"),
+                    onerilenBaslangic = new DateTime(bitis.Year, bitis.Month, 1).ToString("yyyy-MM-dd"),
+                    onerilenBitis = new DateTime(bitis.Year, bitis.Month,
+                        DateTime.DaysInMonth(bitis.Year, bitis.Month)).ToString("yyyy-MM-dd"),
+                    eksikDonem = true,
+                    tekrarEdilebilir = true
+                });
+            }
 
             var mevcut = giderDeposu.BordroAktarimiVarMi(baslangic, bitis, ucretTipi);
 

@@ -432,48 +432,73 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var kontrolKomut = new SqlCommand(@"
-            SELECT am.AnaMasaMi, a.Durum
-            FROM AdisyonMasalari am
-            INNER JOIN Adisyonlar a ON am.AdisyonId = a.AdisyonId
-            INNER JOIN Masalar m ON am.MasaId = m.MasaId
-            WHERE a.AdisyonNo = @no AND m.MasaNo = @masaNo", baglanti);
-
-                kontrolKomut.Parameters.AddWithValue("@no", adisyonNo);
-                kontrolKomut.Parameters.AddWithValue("@masaNo", masaNo);
-
-                var okuyucu = kontrolKomut.ExecuteReader();
-
-                if (!okuyucu.Read())
+                using (var islem = baglanti.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
-                    okuyucu.Close();
-                    throw new InvalidOperationException("Bu masa bu adisyona bağlı değil.");
+                    try
+                    {
+                        var kontrolKomut = new SqlCommand(@"
+                    SELECT am.AnaMasaMi, a.Durum
+                    FROM AdisyonMasalari am WITH (UPDLOCK, HOLDLOCK)
+                    INNER JOIN Adisyonlar a ON am.AdisyonId = a.AdisyonId
+                    INNER JOIN Masalar m ON am.MasaId = m.MasaId
+                    WHERE a.AdisyonNo = @no AND m.MasaNo = @masaNo", baglanti, islem);
+
+                        kontrolKomut.Parameters.AddWithValue("@no", adisyonNo);
+                        kontrolKomut.Parameters.AddWithValue("@masaNo", masaNo);
+
+                        var okuyucu = kontrolKomut.ExecuteReader();
+
+                        if (!okuyucu.Read())
+                        {
+                            okuyucu.Close();
+                            islem.Rollback();
+                            throw new InvalidOperationException("Bu masa bu adisyona bağlı değil.");
+                        }
+
+                        bool anaMasa = okuyucu.GetBoolean(0);
+                        int durum = okuyucu.GetInt32(1);
+                        okuyucu.Close();
+
+                        if (durum != 0)
+                        {
+                            islem.Rollback();
+                            throw new InvalidOperationException("Kapanmış adisyondan masa çıkarılamaz.");
+                        }
+
+                        if (anaMasa)
+                        {
+                            islem.Rollback();
+                            throw new InvalidOperationException("Ana masa adisyondan çıkarılamaz.");
+                        }
+
+                        var silKomut = new SqlCommand(@"
+                    DELETE am
+                    FROM AdisyonMasalari am
+                    INNER JOIN Adisyonlar a ON am.AdisyonId = a.AdisyonId
+                    INNER JOIN Masalar m ON am.MasaId = m.MasaId
+                    WHERE a.AdisyonNo = @no AND m.MasaNo = @masaNo", baglanti, islem);
+
+                        silKomut.Parameters.AddWithValue("@no", adisyonNo);
+                        silKomut.Parameters.AddWithValue("@masaNo", masaNo);
+                        silKomut.ExecuteNonQuery();
+
+                        islem.Commit();
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        throw;
+                    }
+                    catch (SqlException hata) when (hata.Number == 1205 || hata.Number == 1222)
+                    {
+                        islem.Rollback();
+                        throw new InvalidOperationException("Bu masa üzerinde başka bir işlem sürüyor. Lütfen tekrar deneyin.");
+                    }
+                    catch
+                    {
+                        islem.Rollback();
+                        throw;
+                    }
                 }
-
-                bool anaMasa = okuyucu.GetBoolean(0);
-                int durum = okuyucu.GetInt32(1);
-                okuyucu.Close();
-
-                if (durum != 0)
-                {
-                    throw new InvalidOperationException("Kapanmış adisyondan masa çıkarılamaz.");
-                }
-
-                if (anaMasa)
-                {
-                    throw new InvalidOperationException("Ana masa adisyondan çıkarılamaz.");
-                }
-
-                var silKomut = new SqlCommand(@"
-            DELETE am
-            FROM AdisyonMasalari am
-            INNER JOIN Adisyonlar a ON am.AdisyonId = a.AdisyonId
-            INNER JOIN Masalar m ON am.MasaId = m.MasaId
-            WHERE a.AdisyonNo = @no AND m.MasaNo = @masaNo", baglanti);
-
-                silKomut.Parameters.AddWithValue("@no", adisyonNo);
-                silKomut.Parameters.AddWithValue("@masaNo", masaNo);
-                silKomut.ExecuteNonQuery();
             }
         }
         public int KisiSayisiGuncelle(string adisyonNo, int yeniKisiSayisi)
@@ -482,49 +507,73 @@ namespace RestoranAPI.Depolar
             {
                 baglanti.Open();
 
-                var kontrolKomut = new SqlCommand(@"
-            SELECT a.AdisyonId, a.Durum,
-                   ISNULL(SUM(m.Kapasite), 0) AS ToplamKapasite
-            FROM Adisyonlar a
-            LEFT JOIN AdisyonMasalari am ON a.AdisyonId = am.AdisyonId
-            LEFT JOIN Masalar m ON am.MasaId = m.MasaId
-            WHERE a.AdisyonNo = @no
-            GROUP BY a.AdisyonId, a.Durum", baglanti);
-
-                kontrolKomut.Parameters.AddWithValue("@no", adisyonNo);
-
-                var okuyucu = kontrolKomut.ExecuteReader();
-
-                if (!okuyucu.Read())
+                using (var islem = baglanti.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
-                    okuyucu.Close();
-                    throw new InvalidOperationException("Adisyon bulunamadı.");
+                    try
+                    {
+                        var kontrolKomut = new SqlCommand(@"
+                    SELECT a.AdisyonId, a.Durum,
+                           ISNULL(SUM(m.Kapasite), 0) AS ToplamKapasite
+                    FROM Adisyonlar a WITH (UPDLOCK, HOLDLOCK)
+                    LEFT JOIN AdisyonMasalari am WITH (UPDLOCK, HOLDLOCK) ON a.AdisyonId = am.AdisyonId
+                    LEFT JOIN Masalar m ON am.MasaId = m.MasaId
+                    WHERE a.AdisyonNo = @no
+                    GROUP BY a.AdisyonId, a.Durum", baglanti, islem);
+
+                        kontrolKomut.Parameters.AddWithValue("@no", adisyonNo);
+
+                        var okuyucu = kontrolKomut.ExecuteReader();
+
+                        if (!okuyucu.Read())
+                        {
+                            okuyucu.Close();
+                            islem.Rollback();
+                            throw new InvalidOperationException("Adisyon bulunamadı.");
+                        }
+
+                        int adisyonId = okuyucu.GetInt32(0);
+                        int durum = okuyucu.GetInt32(1);
+                        int toplamKapasite = okuyucu.GetInt32(2);
+                        okuyucu.Close();
+
+                        if (durum != 0)
+                        {
+                            islem.Rollback();
+                            throw new InvalidOperationException("Kapanmış adisyon güncellenemez.");
+                        }
+
+                        if (yeniKisiSayisi > toplamKapasite)
+                        {
+                            islem.Rollback();
+                            throw new InvalidOperationException(
+                                "Toplam masa kapasitesi " + toplamKapasite + " kişi. " +
+                                yeniKisiSayisi + " kişi için masa eklemeniz gerekiyor.");
+                        }
+
+                        var guncelleKomut = new SqlCommand(
+                            "UPDATE Adisyonlar SET KisiSayisi = @kisi WHERE AdisyonId = @id", baglanti, islem);
+                        guncelleKomut.Parameters.AddWithValue("@kisi", yeniKisiSayisi);
+                        guncelleKomut.Parameters.AddWithValue("@id", adisyonId);
+                        guncelleKomut.ExecuteNonQuery();
+
+                        islem.Commit();
+                        return toplamKapasite;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        throw;
+                    }
+                    catch (SqlException hata) when (hata.Number == 1205 || hata.Number == 1222)
+                    {
+                        islem.Rollback();
+                        throw new InvalidOperationException("Bu adisyon üzerinde başka bir işlem sürüyor. Lütfen tekrar deneyin.");
+                    }
+                    catch
+                    {
+                        islem.Rollback();
+                        throw;
+                    }
                 }
-
-                int adisyonId = okuyucu.GetInt32(0);
-                int durum = okuyucu.GetInt32(1);
-                int toplamKapasite = okuyucu.GetInt32(2);
-                okuyucu.Close();
-
-                if (durum != 0)
-                {
-                    throw new InvalidOperationException("Kapanmış adisyon güncellenemez.");
-                }
-
-                if (yeniKisiSayisi > toplamKapasite)
-                {
-                    throw new InvalidOperationException(
-                        "Toplam masa kapasitesi " + toplamKapasite + " kişi. " +
-                        yeniKisiSayisi + " kişi için masa eklemeniz gerekiyor.");
-                }
-
-                var guncelleKomut = new SqlCommand(
-                    "UPDATE Adisyonlar SET KisiSayisi = @kisi WHERE AdisyonId = @id", baglanti);
-                guncelleKomut.Parameters.AddWithValue("@kisi", yeniKisiSayisi);
-                guncelleKomut.Parameters.AddWithValue("@id", adisyonId);
-                guncelleKomut.ExecuteNonQuery();
-
-                return toplamKapasite;
             }
         }
 
