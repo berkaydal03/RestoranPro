@@ -9,7 +9,7 @@
 
     <!-- Sürüm, açılışta günlüğe yazılır. Müşteri desteğinde ilk sorulacak şey
          "hangi sürüm çalışıyor" olduğu için bu bilgi kayıtlarda bulunmalı. -->
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <!-- Test projesi bu klasörün altında duruyor. .NET varsayılan olarak alt

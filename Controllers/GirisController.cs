@@ -69,21 +69,42 @@ namespace RestoranAPI.Controllers
             });
         }
 
+        /// <summary>
+        /// Arayüz her sayfa açılışında burayı çağırıp giriş durumunu öğrenir.
+        ///
+        /// Bilgi oturumdan değil VERİTABANINDAN okunur. Oturumdan okunsaydı
+        /// pasife alınmış bir kullanıcı, oturumu sürdüğü sürece arayüzde
+        /// giriş yapmış görünmeye devam ederdi; ekranlar açılır, istekler ise
+        /// tek tek reddedilirdi. Kullanıcı bunu "sistem bozuldu" diye
+        /// anlardı, "hesabım kapatıldı" diye değil.
+        /// </summary>
         [HttpGet("oturum")]
         public IActionResult OturumBilgisi()
         {
-            string rol = HttpContext.Session.GetString("Rol");
+            string? kullaniciAdi = HttpContext.Session.GetString("KullaniciAdi");
 
-            if (rol == null)
+            if (string.IsNullOrWhiteSpace(kullaniciAdi))
             {
                 return Unauthorized("Oturum bulunamadı.");
             }
 
+            Kullanici kullanici = kullaniciDeposu.AdlaBul(kullaniciAdi);
+
+            if (kullanici == null || !kullanici.Aktiflik)
+            {
+                HttpContext.Session.Clear();
+                return Unauthorized("Hesabınız artık etkin değil. Lütfen yeniden giriş yapın.");
+            }
+
+            // Rol veya ad soyad değişmiş olabilir; oturumdaki kopya tazelenir.
+            HttpContext.Session.SetString("Rol", kullanici.Rol.ToString());
+            HttpContext.Session.SetString("AdSoyad", kullanici.AdSoyad);
+
             return Ok(new
             {
-                kullaniciAdi = HttpContext.Session.GetString("KullaniciAdi"),
-                adSoyad = HttpContext.Session.GetString("AdSoyad"),
-                rol = rol
+                kullaniciAdi = kullanici.KullaniciAdi,
+                adSoyad = kullanici.AdSoyad,
+                rol = kullanici.Rol.ToString()
             });
         }
 

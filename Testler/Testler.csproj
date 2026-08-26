@@ -23,4 +23,11 @@
     <ProjectReference Include="..\RestoranPro.csproj" />
   </ItemGroup>
 
+  <!-- Yetki suzgeci HttpContext ve ActionExecutingContext ile calisir;
+       sinanabilmesi icin test projesinin de ASP.NET Core tiplerini
+       gormesi gerekiyor. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>

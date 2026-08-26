@@ -422,6 +422,12 @@ içindeki JavaScript, `guvenliUrl()` ise URL bağlamı içindir.
 
 **Kaba kuvvet.** Giriş ucunda IP başına 5 dakikada 10 deneme sınırı vardır.
 
+**Yetki tazeliği.** Kullanıcının varlığı, etkinliği ve rolü her istekte
+veritabanından okunur (`Altyapi/YetkiKontrol.cs`); oturumdaki kopyaya güvenilmez.
+Böylece pasife alınan bir hesabın açık oturumu anında geçersizleşir ve rolü
+düşürülen bir kullanıcı eski yetkisini oturumu boyunca taşımaz. Bu, istek başına
+`Kullanicilar` tablosuna birincil anahtar üzerinden tek bir okuma maliyetindedir.
+
 **Veritabanı yetkisi.** Uygulama veritabanına `sa` ile DEĞİL, yalnızca kendi
 veritabanının sahibi olan ayrı bir hesapla bağlanır. Uygulamada bulunacak bir açık
 sunucunun tamamını değil yalnızca bu veritabanını etkiler. Hesabı `veritabani-kurulum`
@@ -556,6 +562,12 @@ Para yollarını sınayan testler gerçek bir SQL Server ister; adresi `TEST_BAG
 değişkeninden okunur, verilmezse yerel `.\SQLEXPRESS` denenir. Testler geçici ve
 benzersiz adlı bir veritabanı oluşturup uygulamanın kendi göç betiklerini çalıştırır,
 bitince siler.
+
+SQL Server bulunmayan bir geliştirme makinesinde bu testler çökmek yerine **atlanır**.
+`CI` ortam değişkeni tanımlıysa (GitHub Actions bunu kendiliğinden yapar) atlanmaz,
+**hata verir**: sürekli entegrasyonda veritabanının ayağa kalkmaması bir atlama sebebi
+değil bulgudur — sessizce atlansaydı bütün para yolu testleri hiç koşmadığı halde boru
+hattı yeşil kalırdı.
 
 ### Playwright tarayıcısı (isteğe bağlı)
 

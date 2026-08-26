@@ -11,6 +11,60 @@ docker compose logs uygulama | grep sürüm
 
 ---
 
+## 1.1.0
+
+Depo herkese açık hale getirilmeden önce yapılan güvenlik ve temizlik turu.
+
+### Gizlilik
+
+- Depo geçmişindeki gerçek kişisel veriler kaldırıldı. Projenin ilk
+  günlerinden kalan `rezervasyonlar.json` ve `personeller.json` dosyaları
+  gerçek ad soyad ve telefon numaraları taşıyordu; dosyalar silinmişti ama
+  geçmişte durdukları için okunabiliyorlardı.
+- Kılavuzlardaki komut örnekleri geliştirme makinesinin kullanıcı ve
+  bilgisayar adını taşıyordu; genel örneklerle değiştirildi.
+
+### Güvenlik
+
+- **Uygulama veritabanına artık `sa` ile bağlanmıyor.** Yalnızca kendi
+  veritabanının sahibi olan ayrı bir hesap kullanılıyor. Uygulamada bulunacak
+  bir açık, sunucunun tamamını değil yalnızca bu veritabanını etkiliyor.
+- **SSRF kapatıldı.** Menü içe aktarım uçları, istekle gelen adresi denetlemeden
+  tarayıcıya veriyordu; tarayıcı sunucunun içinde çalıştığı için bu uç
+  "sunucuya istediğim yere istek attırma" aracıydı. Artık yalnızca http/https
+  ve yalnızca genel internet adresleri kabul ediliyor.
+- **Pasife alınan kullanıcının açık oturumu anında geçersizleşiyor.** Önceden
+  yetki kararı yalnızca oturumdaki role bakıyordu ve o değer girişten sonra hiç
+  doğrulanmıyordu; işten çıkarılan bir çalışan sekiz saat daha tam yetkiyle
+  çalışabiliyordu. Kullanıcının varlığı, etkinliği ve rolü artık her istekte
+  veritabanından okunuyor.
+
+### Geliştirme
+
+- Test sayısı 41'den 79'a çıktı. Yeni testler adres denetimini ve yetki
+  süzgecini kapsıyor.
+- **Sürekli entegrasyon artık sessizce yeşil kalamıyor.** Veritabanı
+  gerektiren testler, SQL Server'a ulaşılamadığında atlanıyordu; bu davranış
+  geliştirme makinesinde doğru ama CI'da tehlikeliydi: veritabanı servisi ayağa
+  kalkmadığında bütün para yolu testleri hiç koşmadığı halde boru hattı yeşil
+  görünüyordu. CI ortamında artık hata veriyor.
+- **Kabuk betikleri için satır sonu LF'e sabitlendi.** Depo Windows'ta
+  klonlandığında betikler CRLF olarak diske yazılıyor ve Linux konteynerinde
+  `bad interpreter` hatasıyla çalışmıyordu. Hata yalnızca yeni klonlanan
+  makinelerde ortaya çıktığı için geliştirme makinesinde hiç görünmemişti.
+
+### Belgeler
+
+- README koda göre baştan gözden geçirildi. Önceki hali var olmayan bir
+  `veritabani.sql` dosyasını çalıştırmayı söylüyor, Docker'dan hiç söz
+  etmiyor, bağlantı bilgisinin `appsettings.json` içinde olduğunu yazıyor ve
+  şifrelerin SHA-256 ile saklandığını söylüyordu; hiçbiri doğru değildi.
+- İşletme kılavuzundaki servis tablosu, bir kez çalışıp biten yeni kurulum
+  servisini "çökmüş" sayacak biçimdeydi; yanlış alarm vermemesi için açıklama
+  eklendi.
+
+---
+
 ## 1.0.0
 
 İlk ürünleştirilmiş sürüm. Bu sürümden önce sistem yalnızca geliştirme

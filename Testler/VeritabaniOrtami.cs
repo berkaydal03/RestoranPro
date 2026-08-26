@@ -65,9 +65,37 @@ public class VeritabaniOrtami : IDisposable
         }
         catch (Exception hata)
         {
+            // Gelistirme makinesinde SQL Server kurulu olmayabilir; testleri
+            // cokertmek yerine atlamak dogru davranis.
+            //
+            // SUREKLI ENTEGRASYONDA DEGIL. Orada veritabani servisi ayaga
+            // kalkmiyorsa bu bir sebep degil BULGUdur: sessizce atlanirsa
+            // butun para yolu testleri kosmadigi halde boru hatti yesil
+            // kalir ve kimse fark etmez. O yuzden CI'da hata firlatilir.
+            if (SurekliEntegrasyondaMi())
+            {
+                throw new InvalidOperationException(
+                    "SQL Server'a ulasilamadi ve CI ortamindayiz. Veritabani " +
+                    "gerektiren testler burada ATLANAMAZ; atlansaydi bos bir " +
+                    "yesil sonuc uretilirdi. Ayrinti: " + hata.Message, hata);
+            }
+
             Kullanilabilir = false;
             AtlamaSebebi = "SQL Server'a ulasilamadi: " + hata.Message;
         }
+    }
+
+    /// <summary>
+    /// GitHub Actions ve yaygin CI araclari CI=true tanimlar. Yerelde de
+    /// zorlamak icin ayni degisken elle verilebilir.
+    /// </summary>
+    private static bool SurekliEntegrasyondaMi()
+    {
+        string? deger = Environment.GetEnvironmentVariable("CI");
+
+        return !string.IsNullOrWhiteSpace(deger)
+            && !deger.Equals("false", StringComparison.OrdinalIgnoreCase)
+            && !deger.Equals("0", StringComparison.Ordinal);
     }
 
     /// <summary>Test verisi hazirlamak icin dogrudan SQL calistirir.</summary>
