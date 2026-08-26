@@ -4,6 +4,24 @@
 * text=auto
 
 ###############################################################################
+# Linux konteynerinde calisan/okunan dosyalar HER ZAMAN LF olmali.
+#
+# core.autocrlf=true ayarli bir Windows makinesinde depo klonlandiginda bu
+# dosyalar CRLF olarak diske yaziliyordu. Kabuk betikleri docker compose ile
+# konteynere dogrudan baglandigi icin sonuc su oluyordu:
+#
+#     /usr/bin/env: 'bash': No such file or directory
+#
+# Yani yedekleme ve veritabani kurulumu, hatanin sebebi hicbir yerde
+# yazmadan sessizce calismiyordu.
+###############################################################################
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+Caddyfile   text eol=lf
+*.yml       text eol=lf
+.env.ornek  text eol=lf
+
+###############################################################################
 # Set default behavior for command prompt diff.
 #
 # This is need for earlier builds of msysgit that does not have it on by
