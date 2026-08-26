@@ -34,8 +34,8 @@ açılır, `cd` yazmana gerek kalmaz.
 Git Bash penceresinde, yazdığın yerin solundaki metin bulunduğun klasörü söyler:
 
 ```
-kullanici@PC MINGW64 ~                             ← ev klasörü, komutlar ÇALIŞMAZ
-kullanici@PC MINGW64 /c/.../RestoranPro (URUN)     ← doğru yer
+kullanici@PC MINGW64 ~                              ← ev klasörü, komutlar ÇALIŞMAZ
+kullanici@PC MINGW64 /c/.../RestoranPro (URUN)      ← doğru yer
 ```
 
 `~` işareti "ev klasörü" demektir. Orada `docker compose` komutları çalışmaz,
@@ -207,9 +207,9 @@ Her yedek, alındıktan sonra **ikinci bir yere** de kopyalanır. Nereye
 kopyalanacağı `.env` dosyasındaki `YEDEK_HEDEF` ile belirlenir:
 
 ```
-YEDEK_HEDEF=D:/RestoranYedek                      (harici disk)
+YEDEK_HEDEF=D:/RestoranYedek                         (harici disk)
 YEDEK_HEDEF=/c/Users/KULLANICI/Google Drive/Yedek    (bulut istemcisi klasörü)
-YEDEK_HEDEF=/mnt/nas/restoran                     (ağ sürücüsü, Linux)
+YEDEK_HEDEF=/mnt/nas/restoran                        (ağ sürücüsü, Linux)
 ```
 
 > **En pratik yöntem:** Makineye Google Drive ya da Dropbox masaüstü
