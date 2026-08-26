@@ -38,12 +38,36 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  # ---------------------------------------------------------------------------
+  #  Veritabanı kurulumu — bir kez çalışır, biter
+  #  Veritabanını ve uygulamanın yetkisi sınırlı hesabını oluşturur. Ayrı bir
+  #  servis olmasının sebebi: uygulamanın kendisi bu işi yapamaz, çünkü yapması
+  #  için zaten yüksek yetkili bir hesapla bağlanması gerekirdi.
+  # ---------------------------------------------------------------------------
+  veritabani-kurulum:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    entrypoint: ["/bin/bash", "/betikler/veritabani-kurulum.sh"]
+    environment:
+      MSSQL_SA_PASSWORD: ${SA_SIFRE:?".env dosyasinda SA_SIFRE tanimli olmali"}
+      UYGULAMA_DB_KULLANICI: ${UYGULAMA_DB_KULLANICI:-restoran_uygulama}
+      UYGULAMA_DB_SIFRE: ${UYGULAMA_DB_SIFRE:?".env dosyasinda UYGULAMA_DB_SIFRE tanimli olmali"}
+    volumes:
+      - ./betikler:/betikler:ro
+    depends_on:
+      veritabani:
+        condition: service_healthy
+    restart: "no"
+
   uygulama:
     build: .
     environment:
       # Bağlantı bilgisi yalnızca buradan gelir; imajın içinde bulunmaz.
       # Sunucu adı "veritabani" — compose ağındaki servis adı.
-      ConnectionStrings__RestoranDB: "Server=veritabani,1433;Database=RestoranDB;User Id=sa;Password=${SA_SIFRE};TrustServerCertificate=True;"
+      #
+      # DİKKAT: Burada "sa" KULLANILMAZ. Uygulama yalnızca kendi veritabanının
+      # sahibi olan ayrı bir hesapla bağlanır; sunucunun geri kalanına erişemez.
+      # Hesabı veritabani-kurulum servisi oluşturur.
+      ConnectionStrings__RestoranDB: "Server=veritabani,1433;Database=RestoranDB;User Id=${UYGULAMA_DB_KULLANICI:-restoran_uygulama};Password=${UYGULAMA_DB_SIFRE};TrustServerCertificate=True;"
 
       ASPNETCORE_ENVIRONMENT: Production
 
@@ -77,6 +101,10 @@ services:
     depends_on:
       veritabani:
         condition: service_healthy
+      # Uygulama hesabı yaratılmadan uygulama açılamaz; kurulum servisinin
+      # BİTMİŞ olması beklenir, sadece başlamış olması yetmez.
+      veritabani-kurulum:
+        condition: service_completed_successfully
     healthcheck:
       # Sadece "süreç ayakta mı" değil, veritabanına erişebiliyor mu da sınanır.
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/saglik || exit 1"]

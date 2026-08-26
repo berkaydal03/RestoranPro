@@ -22,7 +22,12 @@ geliştirilmiştir.
 | Frontend | HTML, CSS, JavaScript (fetch API) |
 | Tarayıcı otomasyonu | Microsoft Playwright |
 | API dokümantasyonu | Swagger / Swashbuckle |
-| Oturum yönetimi | ASP.NET Core Session |
+| Oturum yönetimi | ASP.NET Core Session (oturum verisi veritabanında) |
+| Şema göçü | DbUp |
+| Kayıt (log) | Serilog |
+| Test | xUnit |
+| Dağıtım | Docker / Docker Compose |
+| HTTPS / ters vekil | Caddy |
 
 ORM kullanılmamıştır; tüm sorgular parametreli ADO.NET komutlarıyla yazılmıştır.
 
@@ -46,7 +51,7 @@ MS SQL Server        → tablolar, indeksler, tetikleyici, saklı yordam
 ```
 
 **Altyapı** katmanı bu zincirin dışında yatay hizmet verir: global hata yakalama,
-şifre özetleme, yetki denetimi.
+şifre özetleme, yetki denetimi, CSRF koruması, açılıştaki şema göçü ve sağlık kontrolü.
 
 İş kuralları terminal veya frontend koduna gömülmez. Aynı servisler hem API hem de
 (geliştirmenin ilk aşamasındaki) terminal arayüzü tarafından kullanılabilecek şekilde
@@ -187,7 +192,7 @@ Backend tarafında `YetkiKontrol` özniteliği her uç için bağımsız kontrol
 ## Klasör Yapısı
 
 ```
-RestoranAPI/
+RestoranPro/
 ├── Controllers/                 API uçları
 │   ├── GirisController.cs           oturum, kullanıcı yönetimi
 │   ├── MasaController.cs            masa, uygun masa, alternatif saat, masa durumu
@@ -213,50 +218,43 @@ RestoranAPI/
 │       ├── FineDineSaglayici.cs
 │       └── GenelJsonSaglayici.cs
 │
-├── Depolar/                     veri erişimi
-│   ├── MasaDeposu.cs
-│   ├── RezervasyonDeposu.cs
-│   ├── PersonelDeposu.cs
-│   ├── ProgramDeposu.cs
-│   ├── PuantajDeposu.cs
-│   ├── StokDeposu.cs
-│   ├── MenuDeposu.cs
-│   ├── AdisyonDeposu.cs
-│   ├── GiderDeposu.cs
-│   ├── KullaniciDeposu.cs
-│   └── AuditDeposu.cs
+├── Depolar/                     veri erişimi — modül başına bir depo sınıfı
 │
 ├── Altyapi/                     yatay hizmetler
 │   ├── HataYakalayici.cs            global hata yakalama middleware
+│   ├── CsrfKorumasi.cs              CSRF token üretimi ve doğrulaması
 │   ├── YetkiKontrol.cs              rol bazlı yetki özniteliği
-│   └── SifreAraci.cs                SHA-256 şifre özetleme
+│   ├── SifreAraci.cs                PBKDF2 şifre özetleme ve doğrulama
+│   ├── IlkYoneticiKurulumu.cs       boş kuruluma ilk Admin hesabı
+│   ├── VeritabaniAyarlari.cs        bağlantı bilgisinin tek kaynağı
+│   ├── VeritabaniGocu.cs            açılışta şema göçü (DbUp)
+│   ├── VeritabaniSaglikKontrolu.cs  /saglik ucunun veritabanı sınaması
+│   └── SqlXmlDeposu.cs              şifreleme anahtarlarının veritabanında saklanması
 │
 ├── Models/                      veri modelleri ve istek nesneleri (DTO)
+├── Migrations/                  numaralı şema betikleri (assembly içine gömülür)
+├── Veri/                        örnek menü ve reçete verisi
+├── Testler/                     xUnit testleri (ayrı proje)
+├── betikler/                    veritabanı kurulumu, yedek ve geri yükleme betikleri
 │
 ├── wwwroot/                     frontend
 │   ├── login.html                   giriş
 │   ├── index.html                   ana sayfa
 │   ├── kasiyer.html                 kasiyer / adisyon ekranı
-│   ├── yeni-rezervasyon.html
-│   ├── rezervasyonlar.html
-│   ├── detay.html                   rezervasyon detay ve güncelleme
-│   ├── masalar.html
-│   ├── masa-haritasi.html
-│   ├── menu.html                    menü, reçete, üretim planı
-│   ├── stok.html
-│   ├── stok-hareketleri.html
-│   ├── personeller.html
-│   ├── haftalik-program.html
-│   ├── puantaj.html                 puantaj, dönem raporu, bordro
-│   ├── giderler.html
-│   ├── yonetim.html                 raporlar, kâr/zarar
-│   ├── kullanicilar.html
+│   ├── ...                          rezervasyon, masa, menü, stok, personel,
+│   │                                puantaj, gider ve yönetim ekranları
 │   ├── stil.css                     tüm sayfaların ortak stili
 │   ├── toast.js                     bildirim, popup, onay, ekran kilidi
+│   ├── guvenlik.js                  XSS kaçışlama + CSRF token'ının isteklere eklenmesi
 │   └── oturum.js                    oturum kontrolü, menü üretimi, yetki filtresi
 │
-├── veritabani.sql               tablo, indeks, tetikleyici, yordam betiği
-├── appsettings.json             bağlantı ve modül ayarları
+├── Dockerfile                   uygulama imajı (iki aşamalı derleme)
+├── docker-compose.yml           veritabanı, kurulum, uygulama, vekil, yedekleyici
+├── Caddyfile                    ters vekil ve HTTPS ayarı
+├── .env.ornek                   ortam değişkenleri örneği (şifreler)
+├── appsettings.json             modül ayarları — bağlantı bilgisi BURADA DEĞİLDİR
+├── ISLETME.md                   kurulum sonrası işletme kılavuzu
+├── SURUM.md                     sürüm geçmişi
 └── Program.cs                   servis kayıtları, middleware zinciri
 ```
 
@@ -393,12 +391,44 @@ anlaşılır bir mesajla HTTP 500 döndürür — uygulama çökmez, teknik ayr�
 fırlatılır ve controller'da yakalanıp uygun HTTP durum koduna çevrilir
 (çakışma → 409, geçersiz istek → 400, bulunamadı → 404).
 
-### Kimlik Doğrulama
+### Kimlik Doğrulama ve Güvenlik
 
-Şifreler SHA-256 ile özetlenerek saklanır, hiçbir yerde düz metin tutulmaz ve API
-cevaplarında şifre özeti dışarı çıkarılmaz. Oturum bilgisi sunucu tarafında session'da
-tutulur; sekiz saatlik zaman aşımı bir vardiya boyunca oturumun düşmemesi için
-seçilmiştir.
+**Şifre saklama.** Şifreler PBKDF2-HMAC-SHA256 ile, rastgele tuz ve 600.000 tur
+kullanılarak özetlenir (`Altyapi/SifreAraci.cs`). Hiçbir yerde düz metin tutulmaz ve API
+cevaplarında şifre özeti dışarı çıkarılmaz. Tur sayısı özetin içinde saklandığı için
+ileride artırıldığında eski özetler doğrulanabilir kalır. Sistem daha önce tuzsuz
+SHA-256 kullanıyordu; o biçimdeki özetler doğrulanmaya devam eder ve kullanıcı doğru
+şifreyle giriş yaptığı anda sessizce PBKDF2'ye yükseltilir, kimsenin şifresini
+sıfırlaması gerekmez.
+
+**Oturum.** Oturum bilgisi sunucu tarafında tutulur ve süreç belleğinde değil
+veritabanındadır; uygulama yeniden başladığında oturumlar düşmez. Sekiz saatlik zaman
+aşımı bir vardiya boyunca oturumun düşmemesi için seçilmiştir. Çerezleri şifreleyen
+anahtarlar da veritabanında saklanır (`Altyapi/SqlXmlDeposu.cs`), böylece her
+güncellemede herkes sistemden atılmaz.
+
+**Çerezler.** Oturum çerezi `HttpOnly` ve `SameSite=Strict` işaretlidir; ters vekil
+arkasında ayrıca `Secure` olur.
+
+**CSRF.** `SameSite=Strict` ilk savunmadır. İkinci katman olarak güvensiz her istekte
+(`POST`/`PUT`/`DELETE`/`PATCH`) sunucunun ürettiği bir token'ın `X-CSRF-TOKEN`
+başlığında gelmesi şart koşulur (`Altyapi/CsrfKorumasi.cs`). Token istemciye
+JavaScript'in okuyabildiği bir çerezle verilir ve `wwwroot/guvenlik.js` içinde `fetch`
+sarmalanarak tüm isteklere otomatik eklenir.
+
+**XSS.** Arayüz tabloları `innerHTML` ile kurulduğu için kullanıcıdan gelen her metin
+bağlamına göre kaçışlanır: `guvenli()` HTML metin/öznitelik, `guvenliJs()` öznitelik
+içindeki JavaScript, `guvenliUrl()` ise URL bağlamı içindir.
+
+**Kaba kuvvet.** Giriş ucunda IP başına 5 dakikada 10 deneme sınırı vardır.
+
+**Veritabanı yetkisi.** Uygulama veritabanına `sa` ile DEĞİL, yalnızca kendi
+veritabanının sahibi olan ayrı bir hesapla bağlanır. Uygulamada bulunacak bir açık
+sunucunun tamamını değil yalnızca bu veritabanını etkiler. Hesabı `veritabani-kurulum`
+servisi oluşturur (`betikler/veritabani-kurulum.sh`).
+
+**Swagger** yalnızca Development ortamında açıktır; üretimde API yüzeyi dışarıya
+haritalanmaz.
 
 ### Kullanıcı Deneyimi
 
@@ -420,66 +450,120 @@ seçilmiştir.
 
 ## Kurulum
 
-### Gereksinimler
+İki kurulum yolu vardır: **Docker** (müşteriye kurulum ve üretim) ve **geliştirme
+makinesi** (kod üzerinde çalışmak için).
 
-- .NET 9 SDK
-- Visual Studio 2022 (veya .NET CLI)
-- MS SQL Server Express
-- SQL Server Management Studio (SSMS)
+### Docker ile kurulum — önerilen
 
-### 1. Veritabanı
+Gereken tek şey Docker Desktop (Windows/macOS) ya da Docker Engine (Linux). .NET SDK,
+SQL Server ve SSMS kurmaya gerek yoktur.
 
-SSMS'i açıp `veritabani.sql` dosyasındaki betiği çalıştırın. Betik şunları oluşturur:
-veritabanı, tablolar, indeksler, çakışma kontrolü tetikleyicisi ve arşivleme yordamı.
-
-### 2. Bağlantı ayarı
-
-`appsettings.json` içindeki bağlantı bilgisini kendi sunucu adınıza göre güncelleyin:
-
-```json
-"ConnectionStrings": {
-  "RestoranDB": "Server=.\\SQLEXPRESS;Database=RestoranDB;Trusted_Connection=True;TrustServerCertificate=True;"
-}
+```bash
+cp .env.ornek .env
 ```
 
+`.env` dosyasını açıp en az şu üç değeri değiştirin:
+
+| Değişken | Ne işe yarar |
+|---|---|
+| `SA_SIFRE` | SQL Server yönetici şifresi. Yalnızca kurulum, yedekleme ve geri yükleme kullanır. |
+| `UYGULAMA_DB_SIFRE` | Uygulamanın veritabanı hesabının şifresi. |
+| `ILK_YONETICI_SIFRE` | Sisteme ilk girecek Admin hesabının şifresi (en az 8 karakter). |
+
+Sonra:
+
+```bash
+docker compose up -d
+```
+
+Beş servis ayağa kalkar:
+
+| Servis | Görevi |
+|---|---|
+| `veritabani` | SQL Server 2022 Express |
+| `veritabani-kurulum` | Veritabanını ve uygulamanın yetkisi sınırlı hesabını oluşturur, sonra biter |
+| `uygulama` | ASP.NET Core uygulaması — dışarıya doğrudan açık değildir |
+| `vekil` | Caddy ters vekili — HTTPS sonlandırma ve sertifika yönetimi |
+| `yedekleyici` | Her gece otomatik yedek alır ve makine dışına kopyalar |
+
+Şema göçleri ve ilk yönetici hesabı uygulama açılırken kendiliğinden uygulanır; elle SQL
+çalıştırmak gerekmez.
+
+| Adres | İçerik |
+|---|---|
+| `https://localhost` | uygulama (giriş ekranına yönlendirir) |
+| `https://localhost/saglik` | sağlık kontrolü — `Healthy` / `Unhealthy` |
+
+Gerçek bir alan adıyla yayına alma, yedekten dönme ve günlük kontroller için
+[ISLETME.md](ISLETME.md) dosyasına bakın.
+
+### Geliştirme makinesinde çalıştırma
+
+**Gereksinimler:** .NET 9 SDK, MS SQL Server (Express yeterli), Visual Studio 2022 ya da
+`dotnet` CLI.
+
+Bağlantı bilgisini örnek dosyadan kopyalayıp kendi sunucunuza göre düzenleyin:
+
+```bash
+cp appsettings.Development.ornek.json appsettings.Development.json
+```
+
+Bu dosya `.gitignore` içindedir, depoya gitmez. `appsettings.json` içinde bağlantı
+bilgisi **bulunmaz**: üretimde ortam değişkeninden, geliştirmede bu dosyadan gelir.
 Sunucu adını SSMS bağlantı ekranında görebilirsiniz.
 
-### 3. Playwright tarayıcısı
+Veritabanını elle kurmanız gerekmez. Uygulama açılışta veritabanı yoksa oluşturur,
+ardından `Migrations/` klasöründeki numaralı betikleri sırayla uygular ve uygulanmışları
+atlar.
 
-Menü içe aktarım modülünü kullanacaksanız, projeyi bir kez derledikten sonra Paket
-Yöneticisi Konsolu'nda:
+```bash
+dotnet run
+```
+
+| Adres | İçerik |
+|---|---|
+| `https://localhost:7235` | uygulama |
+| `https://localhost:7235/swagger` | API dokümantasyonu ve test arayüzü (yalnızca Development) |
+
+Frontend backend ile aynı projede, `wwwroot` klasöründe barındırılır; ayrı bir sunucu
+çalıştırmaya gerek yoktur.
+
+### İlk kullanıcı
+
+**Docker kurulumunda** ilk Admin hesabı `.env` içindeki `ILK_YONETICI_*` değerlerinden
+otomatik oluşturulur. Bu adım yalnızca kullanıcı tablosu bomboşken çalışır; sonraki
+açılışlarda kendiliğinden atlanır.
+
+**Geliştirme ortamında** Swagger üzerinden `POST /api/giris/kurulum` ucu bir kez
+çağrılarak dört rol için başlangıç kullanıcıları oluşturulabilir. Bu uç sabit şifreler
+kullandığı ve oturum aramadığı için **yalnızca Development ortamında çalışır**; başka bir
+ortamda `404` döner.
+
+Sonraki kullanıcılar Kullanıcı Yönetimi ekranından oluşturulur.
+
+### Testler
+
+```bash
+dotnet test
+```
+
+Para yollarını sınayan testler gerçek bir SQL Server ister; adresi `TEST_BAGLANTI` ortam
+değişkeninden okunur, verilmezse yerel `.\SQLEXPRESS` denenir. Testler geçici ve
+benzersiz adlı bir veritabanı oluşturup uygulamanın kendi göç betiklerini çalıştırır,
+bitince siler.
+
+### Playwright tarayıcısı (isteğe bağlı)
+
+Menü içe aktarım modülünü kullanacaksanız, projeyi bir kez derledikten sonra:
 
 ```
 pwsh bin/Debug/net9.0/playwright.ps1 install chromium
 ```
 
-PowerShell kurulu değilse önce `dotnet tool install --global PowerShell` komutunu
-çalıştırın. Bu adım yalnızca içe aktarım modülü için gereklidir; sistemin geri kalanı
-Playwright olmadan çalışır.
-
-### 4. Uygulamayı başlatma
-
-Visual Studio'da F5 ile başlatın. Uygulama varsayılan olarak `https://localhost:7235`
-adresinde çalışır.
-
-Frontend backend ile aynı projede, `wwwroot` klasöründe barındırılır. Ayrı bir sunucu
-çalıştırmaya gerek yoktur.
-
-| Adres | İçerik |
-|---|---|
-| `https://localhost:7235` | uygulama (giriş ekranına yönlendirir) |
-| `https://localhost:7235/swagger` | API dokümantasyonu ve test arayüzü |
-
-### 5. İlk kullanıcılar
-
-İlk çalıştırmada Swagger üzerinden `POST /api/giris/kurulum` ucunu bir kez çağırarak
-dört rol için başlangıç kullanıcılarını oluşturun.
-
-Bu uç sabit şifreler kullandığı ve oturum aramadığı için **yalnızca Development
-ortamında çalışır**; başka bir ortamda `404` döner. Üretime çıkarken ayrıca bir şey
-yapmanız gerekmez, ancak oluşturulan varsayılan şifreleri ilk girişte değiştirin.
-
-Sonraki kullanıcılar Kullanıcı Yönetimi ekranından oluşturulur.
+PowerShell kurulu değilse önce `dotnet tool install --global PowerShell` çalıştırın. Bu
+adım yalnızca içe aktarım modülü içindir; sistemin geri kalanı Playwright olmadan
+çalışır. Docker imajında tarayıcı kurulu olmadığı için modül orada varsayılan olarak
+kapalıdır (`MenuIceAktarim__Etkin: "false"`).
 
 ---
 
@@ -651,8 +735,6 @@ Bir kaynağın verisini kullanmadan önce ilgili sitenin kullanım şartlarını
 - **Maliyet güncel fiyatla hesaplanıyor.** Satılan ürünün malzeme maliyeti, geçmişteki
   değil bugünkü malzeme fiyatlarıyla hesaplanır. Tam doğruluk için satış anındaki
   porsiyon maliyetinin adisyon kalemine yazılması gerekir.
-- **Şifre özetleme tuzsuz (salt).** SHA-256 kullanılıyor ancak kullanıcı bazlı tuz yok.
-  Üretim ortamı için BCrypt veya PBKDF2 tercih edilmelidir.
 - **Vardiya sınırı sabit.** Sabah/akşam ayrımı 16:00 üzerinden yapılır; 15:30'da başlayan
   ve akşam vardiyasına taşan bir rezervasyon sabah vardiyasına sayılır.
 - **Memnuniyet ve yorum modülü yok.** Rezervasyon sonrası puanlama planlanmış ancak

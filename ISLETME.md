@@ -70,7 +70,7 @@ Sabah bir kere bakman yeterli:
 docker compose ps
 ```
 
-Beklenen çıktı — üç satırın da **`healthy`** olması:
+Beklenen çıktı — `uygulama` ve `veritabani` satırlarının **`healthy`** olması:
 
 ```
 SERVICE       STATUS
@@ -86,6 +86,15 @@ yedekleyici   Up 9 minutes
 | `unhealthy` | Ayakta ama iş göremiyor → Bölüm 2 |
 | `exited` / `restarting` | Çökmüş → Bölüm 2 |
 | Servis listede yok | Hiç başlatılmamış → `docker compose up -d` |
+
+> **`veritabani-kurulum` listede yoksa sorun yok.** O servis açılışta bir kez
+> çalışır, işini bitirir ve kapanır; bu yüzden normal listede görünmez. Görürsen
+> ve yanında `Exited (0)` yazıyorsa yine sorunsuz demektir — sıfır, "başarıyla
+> bitti" anlamına gelir. `Exited (1)` görürsen kayıtlarına bakılmalıdır:
+>
+> ```bash
+> docker compose logs veritabani-kurulum
+> ```
 
 ---
 
