@@ -134,8 +134,10 @@ builder.Services.AddAntiforgery(ayarlar =>
 {
     ayarlar.HeaderName = "X-CSRF-TOKEN";
     // __Host- öneki kullanılmıyor: tarayıcı o öneki Secure bayrağı olmadan
-    // reddeder, uygulama ise şu an HTTP dinliyor. TLS geldiğinde (Faz 3)
-    // önek eklenebilir.
+    // reddeder. Vekil arkasındaki kurulumda çerez zaten Secure işaretleniyor,
+    // ama aynı kod vekilsiz (sade HTTP) kurulumu da desteklemek zorunda ve
+    // orada önek girişi tamamen bozardı. Önek ancak HTTP kurulum desteği
+    // bırakıldığında eklenebilir.
     ayarlar.Cookie.Name = "Csrf";
     ayarlar.Cookie.SameSite = SameSiteMode.Strict;
     ayarlar.Cookie.SecurePolicy = vekilArkasinda
@@ -211,10 +213,22 @@ app.UseMiddleware<RestoranAPI.Altyapi.HataYakalayici>();
 // gelmesine yol açar.
 //
 // Yalnızca yönlendirmenin anlamlı olduğu durumlarda devreye girer. Sade HTTP
-// dinleyen bir konteynerde hedef port bilinmediği için zaten çalışamaz, ama
-// her açılışta uyarı basardı; beklenen bir uyarıyı sürekli görmek operatörü
-// uyarıları görmezden gelmeye alıştırır. Vekil arkasındayken istek şeması
-// zaten https görüneceği için yönlendirme kendiliğinden devre dışı kalır.
+// dinleyen bir konteynerde hedef port bilinmediği için zaten çalışamaz; böyle
+// bir kurulumda her açılışta beklenen bir uyarı basılırdı ve beklenen bir
+// uyarıyı sürekli görmek operatörü uyarıları görmezden gelmeye alıştırır.
+//
+// Vekil arkasında normal istekler için yönlendirme kendiliğinden devre dışı
+// kalır: X-Forwarded-Proto sayesinde istek zaten https görünür.
+//
+// TEK İSTİSNA konteynerin sağlık kontrolü. O istek vekili atlayıp doğrudan
+// http://localhost:8080/saglik adresine gider, dolayısıyla yönlendirme
+// devreye girer ve hedef portu bulamadığı için açılışta bir kez
+// "Failed to determine the https port for redirect" uyarısı basar.
+// Zararsızdır: yönlendirme yapılamayınca istek olduğu gibi devam eder ve
+// sağlık kontrolü 200 ile Healthy döner. Uyarının tamamen susması için
+// yönlendirmenin uygulamadan kaldırılması gerekir; vekil HTTP'yi zaten
+// kenarda HTTPS'e çeviriyor ve uygulama dışarıya doğrudan açık değil, ama
+// bu bir güvenlik duruşu kararıdır ve bilerek verilmelidir.
 if (vekilArkasinda || app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();

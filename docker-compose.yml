@@ -22,7 +22,7 @@ services:
       MSSQL_PID: Express
     volumes:
       # Adlandırılmış birim: konteyner silinse de veri kalır.
-      # Yedekleme bu birimin üzerinden yapılır (Faz 3).
+      # Yedekleme bu birimin üzerinden yapılır (yedekleyici servisi).
       - sqlveri:/var/opt/mssql
       # Yedekler ayrı bir birimde: veri birimi bozulsa bile yedekler durur.
       - yedekler:/yedekler
