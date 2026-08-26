@@ -427,6 +427,11 @@ veritabanının sahibi olan ayrı bir hesapla bağlanır. Uygulamada bulunacak b
 sunucunun tamamını değil yalnızca bu veritabanını etkiler. Hesabı `veritabani-kurulum`
 servisi oluşturur (`betikler/veritabani-kurulum.sh`).
 
+**SSRF.** Menü içe aktarım modülü tarayıcıyı sunucunun içinde çalıştırdığı için, açacağı
+adresler önceden denetlenir: yalnızca `http`/`https` ve yalnızca genel internet adresleri
+kabul edilir (`Altyapi/DisAdresDogrulayici.cs`). Ayrıntı için
+[Adres kısıtı](#adres-kısıtı) bölümüne bakın.
+
 **Swagger** yalnızca Development ortamında açıktır; üretimde API yüzeyi dışarıya
 haritalanmaz.
 
@@ -662,6 +667,30 @@ Yerel geliştirme ayarları `appsettings.Development.json` dosyasına yazılır.
 Çekme ve aktarma bilinçli olarak ayrılmıştır: veri önce önizlenir, doğrulanır, sonra
 aktarılır. Aktarımda aynı isimli ürünler atlanabilir, ürün kodu ön eki belirlenebilir,
 kategoriler sistemdeki menü kategorilerine otomatik eşlenir.
+
+### Adres kısıtı
+
+Tarayıcı sunucunun **içinde** çalışır. Bu yüzden hedef adres, tarayıcıya verilmeden önce
+`Altyapi/DisAdresDogrulayici.cs` içinde denetlenir; hedef adres ve varsa bütün gezinme
+adımları için geçerlidir. Denetim yalnızca genel internet adreslerine izin verir ve
+şunları reddeder:
+
+| Reddedilen | Neden |
+|---|---|
+| `http`/`https` dışındaki şemalar (`file:`, `ftp:`, `data:`) | `file:///etc/passwd` sunucudaki dosyaları okuturdu |
+| `127.0.0.1`, `localhost`, `::1` | uygulamanın kendisi |
+| `10/8`, `172.16/12`, `192.168/16`, `100.64/10` | compose ağındaki veritabanı gibi iç servisler |
+| `169.254.0.0/16` | bulut sağlayıcılarının kimlik bilgisi ucu |
+| `fc00::/7`, IPv6 bağlantı-yerel, `::ffff:10.0.0.1` gibi gömülü IPv4 | aynı iç ağın IPv6 karşılıkları |
+| İçinde kimlik bilgisi olan adresler (`http://ad:sifre@...`) | şifre kayıtlara ve ekran görüntülerine yazılırdı |
+
+Alan adları çözümlenip **bütün** IP karşılıkları denetlenir; bir adres bile iç ağa
+işaret ediyorsa istek reddedilir. Uç zaten yalnızca Admin rolüne açıktır, bu denetim
+onun üzerine gelen ikinci katmandır.
+
+Bilinen sınır: ad çözümlemesi denetim anında yapılır, dolayısıyla bir alan adı
+denetimden hemen sonra iç bir adrese döndürülürse (DNS yeniden bağlama) bu kontrol
+yakalamaz. Tam koruma için isteklerin ağ seviyesinde de sınırlanması gerekir.
 
 ### Kullanım notu
 

@@ -43,6 +43,16 @@ namespace RestoranAPI.Servisler
                 return sonuc;
             }
 
+            // Tarayıcı sunucunun içinde çalışır; adres denetlenmeden açılırsa
+            // bu uç, sunucunun iç ağına istek attırma aracına dönüşür.
+            if (!RestoranAPI.Altyapi.DisAdresDogrulayici.TumuGecerli(
+                    adres, ayarlar.GezinmeAdimlari, out string adresHatasi))
+            {
+                sonuc.Basarili = false;
+                sonuc.Mesaj = adresHatasi;
+                return sonuc;
+            }
+
             string klasorAdi = string.IsNullOrWhiteSpace(ayarlar.CiktiKlasoru) ? "iceaktarim" : ayarlar.CiktiKlasoru;
             string klasor = Path.Combine(Directory.GetCurrentDirectory(), klasorAdi);
             Directory.CreateDirectory(klasor);
